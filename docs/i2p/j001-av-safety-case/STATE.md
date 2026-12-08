@@ -38,9 +38,8 @@ Redo cycles: 0/2    Challenge rounds: 1/2    Architecture passes this milestone:
 
 ## Waiting on operator
 
-- Supabase settings: enable ES256 signing keys; register the OAuth app (ADR 0017). Blocking: R2.
+- Supabase settings: enable ES256 signing keys; register the OAuth app (ADR 0017): https://github.com/Akamel01/papyrus-home/issues/91. Blocking: R2.
 
-- Papyrus OAuth client for this app (papyrus-home job). Recommendation: open it at stage 04. Blocking: release.
 - Line-by-line review of the claims text and stats code, about 3 h. Blocking: stage 11 ownership metric.
 
 ## Provisional decisions (made in operator's absence)
