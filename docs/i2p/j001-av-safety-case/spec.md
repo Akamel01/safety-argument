@@ -58,12 +58,12 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 | ID | Criterion | Journey | Verified by |
 |---|---|---|---|
 | AC-12 | WHEN the snapshot is built THE SYSTEM SHALL give every input value (fleet counts, miles, benchmark rates, VRU counts and shares) a `source` (citation, locator, URL) and every model output a `run_id`; WHEN an input value or model output lacks one THE SYSTEM SHALL exit non-zero naming its path. Structural counts computed from the case (m\|n, coverage) need neither. | J-1 | unit (S1) |
-| AC-13 | WHEN the viewer's copy files are scanned THE SYSTEM SHALL find no digit characters outside an allowlist (dates, "GSN v3", standard numbers such as "UL 4600", "ISO 34503"); all other numbers are rendered from the snapshot. | J-1 | unit (S3 build) |
+| AC-13 | WHEN the viewer's copy files (`web/copy/*.ts`, the only place UI text lives) are scanned THE SYSTEM SHALL find no digit outside these allowed tokens: four-digit years matching `(19\|20)\d{2}`, and the exact strings "GSN v3", "UL 4600", "ISO 21448", "ISO 34503", "ISO/TS 5083", "SCSC-141C", "2.0" (Assurance 2.0); every other number is rendered from the snapshot. | J-1 | unit (S3 build) |
 | AC-14 | WHEN the model runs THE SYSTEM SHALL emit, for each of the nine rate-ratio claims and each spread in the set, the posterior median of RR, the 95% equal-tailed credible interval, P(RR < 1) and P(RR > 1). | J-1 | unit (S1) |
 | AC-15 | WHEN the model is fit to synthetic data simulated from known rate ratios (one fixed set per claim, exposure 10× the real miles, default seed) THE SYSTEM SHALL produce 95% credible intervals that contain the true RR for at least 8 of 9 claims and posterior medians within 15% of the true RR for at least 8 of 9 (parameter recovery). | J-1 | unit (S1) |
 | AC-16 | WHEN the model runs twice with the same parameters and seed THE SYSTEM SHALL emit byte-identical results. | J-5 | unit (S1) |
 | AC-17 | WHEN claim statuses are computed THE SYSTEM SHALL apply the claim status rule above; for every `unsupported` rate-ratio claim it SHALL list every cause: each spread at which the criterion fails, and the id of each open defeater that caps it. | J-1 | unit (S1), one fixture per rule line |
-| AC-18 | WHEN a rate-ratio claim is `unsupported` because its criterion fails and its posterior median RR < 1 THE SYSTEM SHALL report the additional rider-only miles Δm needed for the criterion to hold at the largest spread in the set, by the planning approximation of ADR 0013 (closed form per claim, bisection on log Δm to 1% relative tolerance, deterministic); WHEN the median RR ≥ 1 it SHALL report "not attainable at the current rate"; WHEN the criterion would still fail with the fleet rate known exactly (P(RR < 1) = Φ(−ln(r̂/b)/σ) < threshold, r̂ the observed fleet rate, b the benchmark, σ = ln(1 + spread)) it SHALL report "not attainable: benchmark uncertainty dominates". A claim that is unsupported only because of an open defeater gets no miles-needed value. | J-3 | unit (S1) |
+| AC-18 | WHEN a rate-ratio claim is `unsupported` because its criterion fails THE SYSTEM SHALL report exactly one of, in this order: (a) "not attainable at the current rate" if the observed fleet rate r̂ = k/m ≥ the benchmark b; (b) "not attainable: benchmark uncertainty dominates" if Φ(−ln(r̂/b)/σ) < threshold with σ = ln(1 + the largest spread in the set); (c) otherwise the additional rider-only miles Δm by the planning approximation of ADR 0013 (bisection on log Δm to 1% relative tolerance, deterministic). A claim unsupported only because of an open defeater gets no miles-needed value. | J-3 | unit (S1) |
 | AC-19 | WHEN the SGO fixture is processed THE SYSTEM SHALL de-duplicate by Same Incident ID, and emit per city the fleet's VRU-involved crash share and the human VRU crash share with sources. This is evidence on the VRU risk-transfer defeater only; the build applies no pass/fail threshold to it. | J-3 | unit (S1) |
 | AC-20 | WHEN the repository is scanned THE SYSTEM SHALL find no Waymo hub CSV, and the build SHALL read fleet and benchmark figures only from the sourced input file. | J-1 | unit (S1) |
 
@@ -93,12 +93,12 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 ### Owner control panel and auth
 | ID | Criterion | Journey | Verified by |
 |---|---|---|---|
-| AC-36 | WHEN an owner endpoint receives no token, an expired token or a token with a bad signature THE SYSTEM SHALL return 401 and create no run and change no publication. | J-7 | integration (S2) |
+| AC-36 | WHEN an owner endpoint receives no token, an expired token, a token with a bad signature, a wrong `iss`, a wrong `aud`, or an `alg` other than ES256 (including `none` and HS256) THE SYSTEM SHALL return 401 and create no run and change no publication. | J-7 | integration (S2) |
 | AC-37 | WHEN a request carries a valid Papyrus token whose subject is not the owner's id THE SYSTEM SHALL return 403 and change nothing. | J-7 | integration (S2) |
-| AC-38 | WHEN the owner submits parameters outside the allowed ranges above THE SYSTEM SHALL return 422 naming each bad field and start no run; WHEN all are inside, it SHALL return 202 with a run id. | J-5 | integration (S2) |
+| AC-38 | WHEN the owner submits parameters outside the allowed ranges above THE SYSTEM SHALL return 422 naming each bad field and start no run; WHEN all are inside, it SHALL return 202 with a new run id, or 200 with the existing run id when an identical run (same parameters, inputs and git SHA) already exists (ADR 0014). | J-5 | integration (S2) |
 | AC-39 | WHEN a run finishes THE SYSTEM SHALL store its parameters, results, claim statuses, code version (git SHA) and timestamp, retrievable by run id. | J-5 | integration (S2) |
 | AC-40 | WHEN the owner opens a finished run THE SYSTEM SHALL show each claim's status in that run next to its status in the published run, highlighting differences. | J-5 | e2e (S3) |
-| AC-41 | WHEN the owner publishes a run THE SYSTEM SHALL rebuild the public snapshot from the latest release tag plus that run and deploy it, and a signed-out load SHALL show that run's id within 5 minutes. | J-5 | integration (S2), e2e (S3) |
+| AC-41 | WHEN the owner publishes a run THE SYSTEM SHALL rebuild the public snapshot from the latest release tag plus that run and deploy it, and a signed-out load SHALL show that run's id within 5 minutes. | J-5 | integration (S2) with a stub deploy command; e2e (S3) on preview with the stub; the 5-minute bound on the live site is checked at release (stage 12) |
 | AC-42 | WHEN the API is stopped THE SYSTEM SHALL keep serving the public site, whose snapshot hash equals the last published one. | J-1 | e2e (S3) |
 | AC-43 | WHEN a signed-out visitor opens any owner page THE SYSTEM SHALL redirect to Papyrus sign-in with `next` set to that owner page; a `next` outside this site's origin SHALL be dropped. | J-7 | e2e (S3) |
 | AC-44 | WHEN the draft diff is computed between two case versions THE SYSTEM SHALL list claims added, removed and text-changed, defeaters opened and closed, and the change in each coverage measure (one fixture pair per item). | J-6 | unit (S1) |
@@ -120,12 +120,12 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 ## Non-functional targets
 | Area | Target | Gate |
 |---|---|---|
-| Performance | Public pages: LCP ≤ 2.0 s p75 on mobile (Lighthouse, mobile throttling, 375×667), INP ≤ 200 ms, CLS ≤ 0.1. Model run ≤ 120 s on the box. | G44: Lighthouse CI step in the full gate; run time asserted in an S2 integration test |
+| Performance | Public pages, lab (Lighthouse mobile preset, median of 3 runs per page): LCP ≤ 2.0 s, TBT ≤ 200 ms (lab proxy for INP), CLS ≤ 0.1. Field p75 values are read from Cloudflare Web Analytics after launch (stage 13), not gated. Model run ≤ 120 s on the box. | G44: Lighthouse CI step in the full gate; run time asserted in an S2 integration test |
 | Accessibility | WCAG 2.2 AA | U8: axe (zero serious/critical) at 375×667 and 1280×800 in e2e; manual keyboard and screen-reader pass in stage 11 |
 | Security | OWASP ASVS L2 for the owner API and auth; L1 for the public site | G28, G43 |
 | Privacy | Nothing stored beyond the owner's account id; guest pages set no cookies | G07: e2e asserts no Set-Cookie on guest pages |
 | Availability | Public site is static on Cloudflare, independent of the box; owner API best effort | AC-42 |
-| Browsers and devices | Latest Chrome, Safari (incl. iOS), Firefox; 375 to 1440 px | U8: Playwright chromium and webkit projects |
+| Browsers and devices | Latest Chrome, Safari (incl. iOS), Firefox; 375 to 1440 px | U8: Playwright chromium, webkit and firefox projects |
 | Locales | en only | n/a |
 
 ## Test seams

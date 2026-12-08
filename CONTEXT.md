@@ -127,7 +127,7 @@ The stated uncertainty around a human benchmark value, for example 20%. It is mo
 The Bayesian model in which each city's log rate ratio is drawn from a shared distribution across cities (partial pooling).
 
 **Miles needed**:
-The number of further rider-only miles required for a claim to meet its acceptance criterion if the observed fleet rate continues. It is "not attainable" when the observed rate is not below the benchmark, or when benchmark uncertainty alone keeps the criterion from being met.
+The number of further rider-only miles required for a claim to meet its acceptance criterion if the observed fleet rate continues. It is "not attainable" when the observed fleet rate is not below the benchmark, or when benchmark uncertainty alone keeps the criterion from being met.
 
 **Run**:
 One execution of the hierarchical model with a fixed set of parameters and a fixed code version. Each run produces results and the resulting claim statuses.

@@ -1,6 +1,6 @@
 # Plan: AV safety case (structured safety argument)
 
-Spec: [spec.md](spec.md) · ADRs: [0001–0012](../../adr/) · Map: n/a (way is clear from the grilling; no wayfinder map needed)
+Spec: [spec.md](spec.md) · ADRs: [0001–0014](../../adr/) · Map: n/a (way is clear from the grilling; no wayfinder map needed)
 
 ## Destination
 Public viewer of an illustrative GSN/CAE AV safety case live at safety-argument.papyrus-ai.net. Guests can read everything; the owner's control panel sits behind the Papyrus account. The collision-rate branch is backed by a reproducible hierarchical Bayesian run on public data. All gates are green and all journeys pass.
@@ -40,12 +40,13 @@ flowchart LR
 | AC-12, 19, 20 | inputs, snapshot | pytest (S1); AC-20 is a repo scan test |
 | AC-13 | web | test scanning `web/copy/*.ts` for digits outside the allowlist |
 | AC-14–18 | model | pytest marked `slow`, full gate on the box (parameter recovery for AC-15; same-host byte-identical rerun for AC-16) |
-| AC-28–35, 40, 42, 43, 45 | web | Playwright (S3) on the preview build, chromium + webkit, with axe |
-| AC-36–39, 41 | api | pytest + FastAPI test client (S2), with locally minted ES256 keys as a stand-in JWKS |
+| AC-28–35, 42 | web | Playwright (S3) on the preview build, chromium + webkit + firefox, with axe |
+| AC-40, 41, 43, 45 | web + api | Playwright owner flow on preview: the API runs with the stand-in JWKS; a test helper mints an owner token and injects it as the signed-in session; `NEXT_PUBLIC_PAPYRUS_AUTH_URL` points at the papyrus-home stand-in for the AC-43 redirect; `SAFETY_DEPLOY_CMD` points at a stub that copies `web/out` to the preview server instead of `wrangler deploy` |
+| AC-36–39, 41 | api | pytest + FastAPI test client (S2), with locally minted ES256 keys as a stand-in JWKS and the stub deploy command |
 | AC-46 | web build | full gate: gitleaks on `web/out` |
 | AC-47 | walkthrough | pytest (S1) |
 | V-1–V-3 | stage 11 | holdout judges (V-1, V-2) and an operator mock interview (V-3), recorded in VERIFY.md |
-| Non-functional | gate | full gate: Lighthouse CI (G44), axe in Playwright (U8), no Set-Cookie check (G07); security review at stage 09 (G28) and verify (G43) |
+| Non-functional | gate | full gate: Lighthouse CI, mobile preset, median of 3 runs per public page, asserting lab LCP, TBT and CLS (G44), axe in Playwright (U8), no Set-Cookie check (G07); security review at stage 09 (G28) and verify (G43) |
 
 ## Data model and migrations
 - `case.yaml`: GSN elements `{id, type: goal|strategy|solution|context|assumption|justification, text, undeveloped?, supportedBy[], inContextOf[], cae_block? (strategies), defeaters[]}`. gsn2x key names (ADR 0003); our extra keys go under `x-` so gsn2x ignores them (checked at ticket 1, research/01 open item).
