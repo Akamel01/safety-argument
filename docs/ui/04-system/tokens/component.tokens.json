@@ -1,0 +1,118 @@
+{
+  "$description": "Component layer, non-colour.",
+  "button": {
+    "height": {
+      "desktop": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "phone": {
+        "$type": "dimension",
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      }
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{space.6}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.pill}"
+    }
+  },
+  "card": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.card}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{space.5}"
+    }
+  },
+  "input": {
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.input}"
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    }
+  },
+  "nav": {
+    "pill-padding": {
+      "$type": "dimension",
+      "$value": "{space.1}"
+    },
+    "item-padding-y": {
+      "$type": "dimension",
+      "$value": "{space.2}"
+    },
+    "item-padding-x": {
+      "$type": "dimension",
+      "$value": "{space.4}"
+    }
+  },
+  "tree": {
+    "indent": {
+      "$type": "dimension",
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      }
+    },
+    "connector-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "node-gap": {
+      "$type": "dimension",
+      "$value": "{space.3}"
+    }
+  },
+  "status": {
+    "mark-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "icon-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    }
+  },
+  "focus": {
+    "ring-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "ring-offset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$description": "Semantic colour layer, dark mode. Same paths in light and dark.",
+  "color": {
+    "bg": {
+      "page": {
+        "$type": "color",
+        "$value": "{color.brand.pa-bg}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{color.night.900}"
+      },
+      "glass": {
+        "$type": "color",
+        "$value": "{color.glass-dark}"
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.brand.pa-ink}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.brand.pa-mute}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.night.600}"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{color.lapis.950}"
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.lapis.300}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.night.600}"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{color.night.600}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{color.lapis.300}"
+      }
+    },
+    "status": {
+      "supported": {
+        "$type": "color",
+        "$value": "{color.brand.pa-ok}"
+      },
+      "unsupported": {
+        "$type": "color",
+        "$value": "{color.brand.pa-warn}"
+      },
+      "defeated": {
+        "$type": "color",
+        "$value": "{color.brand.pa-danger}"
+      },
+      "undeveloped": {
+        "$type": "color",
+        "$value": "{color.brand.pa-mute}"
+      },
+      "close": {
+        "$type": "color",
+        "$value": "{color.violet.300}"
+      }
+    },
+    "defeater": {
+      "eliminated": {
+        "$type": "color",
+        "$value": "{color.status.supported}"
+      },
+      "open": {
+        "$type": "color",
+        "$value": "{color.status.unsupported}"
+      },
+      "residual": {
+        "$type": "color",
+        "$value": "{color.status.close}"
+      }
+    },
+    "tree": {
+      "line": {
+        "$type": "color",
+        "$value": "{color.lapis.300}"
+      }
+    }
+  }
+}
