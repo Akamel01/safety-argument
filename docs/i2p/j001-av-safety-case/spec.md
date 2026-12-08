@@ -2,6 +2,9 @@
 
 Decision: [decision.md](decision.md) · Tracker parent: (linked once published) · Terms: [CONTEXT.md](../../../CONTEXT.md) · ADRs: [docs/adr](../../adr/)
 
+## Terms
+Domain terms are defined in [CONTEXT.md](../../../CONTEXT.md): claim, strategy, evidence, defeater and its statuses (`eliminated`, `open`, `residual`; "closed" means eliminated or residual), Baconian m|n, RR (fleet rate ÷ benchmark rate), benchmark spread (σ = ln(1 + spread)), μ and τ (the mean and spread across cities of the log rate ratio, ADR 0005), ODD, SPI, VRU (pedestrian, cyclist or motorcyclist), SGO (NHTSA Standing General Order crash reports), rider-only miles (written M, to avoid a clash with m in m|n). Project terms: the **operator** is the person building this project, who is also the **owner** persona. **The box** is the operator's self-hosted Linux server, which also hosts the production of another project, Librarian (`sme_*` services). **Papyrus** is the operator's shared account service at papyrus-ai.net (Supabase Auth), and **papyrus-home** is its site's repo.
+
 ## Destination
 A guest opens the public site on desktop or phone and can follow an illustrative GSN safety case for a robotaxi fleet. They see the top claim and its four branches, and can drill into the developed collision-rate branch. For each city × outcome claim they can see its acceptance criterion, its evidence and sources, the model and calculations behind it, and its defeaters and coverage. They can also view the same argument as CAE. The owner signs in with the Papyrus account, changes model parameters, starts a run, sees how the claim statuses change, publishes a run, and views the draft case against the last release. Every number on the site traces to a cited source or to a reproducible run.
 
@@ -34,7 +37,7 @@ Release and publication: a **release** is a git tag of the case (structure, text
 Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 - Rate-ratio claim (leaf): `supported` if P(RR < 1) ≥ threshold at every spread in the set; `defeated` if P(RR > 1) ≥ threshold at any spread; else `unsupported`.
 - Any claim: an `open` defeater (any type) targeting the claim, its strategy, or evidence supporting it caps it at `unsupported`; `eliminated` and `residual` defeaters do not.
-- Undeveloped claim: `unsupported`.
+- Undeveloped claim, undeveloped strategy, or a claim with an empty support set: `unsupported`.
 - Other leaf claim with evidence (for example the lagging SPI claim): `supported` if it links at least one evidence element and no open defeater caps it; else `unsupported`.
 - Strategies and evidence have no status of their own; a claim supported through a strategy takes the strategy's supporting claims as its supports.
 - Parent claim (all supports are required): `defeated` if any supporting claim is defeated; else `unsupported` if any is unsupported; else `supported`.
@@ -81,7 +84,7 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 ### Public viewer
 | ID | Criterion | Journey | Verified by |
 |---|---|---|---|
-| AC-28 | WHEN a guest opens the home page at 375×667 and at 1280×800 THE SYSTEM SHALL show within the first viewport: what the case is, the top claim's status, a results line counting the nine rate-ratio claims by status (for example "6 supported, 3 unsupported, 0 defeated"), and the text "illustrative case on public data, not any company's safety case". | J-2 | e2e (S3) |
+| AC-28 | WHEN a guest opens the home page at 375×667 and at 1280×800 THE SYSTEM SHALL show within the first viewport: what the case is; the top claim's status, framed as deliberate ("Top claim: not yet supported. 3 of 4 branches are deliberately undeveloped"); a results line counting the nine rate-ratio claims by status (for example "Developed branch: 6 of 9 claims supported, 3 unsupported, 0 defeated"); and the text "illustrative case on public data, not any company's safety case". | J-2 | e2e (S3) |
 | AC-29 | WHEN a guest selects a claim THE SYSTEM SHALL show: its text, status, context items, assumptions, justifications, supporting elements, evidence with source links, and defeaters (each a separate assertion). | J-1 | e2e (S3) |
 | AC-30 | WHEN a guest selects a rate-ratio claim THE SYSTEM SHALL also show the fleet count, rider-only miles, benchmark rate with source, the posterior median, interval and P(RR < 1) per spread, and miles needed when unsupported. | J-1 | e2e (S3) |
 | AC-31 | WHEN a guest opens the methodology page THE SYSTEM SHALL show the model specification, priors, acceptance rule, spread set and source list, with each source linked to its primary URL. | J-1 | e2e (S3) |
@@ -170,8 +173,21 @@ Three seams, agreed with the operator on 2026-12-08:
 - Test external behaviour at the three seams only. No tests of private helpers.
 - Statistics tests use fixed seeds and a parameter-recovery test on synthetic data (AC-15).
 - Each well-formedness rule gets one malformed-case fixture (AC-1 to AC-5).
-- Auth tests run against the papyrus-home local stand-in, never against live Supabase.
+- Auth tests mint their own ES256 keys and serve a test JWKS (ADR 0012). They never use live Supabase. papyrus-home's stand-in is not used, because it issues unsigned tokens.
 - Prior art: none in this repo. road-digital-twin uses pytest with the FastAPI test client.
+
+## Alternatives considered
+- Scope: a full case with every branch developed (not feasible with honest evidence), or a single sub-argument (loses the shape of a case). ADR 0002.
+- System: a Nuro-like delivery vehicle (no public data), or a synthetic fleet (defeats the purpose). ADR 0001.
+- Evidence: the Waymo hub CSVs (licence unstated), or road-digital-twin output (not built yet). ADR 0006.
+- Notation: free-form YAML (cannot be checked against the standard). ADR 0003.
+- Confidence: BBN, Dempster–Shafer, a single score. ADR 0004.
+- Criterion: frequentist bound only, an RR margin, or pooled cities. ADR 0005.
+- Status: two-valued status. ADR 0009.
+- Auth: Cloudflare Access on a draft route, or gating the whole site. ADR 0007.
+- Compute: a precomputed grid, or computing in the browser. ADR 0008.
+- Miles needed: re-running the sampler inside a search. ADR 0013.
+- Run identity: database sequence ids (no reproducibility guarantee). ADR 0014 and ADR 0015.
 
 ## Out of scope
 The non-goals (a)–(g) in decision.md: no general case editor; no company's case and no logos; no evidence for the architectural or behavioral branches; no road-digital-twin integration; no SACM export and no GSN modules; no BBN or Dempster–Shafer numbers; no paid data and no reproduced paywalled standard text.
