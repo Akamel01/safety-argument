@@ -30,7 +30,7 @@ Pill group of links: Home, Argument, Confidence, Methodology, Sources, Owner (R2
 | selected | `aria-current="page"`, filled `color.nav.active-bg` and `active-fg`, weight 600 |
 
 ### BottomNav (below 720)
-Five items: Home, Argument, Confidence, Methodology, More. Height 56, targets at least 44. More opens a Radix-free page-level list of Sources and Owner (a route-less disclosure using Collapsible).
+Five items: Home, Argument, Confidence, Methodology, More. Height 56, targets at least 44. More opens a Radix-free page-level list of Sources, Standards and Owner (a route-less disclosure using Collapsible).
 States as TopNav; selected adds a 3 px accent bar on top; the bar clears the home-indicator safe area.
 
 ### SkipLink
@@ -116,7 +116,7 @@ Columns: id, type, target, status (DefeaterStatusChip), reason. Filter by branch
 States: default, hover, focus-visible, loading, error, empty; selected = filtered; disabled n/a.
 
 ### CoverageMatrix
-Argument coverage and defeater coverage as plain counts; ODD coverage as a table, rows = dimension values, cells = covered or gap with word and icon. States: default, loading, error, empty; interactive states n/a (display only).
+Argument coverage and defeater coverage as plain counts; ODD coverage as a table, rows = dimension values, cells = covered or gap with word and icon. States: default, loading, error, empty; interactive states n/a (display only). Variant `standards`: one table per standard, rows = clauses (number, official title, relation word, verification-level word, element links); a row is never empty, a clause nothing addresses reads as a gap; relation and level are words, not colour alone.
 
 ### SourceLink
 Citation text, locator, URL as a Link, "secondary" tag where flagged. States as Link; error n/a.

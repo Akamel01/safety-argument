@@ -61,3 +61,10 @@ Optimal steps: 1.
 1. J-7.1 Open an owner page (for example `/owner`). Screen: owner-panel. The visitor is redirected to Papyrus sign-in; nothing changes.
 Alternate: J-7.A1 after signing in at Papyrus, the browser returns to the sign-in callback, which sends the visitor to the owner page they asked for (a signed-in non-owner sees "owner only"). Screen: auth-callback.
 Success: the browser lands on Papyrus sign-in (Supabase OAuth authorize, then the papyrus-home consent page, ADR 0017); no run is created and no publication changes.
+
+## J-8 Trace the argument to standards (P2, guest, new from ADR 0022)
+Goal: "How does your argument map onto UL 4600 and SOTIF?"
+Optimal steps: 2.
+1. J-8.1 Open the home page. Screen: home.
+2. J-8.2 Choose Standards in the navigation (More on a phone). Screen: standards.
+Success: one coverage matrix per standard, each row with clause number, official title, the elements that address it, address it in part or leave a gap, and a verification level; the page says it is an illustrative trace, not a conformance assessment.

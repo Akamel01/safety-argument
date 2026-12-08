@@ -69,6 +69,16 @@ sources,error-validation,N/A: no input fields on this screen.,
 sources,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
 sources,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
 sources,extreme-content,40-character-plus titles and 200-character URLs wrap with break-all on the URL; no horizontal scroll.,
+standards,ideal,"One CoverageMatrix per standard in scope, each in a DisclosureToggle section: every row shows clause number, official title, the elements that address it, address it in part, or leave a gap, and a verification-level word. Notice standards.notice.illustrative at the top; UL 4600 section shows standards.notice.edition. Elements link to the claim page.",
+standards,empty,Snapshot has no standards references (standards.empty) with Open the argument; no matrix is drawn.,
+standards,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+standards,error-network,Standards trace could not load (standards.error.network) with Reload. Nav stays usable.,
+standards,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+standards,partial,"Some rows are TOC or SECONDARY and unchecked: Notice standards.notice.unchecked above the matrix, each such row labelled with its level word; a SECONDARY row shows its source (standards.level.secondary). A clause no element addresses reads standards.row.none.",
+standards,error-validation,N/A: no input fields on this screen. An unknown ?standard= in the URL is ignored and all sections show.,
+standards,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+standards,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+standards,extreme-content,"A standard with 40 or more rows: the table scrolls inside its labelled region at 375 and reflows to definition groups; first 20 rows shown with Show all; 80-character clause titles and a clause with 10 linked elements wrap, ids never truncate; no horizontal page scroll.",
 owner-panel,ideal,"ParameterForm with defaults (threshold, spread set, prior sd of mu, half-normal scale of tau, seed), RunList of newest runs, link to Draft. Start run returns the run id (owner.run.started) or the existing one (owner.run.existing).",idle
 owner-panel,empty,"No runs yet (owner.run.empty): form shown, list replaced by EmptyState with Start run.",idle
 owner-panel,loading,RunList fetching: LivingMarkStatus loading. After Start run submit: Button loading with developing mark until 202.,loading
