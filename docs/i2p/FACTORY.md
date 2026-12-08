@@ -38,7 +38,7 @@ Rollback: pending: stage 04 · Error tracking: none: ticket it · Health endpoin
 - Operator review of the claims text and stats code.
 
 ## Guardrails
-- pending: operator yes (2026-12-08). Staged as `.claude/settings.json.proposed`; `.claude/protected-paths` and hooks installed, hook self-tests pass.
+- installed on 2026-12-08 after operator approval (hook self-tests pass).
 
 ## Bootstrap
 - 2026-12-08 · evidence: gate pending ticket 0 · dashboard ran: yes ("1 jobs, 1 need the operator")

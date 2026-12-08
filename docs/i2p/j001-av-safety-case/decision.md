@@ -1,6 +1,6 @@
 # Decision: AV safety case (structured safety argument)
 
-Verdict: **go**    Date: 2026-12-08    Accepted by operator: pending (asked 2026-12-08)
+Verdict: **go**    Date: 2026-12-08    Accepted by operator: yes, 2026-12-08
 
 ## Problem
 The operator is a road-safety PhD targeting AV safety roles (safety metrics, collision-risk modelling, SPIs, benchmarking against human drivers). Postings and interviewers keep asking for safety-case experience (GSN/CAE, UL 4600, ISO 21448), and the operator has none on record (job-hunt gap answers, 2026-10-25). Source: the operator's brief, 2026-12-02, and the job-hunt-targets memory.
