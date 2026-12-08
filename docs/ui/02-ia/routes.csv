@@ -1,0 +1,12 @@
+screen,route,title,roles,parent,journey_steps
+home,/,Home,guest;user;owner,,J-1.1;J-2.1;J-2.2;J-3.1
+argument-gsn,/argument,Argument (GSN view),guest;user;owner,home,J-1.2;J-1.3;J-4.1
+argument-cae,/argument/cae,Argument (CAE view),guest;user;owner,argument-gsn,J-4.2
+claim,/claims/[claim_id],Claim,guest;user;owner,argument-gsn,J-1.4;J-1.5;J-1.6
+confidence,/confidence,Confidence,guest;user;owner,home,J-3.2;J-3.3;J-3.4
+methodology,/methodology,Methodology,guest;user;owner,home,J-1.A1
+sources,/sources,Sources,guest;user;owner,home,J-1.A2
+owner-panel,/owner,[R2] Control panel,owner,home,J-5.1;J-5.2;J-5.3;J-6.1;J-7.1
+owner-run,/owner/runs/[run_id],[R2] Run,owner,owner-panel,J-5.4;J-5.5;J-5.6
+owner-draft,/owner/draft,[R2] Draft,owner,owner-panel,J-6.2
+auth-callback,/owner/callback,[R2] Sign-in return,guest;user;owner,home,J-7.A1
