@@ -20,7 +20,7 @@ The operator is a road-safety PhD targeting AV safety roles (safety metrics, col
 | Interviewer depth | ≥ 13 of 15 probe questions answered by the site plus the walkthrough | stage 11 judge (fresh agent, interviewer persona) |
 | Recruiter skim | headline found in ≤ 30 s at phone width | stage 11 judge (recruiter persona), 375 px |
 | Accessibility | WCAG 2.2 AA | axe in the UI gate; manual keyboard pass |
-| Performance | public page < 2 s load | Lighthouse in the full gate |
+| Performance | public page LCP ≤ 2.0 s p75 on mobile | Lighthouse in the full gate |
 | Ownership | operator passes a 30-minute mock interview on the case | stage 11 validation, operator-run |
 
 ## Scope

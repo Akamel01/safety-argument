@@ -85,7 +85,7 @@ A three-valued result for each claim: `supported`, `defeated` or `unsupported`. 
 ## Coverage
 
 **Argument coverage**:
-The share of leaf claims that are backed by evidence. Undeveloped claims count against it.
+The share of leaf claims that have at least one linked evidence element, whatever their status. Undeveloped claims count against it.
 
 **ODD coverage**:
 For each cell of the ODD dimension matrix, whether the evidence actually covers it.
@@ -165,4 +165,20 @@ The owner-only area for changing model parameters, starting runs and publishing 
 The case as built from the main branch, shown to the owner with a diff against the last release.
 
 **Release**:
-A tagged version of the case. It is what guests see.
+A git tag of the case: its structure, text and defeaters. Guests see the latest release rendered with the published run.
+
+## Named defeaters
+
+**Like-for-like defeater**:
+The doubt that the human benchmark matches the fleet's exposure: the same roads, times, vehicle types and reporting thresholds. Koopman & Widen's "like-for-like baseline".
+
+**Negligent-driving defeater**:
+The doubt that the fleet, even if it is safer on average, still drives in ways a careful human driver would be blamed for.
+
+## Access
+
+| Role | Public pages and snapshot | Runs (create, read) | Publish a run | Draft view |
+|---|---|---|---|---|
+| Guest | read | no | no | no |
+| Signed-in Papyrus user who is not the owner | read | no | no | no |
+| Owner | read | yes | yes | read |
