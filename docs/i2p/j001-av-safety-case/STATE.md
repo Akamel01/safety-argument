@@ -38,6 +38,9 @@ Redo cycles: 0/2    Challenge rounds: 1/2    Architecture passes this milestone:
 
 ## Waiting on operator
 
+- Register for the UL 4600 Ed. 3 Digital View and verify the clause numbers in `x-std` rows (ADR 0022): https://www.shopulstandards.com/ProductDetail.aspx?productid=UL4600. Blocking: removing the `TOC` labels before R1.
+- Check the ISO 21448 clause rows against your copy; ISO 26262-2 if you obtain it.
+
 - Supabase settings: enable ES256 signing keys; register the OAuth app (ADR 0017): https://github.com/Akamel01/papyrus-home/issues/91. Blocking: R2.
 
 - Line-by-line review of the claims text and stats code, about 3 h. Blocking: stage 11 ownership metric.
