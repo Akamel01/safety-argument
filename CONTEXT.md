@@ -118,16 +118,16 @@ The crash severity class a rate is counted for: any-injury, airbag deployment, o
 The fleet's crash rate divided by the human benchmark rate, for one outcome level in one ODD subset. A value below 1 means fewer crashes than the human benchmark.
 
 **Acceptance criterion**:
-The rule that decides whether a rate-ratio claim is supported: the posterior P(RR < 1) is at least 0.95, and this still holds under the benchmark-uncertainty sensitivity range.
+The rule that decides whether a rate-ratio claim is supported: the posterior P(RR < 1) is at least the threshold (default 0.95, owner-editable) at every benchmark spread in the sensitivity set.
 
 **Benchmark spread**:
-The stated uncertainty around a human benchmark value, for example ±20%. It is modelled as lognormal.
+The stated uncertainty around a human benchmark value, for example 20%. It is modelled as lognormal with σ = ln(1 + spread), so a 40% spread means one standard deviation is a factor of 1.4.
 
 **Hierarchical model**:
 The Bayesian model in which each city's log rate ratio is drawn from a shared distribution across cities (partial pooling).
 
 **Miles needed**:
-The number of further rider-only miles required for a claim to meet its acceptance criterion at current rates.
+The number of further rider-only miles required for a claim to meet its acceptance criterion if the observed fleet rate continues. It is "not attainable" when the observed rate is not below the benchmark, or when benchmark uncertainty alone keeps the criterion from being met.
 
 **Run**:
 One execution of the hierarchical model with a fixed set of parameters and a fixed code version. Each run produces results and the resulting claim statuses.

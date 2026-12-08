@@ -25,7 +25,7 @@ A machine-readable safety case (YAML, GSN v3) and a build that validates it and 
 ## Acceptance criteria
 Seams: **S1** = build command (case + inputs in, snapshot out). **S2** = API HTTP boundary. **S3** = browser e2e on the built site at 1280×800 and 375×667. Stage-11 judges and validation (V-n) check what no automated seam can.
 
-Defaults and allowed ranges (owner-editable, AC-37): acceptance threshold default 0.95, allowed [0.80, 0.999]; sensitivity set of benchmark spreads default {0, 0.2, 0.4}, each in [0, 1.0], 1 to 5 values; prior sd of μ default 1, allowed [0.1, 5]; half-normal scale of τ default 0.5, allowed [0.05, 2]; seed: integer.
+Defaults and allowed ranges (owner-editable, AC-38): acceptance threshold default 0.95, allowed [0.80, 0.999]; sensitivity set of benchmark spreads default {0, 0.2, 0.4}, each in [0, 1.0], 1 to 5 values; prior sd of μ default 1, allowed [0.1, 5]; half-normal scale of τ default 0.5, allowed [0.05, 2]; seed: integer.
 
 Run id: every model run (from the build or the API) gets `run_id` = sha256 of (parameters, inputs file, git SHA), first 12 hex digits.
 
@@ -35,6 +35,8 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 - Rate-ratio claim (leaf): `supported` if P(RR < 1) ≥ threshold at every spread in the set; `defeated` if P(RR > 1) ≥ threshold at any spread; else `unsupported`.
 - Any claim: an `open` defeater (any type) targeting the claim, its strategy, or evidence supporting it caps it at `unsupported`; `eliminated` and `residual` defeaters do not.
 - Undeveloped claim: `unsupported`.
+- Other leaf claim with evidence (for example the lagging SPI claim): `supported` if it links at least one evidence element and no open defeater caps it; else `unsupported`.
+- Strategies and evidence have no status of their own; a claim supported through a strategy takes the strategy's supporting claims as its supports.
 - Parent claim (all supports are required): `defeated` if any supporting claim is defeated; else `unsupported` if any is unsupported; else `supported`.
 
 ### Argument model and well-formedness
@@ -60,8 +62,8 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 | AC-14 | WHEN the model runs THE SYSTEM SHALL emit, for each of the nine rate-ratio claims and each spread in the set, the posterior median of RR, the 95% equal-tailed credible interval, P(RR < 1) and P(RR > 1). | J-1 | unit (S1) |
 | AC-15 | WHEN the model is fit to synthetic data simulated from known rate ratios (one fixed set per claim, exposure 10× the real miles, default seed) THE SYSTEM SHALL produce 95% credible intervals that contain the true RR for at least 8 of 9 claims and posterior medians within 15% of the true RR for at least 8 of 9 (parameter recovery). | J-1 | unit (S1) |
 | AC-16 | WHEN the model runs twice with the same parameters and seed THE SYSTEM SHALL emit byte-identical results. | J-5 | unit (S1) |
-| AC-17 | WHEN claim statuses are computed THE SYSTEM SHALL apply the claim status rule above; for every `unsupported` rate-ratio claim it SHALL name its cause: the first spread at which the criterion fails, or the id of the open defeater that caps it. | J-1 | unit (S1), one fixture per rule line |
-| AC-18 | WHEN a rate-ratio claim is `unsupported` because its criterion fails and its posterior median RR < 1 THE SYSTEM SHALL report the additional rider-only miles needed for the criterion to hold at the largest spread in the set, assuming the observed rate continues; WHEN the median RR ≥ 1 it SHALL report "not attainable at the current rate". | J-3 | unit (S1) |
+| AC-17 | WHEN claim statuses are computed THE SYSTEM SHALL apply the claim status rule above; for every `unsupported` rate-ratio claim it SHALL list every cause: each spread at which the criterion fails, and the id of each open defeater that caps it. | J-1 | unit (S1), one fixture per rule line |
+| AC-18 | WHEN a rate-ratio claim is `unsupported` because its criterion fails and its posterior median RR < 1 THE SYSTEM SHALL report the additional rider-only miles Δm needed for the criterion to hold at the largest spread in the set, by the planning approximation of ADR 0013 (closed form per claim, bisection on log Δm to 1% relative tolerance, deterministic); WHEN the median RR ≥ 1 it SHALL report "not attainable at the current rate"; WHEN the criterion would still fail with the fleet rate known exactly (P(RR < 1) = Φ(−ln(r̂/b)/σ) < threshold, r̂ the observed fleet rate, b the benchmark, σ = ln(1 + spread)) it SHALL report "not attainable: benchmark uncertainty dominates". A claim that is unsupported only because of an open defeater gets no miles-needed value. | J-3 | unit (S1) |
 | AC-19 | WHEN the SGO fixture is processed THE SYSTEM SHALL de-duplicate by Same Incident ID, and emit per city the fleet's VRU-involved crash share and the human VRU crash share with sources. This is evidence on the VRU risk-transfer defeater only; the build applies no pass/fail threshold to it. | J-3 | unit (S1) |
 | AC-20 | WHEN the repository is scanned THE SYSTEM SHALL find no Waymo hub CSV, and the build SHALL read fleet and benchmark figures only from the sourced input file. | J-1 | unit (S1) |
 
@@ -74,12 +76,12 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 | AC-24 | WHEN the build runs THE SYSTEM SHALL emit argument coverage = leaf claims with at least one linked evidence element ÷ all leaf claims (undeveloped leaves count in the denominator), independent of claim status. | J-1 | unit (S1) |
 | AC-25 | WHEN the build runs THE SYSTEM SHALL emit ODD coverage as a matrix over the ISO 34503 dimensions in the sourced inputs (city, road type, time of day, weather, speed band), each cell `covered` (evidence names it) or `gap`. | J-1 | unit (S1) |
 | AC-26 | WHEN the build runs THE SYSTEM SHALL emit defeater coverage per branch in `branches` = eliminated ÷ identified, or `n/a` when none are identified. | J-3 | unit (S1) |
-| AC-27 | WHEN the shipped case is built THE SYSTEM SHALL include these named defeaters with status and reason: D-benchmark-like-for-like (undercutting, on the in-service strategy; Koopman & Widen's "like-for-like baseline"), D-vru-risk-transfer (rebutting, on the in-service claim), D-negligent-driving (rebutting, on the behavioral branch claim). | J-3 | unit (S1) |
+| AC-27 | WHEN the shipped case is built THE SYSTEM SHALL include these named defeaters with status and reason: D-benchmark-like-for-like (undercutting, on the in-service strategy; Koopman & Widen's "like-for-like baseline"), D-vru-risk-transfer (rebutting, on the in-service claim), D-negligent-driving (rebutting, on the behavioral branch claim). Their statuses are whatever `case.yaml` records (argument content the operator owns); their effect on claims follows AC-17. | J-3 | unit (S1) |
 
 ### Public viewer
 | ID | Criterion | Journey | Verified by |
 |---|---|---|---|
-| AC-28 | WHEN a guest opens the home page at 375×667 and at 1280×800 THE SYSTEM SHALL show within the first viewport: what the case is, the top claim's status, and the text "illustrative case on public data, not any company's safety case". | J-2 | e2e (S3) |
+| AC-28 | WHEN a guest opens the home page at 375×667 and at 1280×800 THE SYSTEM SHALL show within the first viewport: what the case is, the top claim's status, a results line counting the nine rate-ratio claims by status (for example "6 supported, 3 unsupported, 0 defeated"), and the text "illustrative case on public data, not any company's safety case". | J-2 | e2e (S3) |
 | AC-29 | WHEN a guest selects a claim THE SYSTEM SHALL show: its text, status, context items, assumptions, justifications, supporting elements, evidence with source links, and defeaters (each a separate assertion). | J-1 | e2e (S3) |
 | AC-30 | WHEN a guest selects a rate-ratio claim THE SYSTEM SHALL also show the fleet count, rider-only miles, benchmark rate with source, the posterior median, interval and P(RR < 1) per spread, and miles needed when unsupported. | J-1 | e2e (S3) |
 | AC-31 | WHEN a guest opens the methodology page THE SYSTEM SHALL show the model specification, priors, acceptance rule, spread set and source list, with each source linked to its primary URL. | J-1 | e2e (S3) |
@@ -106,7 +108,7 @@ Claim status rule (ADR 0009), precedence defeated > unsupported > supported:
 ### Teaching
 | ID | Criterion | Journey | Verified by |
 |---|---|---|---|
-| AC-47 | WHEN the case is built THE SYSTEM SHALL check that `docs/walkthrough.md` has a section for every developed claim, strategy and defeater id, each with a rationale and at least one interview probe, and SHALL render every number in it from snapshot references (no hand-typed figures). | J-1 | unit (S1) |
+| AC-47 | WHEN the case is built THE SYSTEM SHALL check that `docs/walkthrough.md` has a section for every developed claim, strategy and defeater id, each as a `### <id>` heading followed by a `**Rationale:**` line and at least one `**Probe:**` line, and SHALL render every number in it from snapshot references (no hand-typed figures). | J-1 | unit (S1) |
 
 ### Validation in stage 11 (not automated)
 | ID | Check | Bar |
@@ -176,7 +178,7 @@ The non-goals (a)–(g) in decision.md: no general case editor; no company's cas
 
 ## Further notes
 - Statements about paywalled standards (ISO 21448, ISO/TS 5083) are marked as secondary. The UL 4600 wording is checked against the free digital view before release.
-- The walkthrough doc is part of the product, for the owner persona (AC-39).
+- The walkthrough doc is part of the product, for the owner persona (AC-47).
 
 ## Spec review
-Reviewer verdict: round 1 fail (19 findings), round 2 fail (10 findings, including the lost non-functional section), all addressed 2026-12-08; round 3 below.
+Reviewer verdict: round 1 fail (19), round 2 fail (10), round 3 fail (7: miles-needed third outcome, results line in headline, traceability wording, cause list, refs, walkthrough markers, defeater statuses), all addressed 2026-12-08. Further review folds into the stage 05 challenge (G09) under the 2-round budget.

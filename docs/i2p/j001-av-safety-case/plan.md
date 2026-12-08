@@ -1,6 +1,6 @@
 # Plan: AV safety case (structured safety argument)
 
-Spec: [spec.md](spec.md) · ADRs: [0001–0010](../../adr/) · Map: n/a (way is clear from the grilling; no wayfinder map needed)
+Spec: [spec.md](spec.md) · ADRs: [0001–0012](../../adr/) · Map: n/a (way is clear from the grilling; no wayfinder map needed)
 
 ## Destination
 Public viewer of an illustrative GSN/CAE AV safety case live at safety-argument.papyrus-ai.net. Guests can read everything; the owner's control panel sits behind the Papyrus account. The collision-rate branch is backed by a reproducible hierarchical Bayesian run on public data. All gates are green and all journeys pass.
@@ -32,16 +32,32 @@ flowchart LR
 | web | Static Next.js site: home, argument (GSN and CAE views), claim detail, methodology, confidence, sources; owner pages (panel, run, draft) | built pages (S3) | `web/` |
 | deploy | Compose service for the API, tunnel config, wrangler config, publish and rollback | runbook plus `safetycase site publish\|rollback` | `deploy/`, `web/wrangler.jsonc` |
 
+## AC homes
+| ACs | Home | Where it is checked |
+|---|---|---|
+| AC-1–5, 7–11, 21–27, 44 | case | pytest (S1), fast gate |
+| AC-6 | case | full gate step `gsn2x check` on the shipped case |
+| AC-12, 19, 20 | inputs, snapshot | pytest (S1); AC-20 is a repo scan test |
+| AC-13 | web | test scanning `web/copy/*.ts` for digits outside the allowlist |
+| AC-14–18 | model | pytest marked `slow`, full gate on the box (parameter recovery for AC-15; same-host byte-identical rerun for AC-16) |
+| AC-28–35, 40, 42, 43, 45 | web | Playwright (S3) on the preview build, chromium + webkit, with axe |
+| AC-36–39, 41 | api | pytest + FastAPI test client (S2), with locally minted ES256 keys as a stand-in JWKS |
+| AC-46 | web build | full gate: gitleaks on `web/out` |
+| AC-47 | walkthrough | pytest (S1) |
+| V-1–V-3 | stage 11 | holdout judges (V-1, V-2) and an operator mock interview (V-3), recorded in VERIFY.md |
+| Non-functional | gate | full gate: Lighthouse CI (G44), axe in Playwright (U8), no Set-Cookie check (G07); security review at stage 09 (G28) and verify (G43) |
+
 ## Data model and migrations
 - `case.yaml`: GSN elements `{id, type: goal|strategy|solution|context|assumption|justification, text, undeveloped?, supportedBy[], inContextOf[], cae_block? (strategies), defeaters[]}`. gsn2x key names (ADR 0003); our extra keys go under `x-` so gsn2x ignores them (checked at ticket 1, research/01 open item).
 - `defeater`: `{id, type: rebutting|undermining|undercutting, target, status: eliminated|open|residual, reason, evidence?[]}`.
 - `inputs.yaml`: per city and outcome: fleet count k, rider-only miles m, benchmark rate, each value `{value, source: {cite, locator, url}}`; plus the ODD dimension cells and the default parameters.
 - `data/sgo-fixture.csv`: a committed subset of the public NHTSA SGO ADS CSV (only the fields we use), with the download date and URL recorded in `inputs.yaml`.
-- SQLite `runs(id TEXT PK, params JSON, results JSON, statuses JSON, git_sha, created_at, finished_at, state: queued|running|done|failed, error)`; `publications(run_id, published_at, snapshot_sha256)`. One initial migration. Later changes are additive (expand, then migrate, then contract). Before any migration the API copies the database file aside, which is the down step.
+- Runs are idempotent: `run_id` is the content hash (spec), so a repeated request with the same parameters, inputs and git SHA returns the existing run (200) instead of inserting a new row.
+- SQLite `runs(id TEXT PK, params JSON, results JSON, statuses JSON, git_sha, created_at, finished_at, state: queued|running|done|failed, error)`; `publications(run_id, release_tag, published_at, snapshot_sha256)`; every published snapshot file is also kept as `snapshots/<run_id>-<tag>.json`, so a rollback redeploys the stored file and never recomputes. One initial migration. Later changes are additive (expand, then migrate, then contract). Before any migration the API copies the database file aside, which is the down step. Restoring that copy loses runs made after the migration (accepted: runs are reproducible from their parameters).
 
 ## API contracts
-Base `https://safety-api.papyrus-ai.net/v1`. JSON errors `{error: {code, message, fields?}}`. Every route requires the owner's Bearer JWT. CORS allows only `https://safety-argument.papyrus-ai.net` (and localhost in dev).
-- `POST /runs` with `{threshold, spreads[], mu_sd, tau_scale, seed}` → 202 `{run_id}` | 422 (AC-38)
+Base `https://safety-api.papyrus-ai.net/v1`. JSON errors `{error: {code, message, fields?}}`. Every route except `/healthz` requires the owner's Bearer JWT. CORS allows only `https://safety-argument.papyrus-ai.net` (and localhost in dev).
+- `POST /runs` with `{threshold, spreads[], mu_sd, tau_scale, seed}` → 202 `{run_id}` | 200 existing run (idempotent) | 422 (AC-38) | 429 when the queue (3) is full
 - `GET /runs` → the list, newest first, 50 per page, `?cursor=` · `GET /runs/{id}` → the run with its comparison to the published run (AC-39, AC-40)
 - `POST /runs/{id}/publish` → 202 `{job_id}`; the job builds the snapshot, runs `next build` and `wrangler deploy`, then records the publication (AC-41)
 - `GET /draft` → the diff between main and the last release tag (AC-44)
@@ -67,13 +83,16 @@ ASVS level: L2 for the API and auth; L1 for the public site.
 |---|---|---|---|
 | Owner JWT | Spoofing: a forged or expired token | Verify ES256 signature against the Papyrus Supabase JWKS, plus `iss`, `aud`, `exp`; never decode without verifying | AC-36 (expired, bad signature, none) |
 | Owner role | Elevation: another Papyrus user | `sub == OWNER_SUB` checked on every route | AC-37 |
-| Run parameters | Tampering or DoS: extreme values, long runs | Range validation (AC-38); one run at a time; 300 s timeout; queue length 3 | AC-38, test-run-queue-limit |
-| Publish | Tampering with the public site | Only the owner may publish; the snapshot is schema-validated before deploy; its hash is recorded | AC-41, test-publish-validates |
-| Cloudflare token on box | Information disclosure | Token file mode 600 outside the repo; passed only in the child process environment; never logged | test-no-token-in-logs |
+| Run parameters | Tampering or DoS: extreme values, long runs | Range validation (AC-38); one run at a time; 180 s hard timeout (target 120 s); queue length 3, then 429 | AC-38; api test `test_queue_full_returns_429` |
+| Publish | Tampering with the public site | Only the owner may publish; the snapshot is schema-validated before deploy; its hash is recorded | AC-41; api test `test_publish_rejects_invalid_snapshot` |
+| Cloudflare token on box | Information disclosure | Token file mode 600 outside the repo; passed only in the child process environment; never logged | api test `test_logs_contain_no_token` (captures logs during an authenticated request and a publish) |
 | Redirect after sign-in | Open redirect | `next` restricted to this site's origin | AC-43 |
 | Client bundle | Leaked secret | Only public values in `NEXT_PUBLIC_*`; gitleaks on `out/` | AC-46 |
-| Box | DoS against Librarian production | Guests never reach the box; the API container has CPU and memory limits | AC-34; compose limits reviewed |
-| Logs | Repudiation | Each run and publish logs the owner `sub`, the run id and the git SHA | test-audit-log |
+| Box | DoS against Librarian production | Guests never reach the box; the API container has CPU and memory limits | AC-34; compose `cpus`/`mem_limit` checked by the orchestrator at the deploy ticket's review |
+| Owner token in the browser | Theft via XSS | Strict CSP (no inline script, `connect-src` limited to the site, papyrus-ai.net auth and the API); token kept in memory, not localStorage; React escaping only, no `dangerouslySetInnerHTML` | e2e `csp_header_present`; lint rule bans `dangerouslySetInnerHTML` |
+| Publish job | Running untrusted code on the box | The job builds only from the box's clone of `origin` at a release tag (no working-tree edits), pinned Node and wrangler versions | api test `test_publish_checks_out_tag`; reviewed at the deploy ticket |
+| API | Brute force or noise on 401 | Cloudflare rate-limiting rule on `safety-api` (operator approves) plus a per-IP limit in the API (20 per minute) | api test `test_rate_limit_429` |
+| Logs | Repudiation | Each run and publish logs the owner `sub`, the run id and the git SHA | api test `test_audit_line_per_run_and_publish` |
 
 ## Personal-data inventory
 | Field | Purpose | Retention | Deletion path | Logged? (must be no) |
@@ -93,14 +112,17 @@ Flags: none needed; the owner pages are inert without the API.
 ## Observability
 Logs: JSON lines from the API (route, status, run_id, sub UUID; never tokens). Errors: none hosted; failed runs keep their `error` field, and the publish job writes its outcome to history. Health: `/v1/healthz`. Synthetic check: after each publish, fetch the live `snapshot.json` and compare its sha256 with the recorded one.
 
+## Repo on the box
+The API container mounts a read-only clone of `origin` (`/data/safety-argument/repo`). The publish and draft jobs run `git fetch --tags` and read the release tag and main from it. Its working tree is never edited by hand.
+
 ## Walking skeleton (ticket 0)
-uv project `safetycase` with `safetycase build` on a 3-node toy case producing `snapshot.json`. A Next.js static page lists the snapshot's claims. `scripts/gate.sh`: fast mode runs ruff, pytest, `tsc --noEmit` and eslint; full mode adds gitleaks, osv-scanner, `next build`, and Playwright on the box. CI: GitHub Actions running `scripts/gate.sh fast` (free on public repos); fall back to running the gate on the box.
+uv project `safetycase` with `safetycase build` on a 3-node toy case producing `snapshot.json`. A Next.js static page lists the snapshot's claims. `scripts/gate.sh`: fast mode runs ruff, pytest (excluding `slow`), `tsc --noEmit` and eslint. Full mode adds pytest `slow` (the model), gsn2x check, gitleaks (repo and `web/out`), osv-scanner, `next build`, Playwright with axe, and Lighthouse CI. The full gate runs only on the box (the Mac runs no model work). CI: GitHub Actions running `scripts/gate.sh fast` (free on public repos), else the fast gate on the box.
 
 ## Risks
 | Risk | Likelihood | Impact | Response |
 |---|---|---|---|
 | gsn2x rejects our `x-` keys | medium | AC-6 fails | ticket 1 tests it first; fall back to exporting a stripped copy for gsn2x |
-| PyMC determinism across machines | medium | AC-16 flaky | fix the seed and chains, run tests on the box only, compare at a tolerance plus byte-identical on the same host |
+| PyMC determinism | medium | AC-16 flaky | AC-16 is same-host byte-identical (fixed seed, fixed chains, single process); model tests run only in the full gate on the box |
 | Papyrus OAuth client not registered in time | medium | panel release blocked | cross-job papyrus-home ticket at stage 07; public site ships first (release 1) |
 | SGO CSV schema changes | low | AC-19 | committed fixture with its download date |
 | UL 4600 wording from the 2019 draft | high | an interview embarrassment | operator checks the free digital view before release (operator gate) |

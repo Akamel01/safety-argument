@@ -16,7 +16,7 @@ The operator is a road-safety PhD targeting AV safety roles (safety metrics, col
 | Metric | Target | Measured by |
 |---|---|---|
 | Well-formedness | 0 violations: every claim supported or undeveloped, no orphans, GSN v3 link rules hold | `scripts/gate.sh` well-formedness step; gsn2x check |
-| Traceability | 100% of numbers shown trace to a cited source or a reproducible run | gate step: every number in the snapshot has a `source` or `run_id` |
+| Traceability | 100% of input values trace to a cited source and 100% of model outputs to a reproducible run id; structural counts are computed from the case | gate step: every number in the snapshot has a `source` or `run_id` |
 | Interviewer depth | ≥ 13 of 15 probe questions answered by the site plus the walkthrough | stage 11 judge (fresh agent, interviewer persona) |
 | Recruiter skim | headline found in ≤ 30 s at phone width | stage 11 judge (recruiter persona), 375 px |
 | Accessibility | WCAG 2.2 AA | axe in the UI gate; manual keyboard pass |
