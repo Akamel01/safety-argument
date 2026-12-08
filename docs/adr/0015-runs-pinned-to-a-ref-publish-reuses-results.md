@@ -5,3 +5,5 @@ Every run executes against one git ref: the latest release tag, or main for a dr
 Why: the EGM challenge found that, without this, a run computed on main could be shown next to a different release, so guests would see results that do not belong to the argument they are reading. Splitting the commands keeps model work on the box and keeps the fast gate fast.
 
 Considered options: publishing re-runs the model on the tag (slower, and it would duplicate a run the owner has already checked); runs always on main (breaks the separation between release and draft in ADR 0011).
+
+Status: accepted by the operator, 2026-12-08.

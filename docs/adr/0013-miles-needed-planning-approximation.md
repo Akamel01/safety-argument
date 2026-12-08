@@ -4,4 +4,4 @@ The question "how many more rider-only miles until this claim meets its criterio
 
 Why: re-running the hierarchical sampler inside a search would be slow and noisy. A closed form is reproducible and can be explained on a whiteboard, which matches the RAND "miles needed" framing interviewers know. It ignores partial pooling, and the hierarchical posterior can differ from it in either direction, so the result is labelled a planning estimate.
 
-Status: proposed 2026-12-08. The operator reviews it as the owner of the statistics.
+Status: accepted by the operator, 2026-12-08.

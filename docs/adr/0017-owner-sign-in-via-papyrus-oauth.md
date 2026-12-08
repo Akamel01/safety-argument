@@ -7,3 +7,5 @@ Why: this is the Papyrus default (ADR 0007), and papyrus-home already implements
 Operator gates: enable asymmetric (ES256) JWT signing keys on the Papyrus Supabase project (its default is HS256, which has no JWKS); register the OAuth app with its exact redirect URI. Both are settings changes for the operator.
 
 Considered options: reading papyrus-home's own session (impossible across origins), and Cloudflare Access (operator chose Papyrus, ADR 0007).
+
+Status: accepted by the operator, 2026-12-08.

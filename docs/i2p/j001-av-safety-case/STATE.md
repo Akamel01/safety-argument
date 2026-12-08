@@ -4,7 +4,7 @@ title: AV safety case (structured safety argument)
 lane: product
 size: L
 risk: T2
-stage: 05-challenge
+stage: 06-experience
 status: active
 opened: 2026-12-02
 destination: Public viewer of an illustrative GSN/CAE AV safety case live on papyrus-ai.net (guests read-only; owner control panel behind the Papyrus account), with the collision-rate branch backed by a reproducible hierarchical Bayesian run on public data, all gates green and journeys passing.
@@ -25,7 +25,7 @@ Repo: https://github.com/Akamel01/safety-argument (public since 2026-12-08, Q7)
 | 02 discover | 2026-12-08, accepted by operator | grilling Q1–Q22 answered; `decision.md`, `CONTEXT.md`, `docs/adr/0001-0008` |
 | 03 define | 2026-12-08 | `spec.md` (AC-1..47), holdout J-1..J-7 plus probes outside the repo, `checks/03-define.md` |
 | 04 architect | 2026-12-08 | `plan.md`, ADRs 0009–0014, `checks/04-architect.md` |
-| 05 challenge | pending operator | `challenge.md` T1–T21, `egm/*`, research 06–11, ADRs 0015–0018, `docs/model-spec.md` draft |
+| 05 challenge | 2026-12-08, operator answered T7/T10/T11 + ADRs | `challenge.md` T1–T21, `egm/*`, research 06–11, ADRs 0015–0018, `docs/model-spec.md` draft |
 
 ## Tickets
 
@@ -38,7 +38,6 @@ Redo cycles: 0/2    Challenge rounds: 1/2    Architecture passes this milestone:
 
 ## Waiting on operator
 
-- Release split (T11), benchmark choice (T10), model spec + AC-15 exposure (T7), and acceptance of ADRs 0009, 0013 and 0015–0018: these are being asked one at a time.
 - Supabase settings: enable ES256 signing keys; register the OAuth app (ADR 0017). Blocking: R2.
 
 - Papyrus OAuth client for this app (papyrus-home job). Recommendation: open it at stage 04. Blocking: release.

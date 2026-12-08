@@ -3,7 +3,7 @@
 Spec: [spec.md](spec.md) · ADRs: [0001–0015](../../adr/) · Challenge: [challenge.md](challenge.md) · Map: n/a (the way is clear from the grilling)
 
 ## Destination
-A public viewer of an illustrative GSN/CAE AV safety case, live at safety-argument.papyrus-ai.net. Guests read everything; the owner's control panel sits behind the Papyrus account. The collision-rate branch is backed by a reproducible hierarchical Bayesian run on public data. All gates green, all journeys passing. Delivered in two releases (pending operator, challenge T11): **R1** the public site, **R2** the owner panel, auth and draft.
+A public viewer of an illustrative GSN/CAE AV safety case, live at safety-argument.papyrus-ai.net. Guests read everything; the owner's control panel sits behind the Papyrus account. The collision-rate branch is backed by a reproducible hierarchical Bayesian run on public data. All gates green, all journeys passing. Delivered in two releases (operator, 2026-12-08, challenge T11): **R1** the public site, **R2** the owner panel, auth and draft.
 
 ## Architecture sketch
 This copies road-digital-twin's production shape (ADR 0010). The site is a static Next.js export on Workers static assets. A FastAPI service on the box sits behind its own tunnel. The API only writes job rows; a separate **host worker** builds and deploys, as the twin does.

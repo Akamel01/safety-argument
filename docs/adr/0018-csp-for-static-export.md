@@ -5,3 +5,5 @@ Next.js static exports contain inline bootstrap scripts, and nonces need a serve
 Why: the owner's token lives in the page (ADR 0017), so script injection is the main threat, and a strict `script-src` is the control that matters.
 
 Considered options: `experimental.sri` (undocumented for inline scripts; it may replace this decision if a spike proves it works), and `'unsafe-inline'` everywhere.
+
+Status: accepted by the operator, 2026-12-08.

@@ -1,6 +1,6 @@
-# Model specification (draft for the operator, the statistics owner)
+# Model specification (owner: the operator, as statistics owner)
 
-Status: draft, challenge T7. The operator owns this file, and changes to it go through the escalation trigger in FACTORY.md. Sources: ADR 0005, ADR 0013, research/06 and research/11.
+Status: accepted by the operator 2026-12-08 (challenge T7). The operator owns this file, and changes to it go through the escalation trigger in FACTORY.md. Sources: ADR 0005, ADR 0013, research/06 and research/11.
 
 ## Data (`data/inputs.yaml`, every value cited)
 For each city c (Phoenix, San Francisco, Los Angeles):
@@ -8,7 +8,7 @@ For each city c (Phoenix, San Francisco, Los Angeles):
 
 For each city and outcome o (any-injury, airbag, serious+):
 - `k_co`: the fleet crash count (Kusano 2025, Table 3).
-- `b_co`: the human benchmark in crashes per million miles. The default is Kusano 2025 Table 4, dynamic-adjusted (pending operator: benchmark choice).
+- `b_co`: the human benchmark in crashes per million miles. The default is Kusano 2025 Table 4, dynamic-adjusted (operator, 2026-12-08). Scanlon et al. 2024 static is the sensitivity input for the like-for-like defeater.
 
 ## Model (fit separately for each outcome o and each spread s)
 ```
@@ -48,7 +48,7 @@ Reruns are byte-identical only on the same host with the same lockfile. Across m
 - Truth: RR = 0.2 (Phoenix), 0.5 (San Francisco) and 0.9 (Los Angeles), for every outcome.
 - Spread 0, default priors and the default seed.
 - Counts are simulated as Poisson(exposure × b_co × RR) with a fixed simulation seed.
-- **Open point:** at 10× the real miles, serious+ counts in Phoenix and Los Angeles are about 8 expected crashes each. Poisson noise alone then puts the posterior median outside ±15% about two-thirds of the time, so AC-15 would fail by chance. Recommendation: raise the synthetic exposure to 100× (about 80 expected crashes each).
+- Exposure is 100× the real miles (operator, 2026-12-08). At 10×, the serious+ cells would have about 8 expected crashes each, and Poisson noise alone would fail the ±15% check about two-thirds of the time.
 
 ## Miles needed
 See ADR 0013. It is closed-form and per claim, and it ignores pooling, so it is labelled as a planning approximation.

@@ -108,7 +108,7 @@ The hypothetical robotaxi fleet the case argues about. Public Waymo figures stan
 Miles driven with no human driver on board. This is the exposure for the fleet.
 
 **Human benchmark**:
-The crash rate of human drivers for the same outcome level in the same ODD subset, taken from police-reported data and adjusted (Scanlon et al. 2024).
+The crash rate of human drivers for the same outcome level in the same ODD subset, matched to where and when the fleet drives (Kusano et al. 2025, dynamic-adjusted). Scanlon et al. 2024 static county figures are the sensitivity check.
 _Avoid_: human baseline (use "benchmark" consistently)
 
 **Outcome level**:
@@ -118,7 +118,7 @@ The crash severity class a rate is counted for: any-injury, airbag deployment, o
 The fleet's crash rate divided by the human benchmark rate, for one outcome level in one ODD subset. A value below 1 means fewer crashes than the human benchmark.
 
 **Acceptance criterion**:
-The rule that decides whether a rate-ratio claim is supported: the posterior P(RR < 1) is at least the threshold (default 0.95, owner-editable) at every benchmark spread in the sensitivity set.
+The rule that decides whether a rate-ratio claim is supported: the posterior P(RR < 1) minus twice its Monte Carlo error is at least the threshold (default 0.95, owner-editable), at every benchmark spread in the sensitivity set.
 
 **Benchmark spread**:
 The stated uncertainty around a human benchmark value, for example 20%. It is modelled as lognormal with σ = ln(1 + spread), so a 40% spread means one standard deviation is a factor of 1.4.

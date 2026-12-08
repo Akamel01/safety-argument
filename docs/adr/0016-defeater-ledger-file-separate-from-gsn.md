@@ -5,3 +5,5 @@
 Why: gsn2x models dialectic as counter-goal and counter-solution elements (`CG`, `CSn`) with `challenges` and `defeated`, which are boolean and visual (research/09). It cannot carry an open, residual or eliminated status, or the reason for one. Unknown element keys are flattened to strings and read errors are silently swallowed (gsn2x `src/gsn.rs` `deser_additional`, checked at source), so nesting a ledger inside elements would go unchecked. A separate file keeps `case.yaml` valid for the standard tool and gives the ledger a schema of its own.
 
 Considered options: `CG`/`CSn` elements (no status or reason); nested `x-defeaters` (silently stringified, unchecked by gsn2x).
+
+Status: accepted by the operator, 2026-12-08.

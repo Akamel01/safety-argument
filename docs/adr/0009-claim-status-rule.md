@@ -8,4 +8,6 @@ Consequence: the top claim stays `unsupported` while any branch is undeveloped. 
 
 Considered options: two-valued status (supported or not), which hides the difference between a doubt and contrary evidence; and treating open defeaters as defeating, which overstates doubt.
 
-Status: proposed 2026-12-08 at stage 03, from the spec review. The operator reviews it as the owner of the argument method.
+Amendment (stage 05, operator): "at least the threshold" means P − 2·MCSE ≥ threshold (and for `defeated`, P(RR>1) − 2·MCSE ≥ threshold). Within 2·MCSE the claim is `unsupported` and is labelled "too close to call at this run size" (`docs/model-spec.md`).
+
+Status: accepted by the operator, 2026-12-08.
