@@ -1,0 +1,54 @@
+# Model specification (draft for the operator, the statistics owner)
+
+Status: draft, challenge T7. The operator owns this file, and changes to it go through the escalation trigger in FACTORY.md. Sources: ADR 0005, ADR 0013, research/06 and research/11.
+
+## Data (`data/inputs.yaml`, every value cited)
+For each city c (Phoenix, San Francisco, Los Angeles):
+- `M_c`: rider-only miles, in millions (Kusano et al. 2025, Table 3).
+
+For each city and outcome o (any-injury, airbag, serious+):
+- `k_co`: the fleet crash count (Kusano 2025, Table 3).
+- `b_co`: the human benchmark in crashes per million miles. The default is Kusano 2025 Table 4, dynamic-adjusted (pending operator: benchmark choice).
+
+## Model (fit separately for each outcome o and each spread s)
+```
+mu      ~ Normal(0, mu_sd)                 # mu_sd default 1
+tau     ~ HalfNormal(tau_scale)            # tau_scale default 0.5
+z_c     ~ Normal(0, 1)                     # non-centered
+logRR_c = mu + tau * z_c
+logB_c  ~ Normal(log b_co, sigma_s)        # sigma_s = ln(1 + s); s = 0 fixes B_c = b_co
+k_co    ~ Poisson(M_c * exp(logB_c + logRR_c))
+```
+There are 3 cities per fit, and τ is weakly identified by design (research/11). τ-scale sensitivity is an owner parameter, not hidden.
+
+## Sampler
+NUTS with 4 chains, 2,000 tuning steps and 2,500 draws per chain (10,000 draws in total), `target_accept` 0.95, `cores=1` and `random_seed=seed`. No prior or posterior predictive call comes before `pm.sample` (PyMC #5785). PyMC, PyTensor and NumPy are pinned in `uv.lock`.
+
+## Diagnostics (all must hold, or the run fails with reason `diagnostics`)
+- Rank-normalized split R-hat below 1.01 for mu, tau and every logRR.
+- Bulk ESS and tail ESS above 400.
+- Zero divergences.
+
+One automatic retry with `target_accept` 0.99 is allowed. The retry is recorded in the results.
+
+## Decision rule for a rate-ratio claim
+- p = the share of draws with RR_c < 1.
+- ESS_I = the ESS of that 0/1 indicator.
+- MCSE = sqrt(p(1−p)/ESS_I).
+- For each spread s, the criterion is met if p − 2·MCSE ≥ threshold.
+- A claim is supported when the criterion is met at every spread and the claim has no open defeater (ADR 0009).
+- If |p − threshold| < 2·MCSE at any spread, the claim shows "too close to call at this run size" and counts as unsupported.
+
+The results store p, MCSE, ESS_I and the number of draws with RR below 1 for each claim and spread (research/11).
+
+## Reproducibility (AC-16)
+Reruns are byte-identical only on the same host with the same lockfile. Across machines, reruns are statistically equal within MCSE, and the site says so. A CI test checks that `cores=1` and `cores=4` give the same draws.
+
+## Parameter recovery (AC-15)
+- Truth: RR = 0.2 (Phoenix), 0.5 (San Francisco) and 0.9 (Los Angeles), for every outcome.
+- Spread 0, default priors and the default seed.
+- Counts are simulated as Poisson(exposure × b_co × RR) with a fixed simulation seed.
+- **Open point:** at 10× the real miles, serious+ counts in Phoenix and Los Angeles are about 8 expected crashes each. Poisson noise alone then puts the posterior median outside ±15% about two-thirds of the time, so AC-15 would fail by chance. Recommendation: raise the synthetic exposure to 100× (about 80 expected crashes each).
+
+## Miles needed
+See ADR 0013. It is closed-form and per claim, and it ignores pooling, so it is labelled as a planning approximation.
