@@ -22,10 +22,11 @@ CI path: GitHub Actions runs `full`; if refused, the orchestrator runs it on the
 
 ## S1: build command (pending)
 ```sh
-safetycase check HEAD                                   # well-formedness, FR-001 to FR-006, FR-046
+safetycase check case.yaml                               # well-formedness, FR-001 to FR-006, FR-046
 safetycase assemble --results data/runs/<baseline>.json # snapshot.json, walkthrough
 safetycase diff <releaseTag> main                       # draft diff, FR-042
 npx gsn2x -c case.yaml                                  # zero errors, FR-006 (exact command per research/09)
+scripts/release.sh <tag>                                # R1 publish on the box (FR-063); refuses without a tag or a green gate
 ```
 
 ## S2 and S3 (pending)

@@ -72,5 +72,8 @@ Eight states, from papyrus-home: idle, loading, thinking, reading, searching, wa
 ## Content rules
 UI text lives only in `web/copy/*.ts` (AC-13: no digits outside the allowed tokens). Terms from CONTEXT.md; banned synonyms in `02-ia/voice.md`.
 
+## Long content (every screen)
+Claim and element ids never truncate. Body text clamps at 6 lines with Show more. Any list or table over 20 rows shows the first 20 with Show all. Any table wider than the viewport sits in a focusable, labelled scroll region with a scroll hint. The theme follows `prefers-color-scheme` only: no toggle, nothing stored.
+
 ## Inferred choices (not in any input)
 Light-mode palette; the too-close-to-call colour and icon; the `night.900` solid glass stand-in; `breakpoint.nav-switch` 720 (from the U3 render's media query); icon picks.

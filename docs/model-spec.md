@@ -29,7 +29,10 @@ NUTS with 4 chains, 2,000 tuning steps and 2,500 draws per chain (10,000 draws i
 - Bulk ESS and tail ESS above 400.
 - Zero divergences.
 
-One automatic retry with `target_accept` 0.99 is allowed. The retry is recorded in the results.
+One automatic retry with `target_accept` 0.99 is allowed. The retry is recorded in the results. If the diagnostics still fail, the run ends `failed: diagnostics`: no claim status is derived from it and it cannot be published (FR-059).
+
+## Run time (SC-011, ADR 0024)
+On the box with the default parameters (3 spreads) a run takes 120 s or less; with 5 spreads 300 s or less; the worker kills any run at 600 s.
 
 ## Decision rule for a rate-ratio claim
 - p = the share of draws with RR_c < 1.

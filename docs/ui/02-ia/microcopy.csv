@@ -114,3 +114,4 @@ standards.level.secondary,standards,ideal,label,Secondary source: {source},
 standards.row.none,standards,ideal,empty,No element addresses this clause. It is a gap.,
 standards.empty,standards,empty,empty,No standards trace is available because the snapshot has no references. Open the Argument page.,Open the argument
 standards.error.network,standards,error-network,error,The standards trace could not load. Check your connection and reload.,Reload
+common.offline,all,offline,notice,You are offline. Showing what was loaded last.,

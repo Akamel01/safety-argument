@@ -17,7 +17,7 @@
 - [x] CHK005 Does FR-035 list the `client_id` allowlist check that the plan and contract require? The threat model checks it; the FR does not. [Resolved: FR-035 lists the `client_id` allowlist]
 - [x] CHK006 Is JWKS handling specified: fetch source, cache lifetime, key rotation, and fail-closed behaviour when the JWKS is unreachable? [Resolved: Spec §FR-055, contracts/api.md; clock skew and `kid` refetch are CHK007 and not set]
 - [x] CHK007 Is clock-skew tolerance for `exp` (and `nbf`, if present) stated? [Resolved: Spec §FR-035, 60 s leeway on `exp` and `nbf`]
-- [ ] CHK008 Are the required claims beyond `sub` (for example presence of `sub`, `exp`) and the behaviour for a token missing them specified? [Gap, Spec §FR-035]
+- [x] CHK008 Are the required claims beyond `sub` (for example presence of `sub`, `exp`) and the behaviour for a token missing them specified? [Resolved: FR-035: a token missing `sub` or `exp` returns 401]
 - [x] CHK009 Is the error response required not to reveal which check failed (uniform 401 body) and to omit stack traces? [Resolved: Spec §FR-035, contracts/api.md Errors]
 
 ## Sign-in flow and redirects
@@ -25,36 +25,36 @@
 - [x] CHK010 Is the open-redirect rule specified (`next` outside the site origin is dropped; redirect to Papyrus sign-in with `next` set)? [Completeness, Spec §FR-041]
 - [x] CHK011 Is the token storage rule stated (in memory only, not stored server-side)? [Clarity, plan.md Personal-data inventory, ADR 0017]
 - [x] CHK012 Are OAuth `state` and PKCE verifier validation, and the response to a `state` mismatch or an IdP `error` parameter, specified as requirements for the callback? [Resolved: Spec §FR-061]
-- [ ] CHK013 Is session expiry mid-use specified as a requirement? ADR 0017 says supabase-js refreshes automatically and a reload means signing in again; the spec has no FR for it, and the effect on unsaved form values is unstated. [Gap, Exception Flow, ADR 0017]
-- [ ] CHK014 Is sign-out behaviour defined (clearing the in-memory token, Papyrus session unaffected)? [Gap]
-- [ ] CHK015 Is it stated whether owner pages set any cookie or use `sessionStorage` for the PKCE verifier, given SC-012 only covers guest pages? [Ambiguity, Spec §SC-012]
+- [ ] CHK013 Is session expiry mid-use specified as a requirement? ADR 0017 says supabase-js refreshes automatically and a reload means signing in again; the spec has no FR for it, and the effect on unsaved form values is unstated. [Gap, Exception Flow, ADR 0017] waived: ADR 0017: supabase-js refreshes the token, a reload means signing in again; the five-field form keeps nothing across a reload
+- [ ] CHK014 Is sign-out behaviour defined (clearing the in-memory token, Papyrus session unaffected)? [Gap] waived: ADR 0017: sign-out clears the in-memory token and leaves the Papyrus session alone; asserted in T141
+- [ ] CHK015 Is it stated whether owner pages set any cookie or use `sessionStorage` for the PKCE verifier, given SC-012 only covers guest pages? [Ambiguity, Spec §SC-012] waived: ADR 0017 and T141 cover token storage; where the PKCE verifier lives during the redirect is decided in T143 and recorded in `asvs-owner-l1.md`
 
 ## Owner API requirements
 
 - [x] CHK016 Are parameter ranges defined for every field with a 422 response naming each bad field? [Completeness, Spec §FR-037, contracts/api.md]
-- [x] CHK017 Is concurrency specified (one run at a time, 409, no queue) and the run hard timeout (180 s) with orphan handling after restart? [Completeness, contracts/api.md, plan.md Threat model]
+- [x] CHK017 Is concurrency specified (one run at a time, 409, no queue) and the run hard timeout (600 s, ADR 0024) with orphan handling after restart? [Completeness, contracts/api.md, plan.md Threat model]
 - [x] CHK018 Is the API specified to write job rows only and never spawn subprocesses, with the privileged worker separate? [Clarity, contracts/api.md Behaviour notes, plan.md]
 - [x] CHK019 Is CORS defined (site origin plus localhost in dev)? [Completeness, contracts/api.md]
 - [x] CHK020 Is idempotency defined (identical parameters and commit SHA return 200 with the existing id)? [Clarity, Spec §FR-037, FR-020]
-- [ ] CHK021 Are request type rules defined beyond ranges: non-numeric or NaN values, duplicate or unsorted `spreads`, unknown `ref` values (only `release` or `main`), unknown extra fields, maximum body size? FR-060 covers content type (415) and body size (413) only; the rest is open. [Gap, contracts/api.md]
-- [ ] CHK022 Is a rate limit requirement stated and measurable? The plan accepts it as "Cloudflare rule, checked at release", with no number. [Ambiguity, plan.md Threat model]
-- [ ] CHK023 Is the path-parameter format for `{id}` (run id: 12 hex digits) validated as a requirement, so malformed ids return 404 or 422 consistently? [Gap, contracts/api.md]
-- [ ] CHK024 Does the public `/healthz` response avoid information a guest could misuse (version string)? [Ambiguity, contracts/api.md]
+- [x] CHK021 Are request type rules defined beyond ranges: non-numeric or NaN values, duplicate or unsorted `spreads`, unknown `ref` values (only `release` or `main`), unknown extra fields, maximum body size? FR-060 covers content type (415) and body size (413) only; the rest is open. [Resolved: FR-037 and FR-060: ref enum, finite numbers, unique sorted spreads, unknown fields 422, 415 and 413]
+- [ ] CHK022 Is a rate limit requirement stated and measurable? The plan accepts it as "Cloudflare rule, checked at release", with no number. [Ambiguity, plan.md Threat model] waived: a Cloudflare rule the operator approves at release (plan Threat model); the number is set there and recorded in `asvs-owner-l1.md`
+- [x] CHK023 Is the path-parameter format for `{id}` (run id: 12 hex digits) validated as a requirement, so malformed ids return 404 or 422 consistently? [Resolved: FR-037: `{run_id}` is 12 lowercase hex characters and `{job_id}` a UUID, else 422]
+- [x] CHK024 Does the public `/healthz` response avoid information a guest could misuse (version string)? [Resolved: contracts/api.md: `/healthz` returns `{ok}` only]
 
 ## Publish integrity
 
 - [x] CHK025 Are publish preconditions specified (owner only, run on the latest release tag, snapshot schema-valid before deploy)? [Completeness, plan.md Threat model, contracts/api.md]
 - [x] CHK026 Is post-deploy verification specified (live `snapshot.json` sha256 equals the recorded hash, else automatic rollback)? [Clarity, contracts/api.md, plan.md Observability]
 - [x] CHK027 Is the worker's build input restricted (git archive export of a fetched ref from `origin`, pinned Node and wrangler)? [Completeness, plan.md Threat model]
-- [ ] CHK028 Is rollback itself an authorized, logged, owner-only requirement (job kind `rollback` exists in data-model.md `jobs.kind`, but no FR or endpoint names it)? [Gap, data-model.md]
+- [x] CHK028 Is rollback itself an authorized, logged, owner-only requirement (job kind `rollback` exists in data-model.md `jobs.kind`, but no FR or endpoint names it)? [Resolved: rollback is produced automatically by the publish post-check (FR-057, data-model `jobs.kind`); there is no rollback endpoint, and each rollback is logged with run id and commit SHA]
 
 ## Content security policy and headers
 
 - [x] CHK029 Does any FR or SC state the CSP requirement? [Resolved: Spec §FR-054, gate test in tasks.md T126]
 - [x] CHK030 Are the CSP directives specified (at least `script-src` hashes, `object-src`, `base-uri`, `frame-ancestors`, `connect-src` limited to the API origin on owner pages only)? [Resolved: Spec §FR-054 lists all directives]
 - [x] CHK031 Is the fallback documented when the hash list cannot fit (`unsafe-inline` for guest pages only, owner pages stay strict, recorded as residual risk)? [Clarity, ADR 0018]
-- [ ] CHK032 Are other response headers specified (HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)? [Gap, ASVS L1]
-- [ ] CHK033 Is the "no `dangerouslySetInnerHTML`" lint rule recorded as a requirement with a check, not only as a mitigation row? [Ambiguity, plan.md Threat model]
+- [x] CHK032 Are other response headers specified (HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)? [Resolved: FR-054 lists the four headers]
+- [x] CHK033 Is the "no `dangerouslySetInnerHTML`" lint rule recorded as a requirement with a check, not only as a mitigation row? [Resolved: FR-054 makes `react/no-danger` an error, checked in the gate (T008, T129)]
 
 ## Secrets, logging and privacy
 
@@ -62,11 +62,11 @@
 - [x] CHK035 Is secret scanning measurable (gitleaks zero findings on repo and client bundle; only public `NEXT_PUBLIC_*` values in the bundle)? [Measurability, Spec §SC-005]
 - [x] CHK036 Is the personal-data inventory stated (owner `sub` only; no token logging; deletion path)? [Completeness, plan.md Personal-data inventory]
 - [x] CHK037 Is auditability specified (each run, publish and rollback logs `sub`, run_id, commit SHA)? [Completeness, contracts/api.md, plan.md Threat model]
-- [ ] CHK038 Is audit-log tamper resistance or retention specified, given "repudiation" is in the threat model? [Gap, plan.md Threat model]
-- [ ] CHK039 Is a dependency-vulnerability requirement stated (osv-scanner result thresholds, who triages)? It exists only as a gate step. [Gap, plan.md Testing]
-- [ ] CHK040 Is the Waymo/paywalled-content leak rule (FR-019, FR-050) covered by the same scan for `web/out` and for `snapshots/*.json`, not only for the repository tree? [Coverage, Spec §FR-019, §FR-050]
+- [ ] CHK038 Is audit-log tamper resistance or retention specified, given "repudiation" is in the threat model? [Gap, plan.md Threat model] waived: single owner on one box: retention follows the box log rotation; tamper resistance is beyond ASVS L1
+- [x] CHK039 Is a dependency-vulnerability requirement stated (osv-scanner result thresholds, who triages)? It exists only as a gate step. [Resolved: T005: osv-scanner fails the gate on any HIGH or CRITICAL finding; the orchestrator triages]
+- [x] CHK040 Is the Waymo/paywalled-content leak rule (FR-019, FR-050) covered by the same scan for `web/out` and for `snapshots/*.json`, not only for the repository tree? [Resolved: T058 and T090 scan the repository, `web/out` and `snapshots/*.json`]
 
 ## Notes
 
-- Ticked: 26 of 40. Gaps (14): CHK008, CHK013 to CHK015, CHK021 to CHK024, CHK028, CHK032 to CHK033, CHK038 to CHK040.
-- Highest-risk gaps now: field-level request type rules (CHK021), required claims such as `sub` (CHK008), rate limit number (CHK022), other response headers (CHK032). CSP, `client_id`, JWKS, leeway, uniform 401 and callback `state` are closed by FR-054, FR-035, FR-055, FR-061.
+- Ticked: 35 of 40. Waived: 5 (CHK013 to CHK015, CHK022, CHK038). Open: 0.
+- Open: none. Waived with reasons: session expiry, sign-out, PKCE verifier storage, rate-limit number, audit retention.

@@ -13,18 +13,18 @@
 - [x] CHK001 Are the standards in scope enumerated, with edition or year for each? [Resolved: editions in Spec §FR-047 and data-model.md]
 - [x] CHK002 Are the verification levels defined as a closed set (`P`, `OP`, `TOC`, `SECONDARY`) and the relations as a closed set (`addresses`, `partial`, `gap`)? [Clarity, Spec §FR-045, ADR 0022]
 - [x] CHK003 Is the research-stage level `UNVERIFIED` dealt with (not shown; a reference without a level fails the build)? [Consistency, research.md contradiction 5, Spec §FR-046]
-- [ ] CHK004 Is the number of matrices unambiguous? FR-047 lists "ISO 34503 and ISO 34502" as one item (10 names) while data-model.md gives them separate keys (11 standards). [Ambiguity, Spec §FR-047 vs data-model.md]
-- [ ] CHK005 Is each relation defined by a criterion, so `addresses` and `partial` can be assigned and reviewed consistently (what makes a clause "partly addressed")? [Ambiguity, Spec §FR-045]
-- [ ] CHK006 Is the rule for which clauses appear in a matrix stated? FR-047 says "each relevant clause ... and the gaps", but data-model.md allows "one entry per cited clause only", so a clause that no element cites can never show as a gap. [Conflict, Spec §FR-047 vs data-model.md]
+- [x] CHK004 Is the number of matrices unambiguous? FR-047 lists "ISO 34503 and ISO 34502" as one item (10 names) while data-model.md gives them separate keys (11 standards). [Resolved: FR-047 now lists eleven standards, one matrix each, matching data-model.md]
+- [x] CHK005 Is each relation defined by a criterion, so `addresses` and `partial` can be assigned and reviewed consistently (what makes a clause "partly addressed")? [Resolved: data-model.md defines `addresses`, `partial` and `gap`]
+- [x] CHK006 Is the rule for which clauses appear in a matrix stated? FR-047 says "each relevant clause ... and the gaps", but data-model.md allows "one entry per cited clause only", so a clause that no element cites can never show as a gap. [Resolved: FR-047 and data-model.md: the catalogue lists each standard's relevant clauses and an uncited clause shows as a `gap` row]
 
 ## x-std data and resolution
 
 - [x] CHK007 Is the reference shape fully specified (standard, clause, title, relation, level) with an example? [Completeness, data-model.md `x-std`]
 - [x] CHK008 Is resolution specified, including title equality with the catalogue and failure naming the element and reference? [Clarity, Spec §FR-046, data-model.md]
 - [x] CHK009 Is it specified where gap references live (on the element that would address the clause if developed) and where defeater references live? [Clarity, data-model.md, Spec §FR-045]
-- [ ] CHK010 Is it stated whether every element type (context, assumption, justification, evidence) must carry at least one reference, or whether an empty list is allowed when no clause is relevant? FR-045 says "every GSN element". [Ambiguity, Spec §FR-045]
-- [ ] CHK011 Is the location of SPI definitions specified? FR-045 says "the SPI definitions beside them" (`defeaters.yaml`), while data-model.md puts `x-spi` on claims in `case.yaml`. [Ambiguity, Spec §FR-045 vs data-model.md]
-- [ ] CHK012 Is the clause-key format defined for non-numeric references (ranges such as `8.3-8.9`, annexes such as `AnnexJ`, whole-standard references such as `all` or `odd`) used in research/13's trace map? data-model.md says only "clause number as printed". [Gap, research/13 §8, data-model.md]
+- [x] CHK010 Is it stated whether every element type (context, assumption, justification, evidence) must carry at least one reference, or whether an empty list is allowed when no clause is relevant? FR-045 says "every GSN element". [Resolved: FR-045: claims, strategies, defeaters and SPIs carry at least one reference; other elements may carry none]
+- [x] CHK011 Is the location of SPI definitions specified? FR-045 says "the SPI definitions beside them" (`defeaters.yaml`), while data-model.md puts `x-spi` on claims in `case.yaml`. [Resolved: FR-045 and data-model.md: SPIs are Context elements in `case.yaml`]
+- [x] CHK012 Is the clause-key format defined for non-numeric references (ranges such as `8.3-8.9`, annexes such as `AnnexJ`, whole-standard references such as `all` or `odd`) used in research/13's trace map? data-model.md says only "clause number as printed". [Resolved: data-model.md: ranges "8.3-8.9", annexes "Annex J" and "all"]
 
 ## Matrices and the Standards view
 
@@ -33,29 +33,29 @@
 - [x] CHK015 Is each row required to show a verification level as a text label, and `SECONDARY` rows to show their source? [Clarity, Spec §FR-048]
 - [x] CHK016 Is the unchecked-row rule stated (rows at `TOC` or `SECONDARY` not checked by the R1 release are labelled as such)? [Clarity, Spec §FR-048]
 - [x] CHK017 Is the empty and large case specified (a standard with no clause addressed shows its rows as `gap`; 40 or more rows reflow)? [Coverage, Spec §Edge Cases, `docs/ui/05-screens/standards.md`]
-- [ ] CHK018 Is the target of an element link defined for elements that have no page of their own (strategy, defeater, context)? The Standards screen says following a link goes to the claim page. [Gap, `docs/ui/05-screens/standards.md` Interactions]
-- [ ] CHK019 Is the recording of "checked by the operator" specified (who sets the level to `OP`, with what evidence or date), so a row's level is auditable? [Gap, Spec §FR-048, §Assumptions]
+- [x] CHK018 Is the target of an element link defined for elements that have no page of their own (strategy, defeater, context)? The Standards screen says following a link goes to the claim page. [Resolved: docs/ui/05-screens/standards.md Interactions defines the target per element type]
+- [x] CHK019 Is the recording of "checked by the operator" specified (who sets the level to `OP`, with what evidence or date), so a row's level is auditable? [Resolved: T114 records who set which level to `OP`, with the date, in `approvals/T114-standards-levels.md`]
 
 ## Licensing and wording rules
 
 - [x] CHK020 Is the licensing rule explicit (clause number and official title only; no clause text of paywalled standards; no Waymo hub CSVs)? [Clarity, Spec §FR-050, ADR 0006, ADR 0022]
 - [x] CHK021 Are the banned phrases listed ("conforms to", "compliant with") and the required notice wording given (illustrative trace, not a conformance assessment; conformance assessment out of scope)? [Clarity, Spec §FR-049, contracts/snapshot.md]
 - [x] CHK022 Is conformance assessment (UL 4600 clause 17) stated as out of scope? [Completeness, Spec §Out of Scope]
-- [ ] CHK023 Is "a short paraphrase is allowed" bounded (maximum length, no verbatim quotation of paywalled text)? [Ambiguity, Spec §FR-050]
-- [ ] CHK024 Are near-equivalents of the banned phrases covered ("complies with", "certified", "aligned with", "meets the requirements of")? FR-049 bans two exact strings only. [Gap, Spec §FR-049]
-- [ ] CHK025 Is attribution required for the openly licensed sources (GSN Community Standard v3, CC BY 4.0; UK SoSP consultation, OGL v3.0) as research/13 says, and is "draft" status shown for the UK document? [Gap, research/13 §7, data-model.md `edition_note`]
+- [x] CHK023 Is "a short paraphrase is allowed" bounded (maximum length, no verbatim quotation of paywalled text)? [Resolved: FR-050: at most 15 words, never a verbatim quotation]
+- [x] CHK024 Are near-equivalents of the banned phrases covered ("complies with", "certified", "aligned with", "meets the requirements of")? FR-049 bans two exact strings only. [Resolved: FR-049 also bans "complies with" and "certified"]
+- [x] CHK025 Is attribution required for the openly licensed sources (GSN Community Standard v3, CC BY 4.0; UK SoSP consultation, OGL v3.0) as research/13 says, and is "draft" status shown for the UK document? [Resolved: FR-050 requires the credits and the draft label for the UK document]
 
 ## Edition, verification and open clarifications
 
-- [x] CHK026 Is the UL 4600 edition mismatch handled by a visible marker until confirmed ("Ed. 1 draft numbering, Ed. 3 not confirmed")? [Clarity, Spec §FR-051]
+- [x] CHK026 Is the UL 4600 edition mismatch handled by a visible marker until confirmed ("Ed. 3 numbering to be confirmed")? [Clarity, Spec §FR-051]
 - [x] CHK027 Is the STPA method named for the undeveloped branches together with ISO 21448 clauses 6 to 9, and the developed slice deferred to R3? [Completeness, Spec §FR-052, ADR 0022]
 - [x] CHK028 Is the level policy for paywalled standards stated (ISO 21448 and ISO 26262-2 rows stay `TOC` or `SECONDARY` until the operator checks them)? [Clarity, Spec §FR-053, §Assumptions]
 - [x] CHK029 Is FR-051's open question closed: has the operator confirmed UL 4600 Ed. 3 numbering in UL Digital View, or is the marker accepted for R1? [Resolved: recorded default, marker accepted for R1, Spec §FR-051]
 - [x] CHK030 Is FR-052's open question closed: which branch (architectural or behavioral) gets the R3 STPA slice first? [Resolved: deferred to R3 planning, Spec §FR-052]
 - [x] CHK031 Is FR-053's open question closed: will ISO 26262-2 be obtained before R1, or do its rows ship as `TOC`? [Resolved: rows ship at `TOC` unless verified before R1, Spec §FR-053]
-- [ ] CHK032 Is the proposed trace map in research/13 section 8 (which element addresses which clause, with strength) accepted as the requirement for the initial `x-std` data, or is it only a proposal? Strength letters A, P, N map to `addresses`, `partial`, `gap` without a stated rule. [Assumption, research/13 §8]
+- [x] CHK032 Is the proposed trace map in research/13 section 8 (which element addresses which clause, with strength) accepted as the requirement for the initial `x-std` data, or is it only a proposal? Strength letters A, P, N map to `addresses`, `partial`, `gap` without a stated rule. [Resolved: data-model.md: research/13 section 8 is the initial data; A, P, N map to `addresses`, `partial`, `gap`]
 
 ## Notes
 
-- Ticked: 20 of 32. Gaps (12): CHK004 to CHK006, CHK010 to CHK012, CHK018 to CHK019, CHK023 to CHK025, CHK032.
+- Ticked: 32 of 32. Waived: 0 (none). Open: 0.
 - Operator-owned items, none blocking R1: UL 4600 Ed. 3 numbering (checklist `ul4600-ed3-verify.md`), ISO 26262-2 and ISO 21448 checks against the operator's copy; R3 branch choice at R3 planning.

@@ -21,7 +21,7 @@ Read by every idea-to-production stage. Change it only through a job, with the d
 Rollback: `safetycase site rollback` (stored snapshot files); API: previous image tag + runs.db copy · Error tracking: none (failed runs keep `error`; publish history) · Health endpoint: `/v1/healthz`
 
 ## Risk
-- T2 paths: `safetycase/api/`, `web/app/owner/`, `web/lib/auth`, `deploy/`, `web/wrangler.jsonc`, `.github/`, `scripts/gate.sh`
+- T2 paths: `safetycase/api/`, `web/app/owner/`, `web/lib/auth`, `deploy/`, `web/wrangler.jsonc`, `.github/`, `scripts/gate.sh`, `safetycase/worker/`, `safetycase/site.py`, `scripts/release.sh`
 - Autonomy level: A2 (operator default) · History: 2026-12-08, A2, bootstrap
 - Extra escalation triggers for this repo: any change to a claim's text, an acceptance criterion or the stats model (the operator owns these, ADRs 0004–0005)
 

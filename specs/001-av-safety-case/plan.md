@@ -2,7 +2,7 @@
 
 **Branch**: `001-av-safety-case` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/001-av-safety-case/spec.md`. Migrated from `docs/i2p/j001-av-safety-case/plan.md`. ADRs: [0001-0022](../../docs/adr/). Challenge: `docs/i2p/j001-av-safety-case/challenge.md`.
+**Input**: Feature specification from `/specs/001-av-safety-case/spec.md`. Migrated from `docs/i2p/j001-av-safety-case/plan.md`. ADRs: [0001-0024](../../docs/adr/). Challenge: `docs/i2p/j001-av-safety-case/challenge.md`.
 
 ## Summary
 A public viewer of an illustrative GSN/CAE AV safety case at safety-argument.papyrus-ai.net. Guests read everything; the owner's control panel sits behind the Papyrus account. The collision-rate branch is backed by a reproducible hierarchical Bayesian run on public data. Every argument element traces to standard clauses (titles only) in a generated Standards view. Releases: **R1** public site, case, model, viewer and Standards view (P1+P2); **R2** owner panel, auth and draft (P3); **R3** an STPA slice.
@@ -59,8 +59,8 @@ flowchart LR
 Re-check after Phase 1 design (this file, `data-model.md`, `contracts/`): no new violations.
 
 ## Commands (the S1 seam)
-- `safetycase check <ref>`: schema and well-formedness only (FR-001 to FR-006). Fast.
-- `safetycase run --params p.json`: the model only (slow, 120 s budget, box only). Writes `results/<run_id>.json`.
+- `safetycase check <path>`: schema and well-formedness of the case at a path (the worker exports a ref to a directory first) (FR-001 to FR-006). Fast.
+- `safetycase run --params p.json`: the model only (slow, 120 s at 3 spreads and 300 s at 5, box only). Writes `results/<run_id>.json`.
 - `safetycase assemble --results <file>`: case, inputs and a results file go in; the snapshot JSON and rendered walkthrough come out. Fast, no sampling. The Mac, CI and the web build use only this, with the committed baseline `data/runs/<baseline_run_id>.json`.
 - `safetycase diff <refA> <refB>`: the draft diff (FR-042).
 
@@ -85,7 +85,8 @@ Tests keep the AC ids as cross-references; spec.md maps each to its FR or SC wit
 | AC-6 | case | full gate: `gsn2x` check of the shipped case (research/09) |
 | AC-12, 19, 20 | inputs, snapshot | pytest (S1); AC-20 is a repo scan |
 | AC-13 | web | test scanning `web/copy/*.ts` |
-| AC-14 to 18 | model | pytest `slow`, box only (recovery test for AC-15; same-host rerun for AC-16) |
+| AC-14, 17, 18 | model, case | pytest (S1), fast gate: summaries T059, causes T069, miles T071 |
+| AC-15, 16 | model | pytest `slow`, box only (recovery test for AC-15; same-host rerun for AC-16) |
 | AC-28 to 35, 42 | web | Playwright on the preview build, three browsers, with axe |
 | AC-40, 41, 43, 45 | web, api, worker | Playwright owner flow on preview: API with the test JWKS, a helper that mints owner tokens, `SAFETY_DEPLOY_CMD` stub instead of wrangler |
 | AC-36 to 39, 41 | api, worker | pytest with FastAPI test client, local ES256 keys, test JWKS, stub deploy |
@@ -159,7 +160,7 @@ Scope: the owner API targets OWASP ASVS 5.0 Level 1 (V2 authentication, V4 acces
 |---|---|---|---|
 | Owner JWT | Spoofing | ES256 signature against the JWKS (cached 10 min; unreachable with no cached key fails closed, 503 `auth_unavailable`, FR-055); `iss`, `aud`, `exp` (60 s leeway), `client_id` allowlist (FR-035); reject other algs; one uniform 401 body; 415 and 413 on bad POST bodies (FR-060) | AC-36 (none, expired, bad signature, wrong iss/aud/client_id, HS256/none), `test_jwks_unavailable_fails_closed` |
 | Owner role | Elevation | `sub == OWNER_SUB` on every route | AC-37 |
-| Run parameters | DoS | Range validation; one run at a time (409); hard timeout 180 s kills the subprocess; restart marks orphans `failed: interrupted` | AC-38, `test_busy_returns_409`, `test_orphan_marked_failed` |
+| Run parameters | DoS | Range validation; one run at a time (409); hard timeout 600 s kills the subprocess; restart marks orphans `failed: interrupted` | AC-38, `test_busy_returns_409`, `test_orphan_marked_failed` |
 | Publish | Site tampering | Owner only; release-tag runs only; snapshot schema-validated before deploy; post-deploy hash check, auto-rollback on mismatch | AC-41, `test_publish_rejects_invalid_snapshot`, `test_publish_requires_release_run` |
 | Cloudflare token | Disclosure | Only in the worker container, file mode 600, child-process environment only | `test_logs_contain_no_token`; compose review at the deploy ticket |
 | Worker builds | Untrusted code | Builds only `git archive` exports of a fetched ref from `origin` into a temp directory; pinned Node and wrangler | `test_worker_exports_ref` |
@@ -177,10 +178,11 @@ Scope: the owner API targets OWASP ASVS 5.0 Level 1 (V2 authentication, V4 acces
 | access token | per request | not stored server-side | n/a | no |
 
 ## Environments, deploy and rollback
+- **R1 release:** `scripts/release.sh <tag>` on the box exports the tag, runs the model there, assembles, builds, deploys and verifies; the gate result is read from the GitHub check-runs of the tag commit; the hash is recorded by `/snapshot.sha256` and `deploy/releases.log`.
 - **dev:** Mac; `check`, `assemble`, fast pytest, `next dev`. No model runs.
 - **CI:** GitHub Actions (public repo) runs the full gate except `slow`. If Actions is refused, the box runs it.
 - **box:** `slow` model tests, preview, production API and worker.
-- **production:** Workers static assets, Worker `safety-argument`, custom domain `safety-argument.papyrus-ai.net`, deployed by the worker or `safetycase site publish <run>`. API and worker are compose services `safety_api` and `safety_worker` behind tunnel `safety`, CNAME `safety-api` (operator approves). Librarian's `sme_*` is never touched.
+- **production:** Workers static assets, Worker `safety-argument`, custom domain `safety-argument.papyrus-ai.net`, deployed in R1 by `scripts/release.sh <tag>` on the box and in R2 by the worker (both use `safetycase site`). API and worker are compose services `safety_api` and `safety_worker` behind tunnel `safety`, CNAME `safety-api` (operator approves). Librarian's `sme_*` is never touched.
 - **Rollback:** `wrangler rollback` for the site, also automatic on a hash mismatch. Earlier snapshots stay in `snapshots/`. API: previous image tag.
 
 ## Observability

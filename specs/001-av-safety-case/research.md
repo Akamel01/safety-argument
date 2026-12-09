@@ -44,6 +44,8 @@ One line per item. Sources are in `docs/i2p/j001-av-safety-case/research/`; deci
 | 0020 | Component base and argument-tree rendering. |
 | 0021 | Spec-driven development with spec-kit; `specs/001` is the source of truth. |
 | 0022 | `x-std` clause traceability, titles only, with levels; Standards view; STPA plan. |
+| 0023 | Kusano 2025 dynamic-adjusted benchmark is primary; supersedes the benchmark source in 0005 and 0006. |
+| 0024 | Operational limits with reasons: parameter ranges, 60 s leeway, 10-min JWKS cache, 16 KB body, 120/300/600 s run budgets, 5-min publish bound (proposed). |
 
 ## Challenge round 1 (EGM, 2026-12-08)
 T1 to T21 are in `docs/i2p/j001-av-safety-case/challenge.md`. Their results sit in ADR 0009, 0013, 0015 to 0018, `docs/model-spec.md` and the run split above.

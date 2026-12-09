@@ -53,7 +53,7 @@ Each row of this screen in `matrix.csv`; id is `<screen>.<state>`.
 | Trigger | Response | Feedback (<=100 ms) | Error path |
 |---|---|---|---|
 | Expand or collapse a standard | Section opens or closes in place, state announced | Immediate | n/a |
-| Follow an element link | Navigate to the claim page | Pressed state | error-network |
+| Follow an element link | Claim or strategy: the claim page (a strategy opens the claim it supports); context, assumption, justification, evidence: the claim they belong to; defeater: its row on `/confidence`; SPI: the monitoring branch on `/argument` | Pressed state | error-network |
 | Open a clause source | New tab | Pressed state | browser error |
 
 ## Accessibility

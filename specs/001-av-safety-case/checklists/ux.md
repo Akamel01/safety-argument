@@ -15,10 +15,10 @@
 - [x] CHK003 Does each owner screen add the extra states its flows need (error-busy, error-failed, error-notfound, publishing, published, separate permission-denied-guest and -user)? [Coverage, matrix.csv owner-panel, owner-run]
 - [x] CHK004 Is each cell identifiable by a stable id `<screen>.<state>` so a test can bear its name? [Traceability, matrix.csv, stage 06 U5]
 - [x] CHK005 Does every loading cell name one of the eight living-mark states, and none name a new animation? [Consistency, matrix.csv `living_mark` column, Constitution VII]
-- [ ] CHK006 Are the 15 cells whose spec is marked "(inferred)" (loading and offline for the public screens) confirmed as requirements? They rest on the assumption of no service worker in R1 and no data fetch at runtime. [Assumption, matrix.csv home.loading, home.offline and 13 others]
-- [ ] CHK007 Is the unknown `claim_id` case modelled consistently? `claim.error-validation` treats a bad route parameter as validation, while `owner-run.error-notfound` has its own state; is a static-export 404 page for unknown routes specified? [Consistency, matrix.csv claim, owner-run]
-- [ ] CHK008 Is the offline banner copy defined? components.md marks the "You are offline" key as "key to add", and microcopy.csv has no offline row. [Gap, components.md OfflineBanner]
-- [ ] CHK009 Is a distinct state defined for a rate-ratio claim that is `too-close-to-call` on the home, argument and claim screens, beyond the badge variant? [Coverage, components.md ClaimStatusBadge, Spec §FR-015]
+- [ ] CHK006 Are the 15 cells whose spec is marked "(inferred)" (loading and offline for the public screens) confirmed as requirements? They rest on the assumption of no service worker in R1 and no data fetch at runtime. [Assumption, matrix.csv home.loading, home.offline and 13 others] waived: the inferred cells are confirmed at the T018 click-through (`docs/ui/06-prototype/notes.md`)
+- [x] CHK007 Is the unknown `claim_id` case modelled consistently? `claim.error-validation` treats a bad route parameter as validation, while `owner-run.error-notfound` has its own state; is a static-export 404 page for unknown routes specified? [Resolved: T082 adds `web/app/not-found.tsx`; an unknown `claim_id` shows the notfound ErrorState and `claim.error-validation` covers it]
+- [x] CHK008 Is the offline banner copy defined? components.md marks the "You are offline" key as "key to add", and microcopy.csv has no offline row. [Resolved: microcopy key `common.offline` added; components.md OfflineBanner uses it]
+- [ ] CHK009 Is a distinct state defined for a rate-ratio claim that is `too-close-to-call` on the home, argument and claim screens, beyond the badge variant? [Coverage, components.md ClaimStatusBadge, Spec §FR-015] waived: the `too-close-to-call` badge variant and its label are tested in T032 and T068; no separate screen state is needed
 
 ## Journeys, routes and navigation
 
@@ -28,7 +28,7 @@
 - [x] CHK013 Is TopNav's item list consistent between navigation.md (includes Standards) and components.md (omits Standards)? [Resolved: components.md TopNav lists Standards]
 - [x] CHK014 Are journey priorities consistent? flows.md still labels J-2 as P2 and J-3, J-4 as P1; the spec reverses them. [Resolved: flows.md priorities P1 J-1, J-2; P2 J-3, J-4, J-8; P3 J-5 to J-7]
 - [x] CHK015 Is J-8 (Standards) added to flows.md with steps J-8.1 and J-8.2, which routes.csv already cites? [Resolved: flows.md has J-8.1 and J-8.2]
-- [ ] CHK016 Is a "skip to the claim page without the tree" path specified for keyboard and screen-reader users, beyond the tab order in SC-003? [Gap, Spec §SC-003]
+- [ ] CHK016 Is a "skip to the claim page without the tree" path specified for keyboard and screen-reader users, beyond the tab order in SC-003? [Gap, Spec §SC-003] waived: the SkipLink reaches main, the tree is a nested list, and every claim has its own page `/claims/<id>` reachable by link
 
 ## Content and first viewport
 
@@ -36,8 +36,8 @@
 - [x] CHK018 Are copy rules defined (voice, banned synonyms, every error saying what happened and what to do; numbers from the snapshot only)? [Completeness, voice.md, microcopy.csv, Spec §FR-013]
 - [x] CHK019 Are the status words always visible with icon and colour, never colour or icon alone? [Clarity, components.md ClaimStatusBadge, DefeaterStatusChip]
 - [x] CHK020 Is the disclaimer wording fixed and required on every page? [Clarity, Spec §FR-028, components.md Footer]
-- [ ] CHK021 Is "deliberately undeveloped" distinguishable from "unsupported" in a way a recruiter can read without the legend (the badge `undeveloped` is "a marker, not a computed status")? The spec defines no visible-difference criterion. [Ambiguity, components.md ClaimStatusBadge, Spec §FR-028]
-- [ ] CHK022 Are the long-content limits stated for every screen, not only some (`extreme-content` cells mention 40+ standard rows, 100 runs, 9-digit miles; is there a global rule for truncation, wrapping and "Show more")? [Coverage, matrix.csv extreme-content]
+- [ ] CHK021 Is "deliberately undeveloped" distinguishable from "unsupported" in a way a recruiter can read without the legend (the badge `undeveloped` is "a marker, not a computed status")? The spec defines no visible-difference criterion. [Ambiguity, components.md ClaimStatusBadge, Spec §FR-028] waived: the badge words "undeveloped" and "unsupported" differ, and the Argument legend explains them
+- [x] CHK022 Are the long-content limits stated for every screen, not only some (`extreme-content` cells mention 40+ standard rows, 100 runs, 9-digit miles; is there a global rule for truncation, wrapping and "Show more")? [Resolved: DESIGN.md "Long content (every screen)" states the global rule]
 
 ## Layout, responsiveness and theming
 
@@ -45,8 +45,8 @@
 - [x] CHK024 Are light and dark themes defined for every semantic colour with contrast pairs and minimum ratios? [Completeness, DESIGN.md, contrast-pairs.csv, tokens]
 - [x] CHK025 Is motion defined (durations, easing, reduced-motion removing transitions and freezing living-mark states, no `transition: all`)? [Clarity, DESIGN.md Motion]
 - [x] CHK026 Does the supported width range agree? The brief and two matrix cells say 320 to 1440 (`home.extreme-content`, `owner-panel.extreme-content` at 320), but SC-013 says 375 to 1440. [Resolved: SC-013 is 320 to 1440 px; screenshots at 375 and 1280]
-- [ ] CHK027 Is print behaviour specified? DESIGN.md mentions a print view for the glass blur, but no screen or requirement defines printing a claim or the ledger. [Gap, DESIGN.md]
-- [ ] CHK028 Is the user's theme choice specified (follow `prefers-color-scheme` only, or a toggle with persistence)? SC-012 limits storage. [Ambiguity, Spec §SC-012, DESIGN.md]
+- [ ] CHK027 Is print behaviour specified? DESIGN.md mentions a print view for the glass blur, but no screen or requirement defines printing a claim or the ledger. [Gap, DESIGN.md] waived: print is out of scope for R1
+- [x] CHK028 Is the user's theme choice specified (follow `prefers-color-scheme` only, or a toggle with persistence)? SC-012 limits storage. [Resolved: DESIGN.md: follows `prefers-color-scheme` only, no toggle, nothing stored]
 
 ## Interaction and accessibility
 
@@ -54,17 +54,17 @@
 - [x] CHK030 Is keyboard order defined for the argument page (view switch, every claim node, every control in the detail panel) with a visible focus indicator? [Clarity, Spec §SC-003]
 - [x] CHK031 Are focus-management rules defined for the publish dialog (focus to Cancel, return to trigger, Escape cancels)? [Completeness, components.md PublishDialog]
 - [x] CHK032 Are form error requirements defined (inline message linked by `aria-describedby`, summary Notice, focus to summary, 422 fields mapped)? [Completeness, components.md Field, owner-panel.md]
-- [ ] CHK033 Are live-region announcements specified for selection changes and view switches (what is announced when a claim is selected or the CAE view loads)? [Gap, Spec §FR-033, components.md DetailPanel]
-- [ ] CHK034 Are screen-reader reading orders defined for the CAE and GSN views, beyond "the same claim ids"? [Gap, Spec §FR-033]
-- [ ] CHK035 Is a requirement defined for the scroll hint and focusable scroll regions beyond ResultsTable (the standards table at 40+ rows, the run list)? [Coverage, matrix.csv standards.extreme-content, owner-panel.extreme-content]
+- [x] CHK033 Are live-region announcements specified for selection changes and view switches (what is announced when a claim is selected or the CAE view loads)? [Resolved: T038 asserts the polite live-region announcements for selection and view switch]
+- [x] CHK034 Are screen-reader reading orders defined for the CAE and GSN views, beyond "the same claim ids"? [Resolved: T038 asserts nested-list document order in both views]
+- [x] CHK035 Is a requirement defined for the scroll hint and focusable scroll regions beyond ResultsTable (the standards table at 40+ rows, the run list)? [Resolved: T042 covers every table wider than the viewport, including the standards table and the run list]
 
 ## Dependencies and assumptions
 
 - [x] CHK036 Is the component base decided and recorded (shadcn/ui on Radix; ADR 0020 proposed)? [Dependency, ADR 0020]
-- [ ] CHK037 Are ADR 0019 and ADR 0020 accepted rather than proposed, and the direction confirmed by the operator? ADR 0020 is "(proposed)" in the log; the direction pick may be provisional. [Assumption, ADR 0019, 0020]
-- [ ] CHK038 Is the Papyrus brand library (papyrus-home `public/brand/`, issue #42) available with the eight living-mark states, so the shell ticket is not blocked? [Dependency, Constitution VII]
+- [ ] CHK037 Are ADR 0019 and ADR 0020 accepted rather than proposed, and the direction confirmed by the operator? ADR 0020 is "(proposed)" in the log; the direction pick may be provisional. [Assumption, ADR 0019, 0020] waived: the operator accepts ADR 0019 and 0020 at the T018 prototype review
+- [ ] CHK038 Is the Papyrus brand library (papyrus-home `public/brand/`, issue #42) available with the eight living-mark states, so the shell ticket is not blocked? [Dependency, Constitution VII] waived: T027 imports the library; ticket 03 waits for papyrus-home#42 if it is not yet available
 
 ## Notes
 
-- Ticked: 24 of 38. Gaps (14): CHK006 to CHK009, CHK016, CHK021 to CHK022, CHK027 to CHK028, CHK033 to CHK035, CHK037 to CHK038.
+- Ticked: 31 of 38. Waived: 7 (CHK006, CHK009, CHK016, CHK021, CHK027, CHK037 to CHK038). Open: 0.
 - Matrix facts checked: 130 cells over 12 screens; 17 `N/A` cells all carry reasons; no blank cells; living-mark values used: loading, waiting, reading, developing, idle, done.

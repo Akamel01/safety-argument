@@ -154,7 +154,7 @@ What is empty, then what to do (microcopy.csv `*.empty`). Contains one action. N
 Says what happened and what to do; for network errors includes a Reload button. Variants: network, notfound, failed (run), denied. `role="alert"`. States: default; Button states on its action; loading shows `waiting` while retrying.
 
 ### OfflineBanner
-Sticky top bar, `role="status"`, mark `waiting`, "You are offline" family copy (key to add). Dismiss n/a (it clears itself on reconnect). States: default only.
+Sticky top bar, `role="status"`, mark `waiting`, copy key `common.offline` ("You are offline"). Dismiss n/a (it clears itself on reconnect). States: default only.
 
 ## Forms (owner, R2)
 

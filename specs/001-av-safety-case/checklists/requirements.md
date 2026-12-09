@@ -19,7 +19,7 @@
 - [x] CHK007 Is the recovery path for a failed or mismatched publish (auto-rollback on hash mismatch) a spec requirement, not only a plan and contract note? [Resolved: Spec §FR-057]
 - [x] CHK008 Is the behaviour of `GET /draft` and FR-043 defined when no release tag exists yet? [Resolved by FR-056: 404 `no_release_tag`, draft screen text, R1 deploy refusal]
 - [x] CHK009 Is the process that creates a release tag (who, when, what check) a requirement? FR-040 and FR-043 both depend on "the latest release tag". [Resolved: Spec §FR-058]
-- [ ] CHK010 Is a requirement defined for what the site shows when the published run's commit differs from the release tag's case (stale run)? [Gap, Spec §ADR 0011]
+- [x] CHK010 Is a requirement defined for what the site shows when the published run's commit differs from the release tag's case (stale run)? [Resolved: with ADR 0015 and FR-063 a published run is always made at the release tag commit, and FR-040 (R2) refuses runs not on the latest tag, so a stale run cannot be live]
 
 ## Requirement Clarity
 
@@ -28,9 +28,9 @@
 - [x] CHK013 Is the first-viewport content of the home page enumerated as four items with example wording, at two viewport sizes? [Clarity, Spec §FR-028]
 - [x] CHK014 Is the copy rule precise (allowed digit tokens enumerated; every other number from the snapshot)? [Clarity, Spec §FR-013]
 - [x] CHK015 Is MCSE defined in the spec (estimator, per-claim or per-spread) rather than only in `docs/model-spec.md` and research/11? FR-015 and FR-016 depend on it. [Resolved: Spec §FR-015 defines MCSE = sqrt(p(1 - p) / ESS_I)]
-- [ ] CHK016 Is "the operator passes, self-assessed and judged" in SC-009 reduced to an objective pass criterion? [Ambiguity, Spec §SC-009]
+- [x] CHK016 Is "the operator passes, self-assessed and judged" in SC-009 reduced to an objective pass criterion? [Resolved: SC-009 passes when the holdout judge scores each probe at least 4 of 5]
 - [x] CHK017 Is "meets OWASP ASVS L2 / L1" in SC-014 scoped to named chapters or controls so it can be verified? [Resolved: SC-014 names ASVS 5.0 L1 V2, V4, V5 for the owner API]
-- [ ] CHK018 Is "within 5 minutes" in FR-040 measured from which event (publish request, deploy finish) and by which clock? [Ambiguity, Spec §FR-040]
+- [x] CHK018 Is "within 5 minutes" in FR-040 measured from which event (publish request, deploy finish) and by which clock? [Resolved: FR-040 starts the 5 minutes at the creation of the publish job and ends at a signed-out fetch returning the new hash]
 
 ## Requirement Consistency
 
@@ -39,7 +39,7 @@
 - [x] CHK021 Does the spec assign SC-005 (gitleaks on repo and client bundle) consistently? Spec §Release puts it in R2, but plan.md puts gitleaks in the fast ticket-0 gate for R1. [Resolved: SC-005 is R1 from ticket 0, Spec §Release]
 - [x] CHK022 Do journey priorities agree? `docs/ui/01-discovery/flows.md` still labels J-2 as P2 and J-3, J-4 as P1; the spec sets J-1, J-2 as P1 and J-3, J-4 as P2. [Resolved: flows.md priorities match the spec, research.md contradiction 4]
 - [x] CHK023 Do ADR 0005 and ADR 0006 (Scanlon 2024 benchmark) agree with the spec and model-spec (Kusano 2025 primary)? [Resolved: ADR 0023, research.md contradiction 1]
-- [ ] CHK024 Do the run timeout (180 s kill, plan and contract) and the run-time criterion (120 s, SC-011) have one stated relationship in the spec? [Consistency, Spec §SC-011]
+- [x] CHK024 Do the run timeout (now a 600 s kill, ADR 0024) and the run-time criterion (120 s, SC-011) have one stated relationship in the spec? [Resolved: SC-011 gives 120 s at 3 spreads, 300 s at 5 spreads and a 600 s kill (ADR 0024)]
 - [x] CHK025 Is the standards-related FR set (FR-045 to FR-053) consistent with `contracts/snapshot.md` and data-model.md `x-std`? [Consistency]
 
 ## Acceptance Criteria Quality
@@ -55,7 +55,7 @@
 - [x] CHK031 Are zero-data, missing-cell and tie-with-threshold cases addressed (no public count, within 2 x MCSE, no defeaters, no published run)? [Coverage, Spec §Edge Cases]
 - [x] CHK032 Are concurrent and interrupted runs addressed (409 busy, `failed: interrupted`, identical run returns existing id)? [Coverage, Spec §Edge Cases, §FR-037]
 - [x] CHK033 Are requirements defined for a model run that fails to converge (R-hat, divergences, retry flag are stored per data-model.md) in terms of the claim status shown? [Resolved: Spec §FR-059, `failed: diagnostics`]
-- [ ] CHK034 Are requirements defined for what the viewer shows when the snapshot fails schema validation at build (build fails) versus a published snapshot that later proves wrong (rollback path)? [Gap, Exception Flow]
+- [x] CHK034 Are requirements defined for what the viewer shows when the snapshot fails schema validation at build (build fails) versus a published snapshot that later proves wrong (rollback path)? [Resolved: FR-063: a snapshot that fails schema validation exits non-zero before deploy; a published snapshot later found wrong is replaced by a new release or `site rollback`]
 - [x] CHK035 Is the cross-host reproducibility limit stated for the reader (agree within MCSE)? [Coverage, Spec §SC-002 caveat, Edge Cases]
 
 ## Non-Functional Requirements
@@ -69,10 +69,10 @@
 
 - [x] CHK040 Are operator gates (OAuth client, ES256 keys, DNS, line-by-line review) listed as assumptions? [Dependency, Spec §Assumptions]
 - [x] CHK041 Are the three `[NEEDS CLARIFICATION]` items (FR-051 UL 4600 Ed. 3 numbering, FR-052 which branch gets the R3 STPA slice, FR-053 ISO 26262-2 access) resolved or explicitly deferred with an owner and date? [Resolved: recorded defaults dated 2026-12-08, Spec §FR-051 to FR-053]
-- [ ] CHK042 Is the availability of the Papyrus OAuth path (research/08: "unsupported or slow" risk) given a fallback requirement for R2? [Assumption, plan.md Risks]
-- [ ] CHK043 Is the free-tier and Actions-billing assumption for CI recorded as a dependency with a fallback (box runs the gate)? [Assumption, docs/i2p/FACTORY.md; plan.md Environments]
+- [ ] CHK042 Is the availability of the Papyrus OAuth path (research/08: "unsupported or slow" risk) given a fallback requirement for R2? [Assumption, plan.md Risks] waived: R1 ships independently of R2 (plan Risks); the Papyrus OAuth path gates only R2, so no fallback requirement is added
+- [ ] CHK043 Is the free-tier and Actions-billing assumption for CI recorded as a dependency with a fallback (box runs the gate)? [Assumption, docs/i2p/FACTORY.md; plan.md Environments] waived: T007 records that the box runs the gate if Actions is refused; FACTORY.md holds the CI path; no further requirement
 
 ## Notes
 
-- Ticked: 36 of 43. Gaps (7): CHK010, CHK016, CHK018, CHK024, CHK034, CHK042 to CHK043.
+- Ticked: 41 of 43. Waived: 2 (CHK042 to CHK043). Open: 0.
 - `/speckit-implement` reads checklist state as a gate; resolve or waive each gap on its ticket.
