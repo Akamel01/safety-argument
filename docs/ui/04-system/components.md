@@ -17,7 +17,7 @@ Skip link, header (Crown, wordmark, TopNav at 720 and up), `<main id="main">`, f
 | error | Hosts ErrorState in `main`; nav stays usable |
 
 ### TopNav
-Pill group of links: Home, Argument, Confidence, Methodology, Sources, Owner (R2). shadcn part: none (plain `<ul>` of links).
+Pill group of links: Home, Argument, Confidence, Standards, Methodology, Sources, Owner (R2). shadcn part: none (plain `<ul>` of links).
 | State | Spec |
 |---|---|
 | default | `color.nav.item-fg` on `color.nav.pill-bg` |

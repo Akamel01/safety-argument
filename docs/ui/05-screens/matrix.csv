@@ -108,6 +108,7 @@ owner-run,offline,OfflineBanner with waiting mark; all actions disabled with the
 owner-run,extreme-content,Nine claims by three spreads in CompareTable; long reasons in failure message wrap; run id 12 characters in mono never truncates.,
 owner-draft,ideal,"DiffList for main against the latest release tag: claims added, removed, changed; defeaters opened and closed; coverage change (AC-44, AC-45).",
 owner-draft,empty,No changes since the latest release (draft.empty).,idle
+owner-draft,no-release-tag,"No release tag exists yet (API 404 no_release_tag, FR-056): Notice draft.norelease; the case's claims are shown with a link to Argument; no diff.",idle
 owner-draft,loading,Diff computing or fetching: LivingMarkStatus loading.,loading
 owner-draft,error-network,Draft could not load (draft.error.network) with Reload.,
 owner-draft,signed-out,Redirect to Papyrus sign-in with next=/owner/draft (AC-43); owner.signedout copy meanwhile.,loading

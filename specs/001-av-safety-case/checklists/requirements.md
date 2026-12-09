@@ -1,6 +1,6 @@
 # Requirements Checklist: AV safety case (structured safety argument)
 
-**Purpose**: General requirements quality across all FR-001 to FR-053 and SC-001 to SC-016: completeness, clarity, consistency, measurability, coverage.
+**Purpose**: General requirements quality across all FR-001 to FR-056 and SC-001 to SC-016: completeness, clarity, consistency, measurability, coverage.
 **Created**: 2026-12-08
 **Feature**: [spec.md](../spec.md), [plan.md](../plan.md), [data-model.md](../data-model.md), [contracts/](../contracts/)
 
@@ -17,7 +17,7 @@
 - [x] CHK005 Are the three test seams (S1, S2, S3) defined, with what each covers? [Completeness, Spec §Test seams]
 - [x] CHK006 Are the out-of-scope items (no editor, no company case, no paid data, no conformance assessment) listed? [Completeness, Spec §Out of Scope]
 - [ ] CHK007 Is the recovery path for a failed or mismatched publish (auto-rollback on hash mismatch) a spec requirement, not only a plan and contract note? [Gap, Spec §FR-040; only in plan.md Environments and contracts/api.md]
-- [ ] CHK008 Is the behaviour of `GET /draft` and FR-043 defined when no release tag exists yet? [Gap, Spec §FR-043; tasks.md Ticket 41 takes a default of 404 `no_release_tag`]
+- [x] CHK008 Is the behaviour of `GET /draft` and FR-043 defined when no release tag exists yet? [Resolved by FR-056: 404 `no_release_tag`, draft screen text, R1 deploy refusal]
 - [ ] CHK009 Is the process that creates a release tag (who, when, what check) a requirement? FR-040 and FR-043 both depend on "the latest release tag". [Gap, Spec §FR-040]
 - [ ] CHK010 Is a requirement defined for what the site shows when the published run's commit differs from the release tag's case (stale run)? [Gap, Spec §ADR 0011]
 
@@ -36,8 +36,8 @@
 
 - [x] CHK019 Do FR-013 (copy digits) and FR-045 to FR-053 (many standard names) agree on where standard names and clause numbers come from? [Consistency, research.md contradiction 6]
 - [x] CHK020 Is the run-identity definition consistent between FR-020, ADR 0015 and the API contract? [Consistency, Spec §FR-020, contracts/api.md]
-- [ ] CHK021 Does the spec assign SC-005 (gitleaks on repo and client bundle) consistently? Spec §Release puts it in R2, but plan.md puts gitleaks in the fast ticket-0 gate for R1. [Conflict, Spec §Release vs plan.md Walking skeleton]
-- [ ] CHK022 Do journey priorities agree? `docs/ui/01-discovery/flows.md` still labels J-2 as P2 and J-3, J-4 as P1; the spec sets J-1, J-2 as P1 and J-3, J-4 as P2. [Conflict, research.md contradiction 4]
+- [x] CHK021 Does the spec assign SC-005 (gitleaks on repo and client bundle) consistently? Spec §Release puts it in R2, but plan.md puts gitleaks in the fast ticket-0 gate for R1. [Resolved: SC-005 is R1 from ticket 0, Spec §Release]
+- [x] CHK022 Do journey priorities agree? `docs/ui/01-discovery/flows.md` still labels J-2 as P2 and J-3, J-4 as P1; the spec sets J-1, J-2 as P1 and J-3, J-4 as P2. [Resolved: flows.md priorities match the spec, research.md contradiction 4]
 - [ ] CHK023 Do ADR 0005 and ADR 0006 (Scanlon 2024 benchmark) agree with the spec and model-spec (Kusano 2025 primary)? Amendment pending. [Conflict, research.md contradiction 1]
 - [ ] CHK024 Do the run timeout (180 s kill, plan and contract) and the run-time criterion (120 s, SC-011) have one stated relationship in the spec? [Consistency, Spec §SC-011]
 - [x] CHK025 Is the standards-related FR set (FR-045 to FR-053) consistent with `contracts/snapshot.md` and data-model.md `x-std`? [Consistency]
@@ -68,11 +68,12 @@
 ## Dependencies and Assumptions
 
 - [x] CHK040 Are operator gates (OAuth client, ES256 keys, DNS, line-by-line review) listed as assumptions? [Dependency, Spec §Assumptions]
-- [ ] CHK041 Are the three `[NEEDS CLARIFICATION]` items (FR-051 UL 4600 Ed. 3 numbering, FR-052 which branch gets the R3 STPA slice, FR-053 ISO 26262-2 access) resolved or explicitly deferred with an owner and date? [Ambiguity, Spec §FR-051 to FR-053]
+- [x] CHK041 Are the three `[NEEDS CLARIFICATION]` items (FR-051 UL 4600 Ed. 3 numbering, FR-052 which branch gets the R3 STPA slice, FR-053 ISO 26262-2 access) resolved or explicitly deferred with an owner and date? [Resolved: recorded defaults dated 2026-12-08, Spec §FR-051 to FR-053]
 - [ ] CHK042 Is the availability of the Papyrus OAuth path (research/08: "unsupported or slow" risk) given a fallback requirement for R2? [Assumption, plan.md Risks]
 - [ ] CHK043 Is the free-tier and Actions-billing assumption for CI recorded as a dependency with a fallback (box runs the gate)? [Assumption, docs/i2p/FACTORY.md; plan.md Environments]
 
 ## Notes
 
-- Ticked: 26 of 43. Gaps (17): CHK007 to CHK010, CHK015 to CHK018, CHK021 to CHK024, CHK033, CHK034, CHK041 to CHK043.
+- Ticked: 30 of 43. Gaps (13): CHK007, CHK009 to CHK010, CHK015 to CHK018, CHK023 to CHK024, CHK033 to CHK034, CHK042 to CHK043.
+- Open since the last pass: CHK007 (rollback as a requirement) and CHK009 (who cuts a release tag) remain; FR-056 covers only the no-tag case.
 - `/speckit-implement` reads checklist state as a gate; resolve or waive each gap on its ticket.

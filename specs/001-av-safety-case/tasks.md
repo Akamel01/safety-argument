@@ -59,7 +59,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 - [ ] T012 [P] Write failing `web/tests/prototype/flows.spec.ts` first: completes J-1, J-2, J-3, J-4 and J-8 by clicks only, at 1280x800 and 375x667, on fixture data, within each journey's optimal step count. Satisfies: SC-016.
 - [ ] T013 [P] Write failing `web/tests/prototype/flows-owner.spec.ts`: completes J-5, J-6 and J-7 by clicks only against fixture owner pages (no auth, no API). Satisfies: SC-016.
-- [ ] T014 [P] Write failing `web/tests/prototype/matrix-states.spec.ts`: reads `docs/ui/05-screens/matrix.csv`, and for each of its 129 rows loads `<route>?state=<state>` and asserts the page root carries `data-cell="<screen>.<state>"`; tests are named `prototype.<screen>.<state>`. Satisfies: none (infrastructure; see Why).
+- [ ] T014 [P] Write failing `web/tests/prototype/matrix-states.spec.ts`: reads `docs/ui/05-screens/matrix.csv`, and for each of its 130 rows loads `<route>?state=<state>` and asserts the page root carries `data-cell="<screen>.<state>"`; tests are named `prototype.<screen>.<state>`. Satisfies: none (infrastructure; see Why).
 - [ ] T015 Create `web/lib/state.ts` and `web/components/StateSwitch.tsx`: parse `?state=`; active only when `NEXT_PUBLIC_STATE_SWITCH=1`, a no-op in production builds. Satisfies: none (infrastructure; see Why).
 - [ ] T016 Create the fixture data `web/lib/fixtures/prototype.ts` (hand-made, 9 claims, 4 branches, runs, a diff); it is replaced by snapshot data in each screen ticket and never ships (a later check scans `web/out`). Satisfies: none (infrastructure; see Why).
 - [ ] T017 Create route stubs for all 12 routes in `docs/ui/02-ia/routes.csv`: `web/app/page.tsx`, `web/app/argument/page.tsx`, `web/app/argument/cae/page.tsx`, `web/app/claims/[claim_id]/page.tsx` (with `generateStaticParams`), `web/app/confidence/page.tsx`, `web/app/methodology/page.tsx`, `web/app/sources/page.tsx`, `web/app/standards/page.tsx`, `web/app/owner/page.tsx`, `web/app/owner/runs/[run_id]/page.tsx`, `web/app/owner/draft/page.tsx`, `web/app/owner/callback/page.tsx`. Satisfies: none (infrastructure; see Why).
@@ -413,7 +413,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 - [ ] T120 [P] Write failing `web/tests/e2e/a11y-all.spec.ts` first: every public route at 375x667 and 1280x800 has zero serious or critical axe violations; a keyboard user tabs in order through the view switch, every claim node and every link and control in the detail panel with a visible focus indicator. Satisfies: SC-003.
 - [ ] T121 [P] Write failing `web/tests/e2e/journeys-r1.spec.ts`: each journey completes within its optimal step count: J-1 in 6, J-2 in 2, J-3 in 4, J-4 in 2, J-8 in 2. Satisfies: SC-016.
 - [ ] T122 [P] Write failing `tests/test_all_numbers_traced.py`: 100% of snapshot input values have a `source` and 100% of model outputs a `run_id`; structural counts are computed from the case. Satisfies: SC-006, FR-012.
-- [ ] T123 [P] Configure the Playwright projects for chromium, webkit (including an iOS-sized viewport) and firefox at 375 to 1440 px in `web/playwright.config.ts`; locale `en` only. Satisfies: SC-013.
+- [ ] T123 [P] Configure the Playwright projects for chromium, webkit (including an iOS-sized viewport) and firefox at 320 to 1440 px in `web/playwright.config.ts` (screenshots and journeys at 375 and 1280; one reflow test asserts no horizontal page scroll at 320x568); locale `en` only. Satisfies: SC-013.
 - [ ] T124 [P] Finalize `lighthouserc.json` (3 runs per page, mobile preset, LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1 on every public page) and fix regressions in the owning components. Satisfies: SC-010.
 - [ ] T125 [P] Create `docs/i2p/j001-av-safety-case/asvs-l1.md`: OWASP ASVS L1 review of the public site, each control mapped to a test or an accepted gap. Satisfies: SC-014.
 
@@ -421,12 +421,13 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** R1 goes live as a static site on Workers with a hash-based CSP and a rollback path (ADR 0018, 0011; plan Environments, deploy and rollback; SC-004, SC-005, SC-012). The Cloudflare token and DNS are operator gates.
 
-**Tasks:** T126 to T130 (5 tasks) | **Risk tier:** T2 (`web/wrangler.jsonc`, `deploy/`, `scripts/gate.sh`) | **Release:** R1 | **Depends on:** Ticket 28
+**Tasks:** T126 to T130, T184 (6 tasks) | **Risk tier:** T2 (`web/wrangler.jsonc`, `deploy/`, `scripts/gate.sh`) | **Release:** R1 | **Depends on:** Ticket 28
 
-- [ ] T126 [P] Write failing `web/tests/e2e/csp.spec.ts` first (`csp_header_present`): every page has a CSP header whose `script-src` lists the sha256 of each inline script and no `unsafe-inline` (guest fallback recorded in ADR 0018 only if the hash list cannot fit); a gate test fails if any page has an inline script without a matching hash. Satisfies: SC-012.
+- [ ] T126 [P] Write failing `web/tests/e2e/csp.spec.ts` first (`csp_header_present`): every page has a CSP header whose `script-src` lists the sha256 of each inline script and no `unsafe-inline` (guest fallback recorded in ADR 0018 only if the hash list cannot fit); a gate test fails if any page has an inline script without a matching hash; owner pages are always strict. Satisfies: FR-054, SC-012.
 - [ ] T127 [P] Write failing `tests/test_site_publish.py`: `safetycase site publish <run>` deploys through a stubbed wrangler, records `snapshot_sha256`, compares it with the live `snapshot.json` after deploy and rolls back on mismatch; earlier snapshots stay in `snapshots/<run_id>.json`; `safetycase site rollback` restores the previous one. Satisfies: FR-040, SC-004.
-- [ ] T128 Create `web/scripts/csp-hashes.mjs` (sha256 of every inline script in `web/out/`, writes `web/public/_headers`, per route if a line exceeds 2,000 characters). Satisfies: SC-012.
-- [ ] T129 Create `safetycase/site.py` (`site publish`, `site rollback`), finalize `web/wrangler.jsonc` and add the CSP, gitleaks-on-`web/out` and `check_static_site.py` steps to `scripts/gate.sh full` (orchestrator edits the T2 path). Satisfies: FR-040, SC-005.
+- [ ] T184 [P] Write failing `tests/test_site_publish_no_tag.py` first: with no release tag in the repository, `safetycase site publish <run>` exits non-zero, does not call the stubbed wrangler and says "no release tag" (`test_publish_refuses_without_release_tag`). Satisfies: FR-056.
+- [ ] T128 Create `web/scripts/csp-hashes.mjs` (sha256 of every inline script in `web/out/`, writes `web/public/_headers`, per route if a line exceeds 2,000 characters; if it still cannot fit, guest pages only fall back to `'unsafe-inline'` and the residual risk is recorded in ADR 0018, owner pages stay strict). Satisfies: FR-054, SC-012.
+- [ ] T129 Create `safetycase/site.py` (`site publish`, `site rollback`), finalize `web/wrangler.jsonc` and add the CSP, gitleaks-on-`web/out` and `check_static_site.py` steps to `scripts/gate.sh full`; `site publish` refuses without a release tag (orchestrator edits the T2 path). Satisfies: FR-040, FR-056, SC-005.
 - [ ] T130 Operator gate: approve creating the DNS record `safety-argument.papyrus-ai.net` (Keychain Cloudflare token; creating is allowed, deleting is not); approve the first production deploy; run the smoke checks in `quickstart.md`. Satisfies: none (infrastructure; see Why).
 
 ### Ticket 30: R1 stage-11 judges and operator review
@@ -454,12 +455,13 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The security boundary of the owner area: only an ES256 token from the Papyrus JWKS with `sub == OWNER_SUB` may change anything (ADR 0007, 0012; FR-035, FR-036; contracts/api.md).
 
-**Tasks:** T137 to T140 (4 tasks) | **Risk tier:** T2 (`safetycase/api/`) | **Release:** R2 | **Depends on:** Ticket 00, Ticket 11
+**Tasks:** T137 to T140, T183 (5 tasks) | **Risk tier:** T2 (`safetycase/api/`) | **Release:** R2 | **Depends on:** Ticket 00, Ticket 11
 
 - [ ] T137 [P] [US8] Write `web/tests/e2e/j7.spec.ts` first, marked `test.fixme` until the web auth client ticket: a signed-out visit to `/owner` is redirected in 1 step (J-7). Satisfies: FR-041, SC-016.
-- [ ] T138 [P] [US8] Write failing `tests/api/test_auth.py` first: no token, an expired token, a bad signature, a wrong `iss`, a wrong `aud`, `alg` none and `alg` HS256 each return 401 on every owner route and create no run and change no publication (FR-035); a valid token whose `sub` is not the owner returns 403 and changes nothing (FR-036); `/v1/healthz` is public (`test_healthz_public`); errors have the shape `{error: {code, message, fields?}}`; logs contain no token (`test_logs_contain_no_token`). Satisfies: FR-035, FR-036.
+- [ ] T138 [P] [US8] Write failing `tests/api/test_auth.py` first: no token, an expired token, a bad signature, a wrong `iss`, a wrong `aud`, a `client_id` that is not the registered safety-argument client, `alg` none and `alg` HS256 each return 401 on every owner route and create no run and change no publication (FR-035); a valid token whose `sub` is not the owner returns 403 and changes nothing (FR-036); `/v1/healthz` is public (`test_healthz_public`); errors have the shape `{error: {code, message, fields?}}`; logs contain no token (`test_logs_contain_no_token`). Satisfies: FR-035, FR-036.
+- [ ] T183 [P] [US8] Write failing `tests/api/test_jwks.py` first: the JWKS is cached for 10 minutes (one fetch for requests inside the window, a refetch after it); with the JWKS unreachable and no cached key, an owner route returns 503 `auth_unavailable`, never accepts an unverified token, creates no run and changes no publication (`test_jwks_unavailable_fails_closed`); with a cached key, a valid token still passes inside the window. Satisfies: FR-055, FR-035.
 - [ ] T139 [P] [US8] Create `tests/api/conftest.py`: local ES256 keys, a test JWKS and a helper that mints owner and non-owner tokens. Satisfies: FR-035.
-- [ ] T140 [US8] Create `safetycase/api/app.py` (FastAPI, CORS for the site origin plus localhost in dev), `safetycase/api/auth.py` (ES256 only, checks `iss`, `aud`, `exp`, `client_id` allowlist against the JWKS), `safetycase/api/config.py` (`OWNER_SUB`), `safetycase/api/errors.py`, route `GET /v1/healthz`. Satisfies: FR-035, FR-036.
+- [ ] T140 [US8] Create `safetycase/api/app.py` (FastAPI, CORS for the site origin plus localhost in dev), `safetycase/api/auth.py` (ES256 only, checks `iss`, `aud`, `exp`, `client_id` allowlist against the JWKS cached 10 minutes; 503 `auth_unavailable` when it cannot be fetched and nothing is cached), `safetycase/api/config.py` (`OWNER_SUB`), `safetycase/api/errors.py`, route `GET /v1/healthz`. Satisfies: FR-035, FR-036, FR-055.
 
 ### Ticket 32: Web auth client and owner redirect
 
@@ -577,10 +579,10 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Tasks:** T172 to T175 (4 tasks) | **Risk tier:** T2 (`safetycase/api/`, `web/app/owner/`) | **Release:** R2 | **Depends on:** Ticket 40, Ticket 31, Ticket 32, Ticket 07
 
-- [ ] T172 [P] [US7] Write failing `tests/api/test_draft.py` first: `GET /v1/draft` returns the diff from main to the latest release tag for the owner, 401 and 403 otherwise; with no release tag it returns 404 `no_release_tag` (default chosen here; the spec is silent, see `checklists/requirements.md`). Satisfies: FR-043, FR-035, FR-036.
-- [ ] T173 [P] [US7] Write failing `web/tests/ui/owner-draft.spec.ts`, one test per cell named exactly by its id: `owner-draft.ideal`, `owner-draft.empty`, `owner-draft.loading`, `owner-draft.error-network`, `owner-draft.signed-out`, `owner-draft.partial`, `owner-draft.error-validation`, `owner-draft.permission-denied-guest`, `owner-draft.permission-denied-user`, `owner-draft.offline`, `owner-draft.extreme-content`. Satisfies: FR-043, SC-003.
+- [ ] T172 [P] [US7] Write failing `tests/api/test_draft.py` first: `GET /v1/draft` returns the diff from main to the latest release tag for the owner, 401 and 403 otherwise; with no release tag it returns 404 `no_release_tag` (FR-056). Satisfies: FR-043, FR-056, FR-035, FR-036.
+- [ ] T173 [P] [US7] Write failing `web/tests/ui/owner-draft.spec.ts`, one test per cell named exactly by its id: `owner-draft.ideal`, `owner-draft.empty`, `owner-draft.loading`, `owner-draft.error-network`, `owner-draft.signed-out`, `owner-draft.partial`, `owner-draft.error-validation`, `owner-draft.permission-denied-guest`, `owner-draft.permission-denied-user`, `owner-draft.offline`, `owner-draft.extreme-content`, `owner-draft.no-release-tag` (microcopy key `draft.norelease`: "No release yet, so there is nothing to compare against"). Satisfies: FR-043, FR-056, SC-003.
 - [ ] T174 [P] [US7] Create `safetycase/api/draft.py` and `web/components/owner/DiffList.tsx` (words "added", "removed", "changed", "opened", "closed"). Satisfies: FR-043, FR-042.
-- [ ] T175 [US7] Create `web/app/owner/draft/page.tsx`; remove `test.fixme` from `web/tests/e2e/j6.spec.ts` and make it pass in 2 steps. Satisfies: FR-043, SC-016.
+- [ ] T175 [US7] Create `web/app/owner/draft/page.tsx` (404 `no_release_tag` shows the Notice `draft.norelease` and the case's claims link); remove `test.fixme` from `web/tests/e2e/j6.spec.ts` and make it pass in 2 steps. Satisfies: FR-043, SC-016.
 
 **Checkpoint**: US7 independently testable: diff fixtures and draft view.
 
@@ -625,7 +627,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 ## Phase 14: R3 - STPA slice (deferred, no tasks)
 
-**Purpose and goal**: Deferred: a developed STPA slice on the architectural or behavioral branch (FR-052, ADR 0022). Not specified further in spec.md; the open question (which branch first) is in `checklists/requirements.md`. No tickets until the operator decides.
+**Purpose and goal**: Deferred: a developed STPA slice on the architectural or behavioral branch (FR-052, ADR 0022). Not specified further in spec.md; the target branch is chosen at R3 planning (FR-052). No tickets until then.
 
 No tickets.
 
@@ -728,9 +730,9 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | standards | 10 | `web/tests/ui/standards.spec.ts` | 27 |
 | owner-panel | 12 | `web/tests/ui/owner-panel.spec.ts` | 38 |
 | owner-run | 15 | `web/tests/ui/owner-run.spec.ts` | 39 |
-| owner-draft | 11 | `web/tests/ui/owner-draft.spec.ts` | 41 |
+| owner-draft | 12 | `web/tests/ui/owner-draft.spec.ts` | 41 |
 | auth-callback | 11 | `web/tests/ui/auth-callback.spec.ts` | 33 |
-| total | 129 | | |
+| total | 130 | | |
 
 ## Coverage: FR and SC to tasks
 
@@ -770,7 +772,7 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | FR-032 | T042, T044, T092, T096, T097 |
 | FR-033 | T038, T041, T102, T103, T104 |
 | FR-034 | T088, T090 |
-| FR-035 | T138, T139, T140, T154, T161, T172, T176 |
+| FR-035 | T138, T139, T140, T154, T161, T172, T176, T183 |
 | FR-036 | T138, T140, T143, T154, T161, T172, T176 |
 | FR-037 | T149, T151, T161, T162, T163, T164 |
 | FR-038 | T149, T150, T151, T152, T153, T163, T164 |
@@ -789,6 +791,9 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | FR-051 | T107, T109, T114, T117 |
 | FR-052 | T050, T051 |
 | FR-053 | T020, T074, T110, T112, T113, T114 |
+| FR-054 | T126, T128, T129 |
+| FR-055 | T140, T183 |
+| FR-056 | T129, T172, T173, T175, T184 |
 | SC-001 | T064, T067 |
 | SC-002 | T061, T065, T067 |
 | SC-003 | T009, T024, T029, T030, T031, T032, T038, T042, T076, T079, T081, T084, T096, T102, T115, T120, T135, T146, T161, T165, T173, T178 |
@@ -808,6 +813,6 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 
 ## Notes
 
-- Task count: 182 across 44 tickets (Ticket 00 to 43). Tests first: each ticket's failing-test tasks precede its implementation tasks.
+- Task count: 184 across 44 tickets (Ticket 00 to 43). Tests first: each ticket's failing-test tasks precede its implementation tasks.
 - `[P]` is marked only on tasks that touch disjoint files within their ticket.
-- Spec gaps found while planning are listed in `checklists/requirements.md`, `security.md`, `ux.md` and `standards-trace.md`; defaults taken in tasks are called out in the task text (for example the no-release-tag response in Ticket 41).
+- Spec gaps found while planning are listed in `checklists/requirements.md`, `security.md`, `ux.md` and `standards-trace.md`; defaults taken in tasks are called out in the task text.

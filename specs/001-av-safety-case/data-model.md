@@ -38,7 +38,7 @@ Rules: `standard` plus `clause` must resolve in `data/standards.yaml` (FR-046); 
 Named defeaters: D-benchmark-like-for-like, D-vru-risk-transfer, D-negligent-driving (FR-027).
 
 ## data/standards.yaml (catalogue, new, ADR 0022)
-Keyed by `<standard>:<clause>`: `{standard_title, edition, clause, title, source_url, level, edition_note}`. One entry per cited clause only; no clause text. Standards: ul4600 (Ed. 3), iso21448 (2022), iso5083 (TS 2025), iso26262-2 (2018), iso34503, iso34502, sae-j3016, ieee2846, iso-pas-8800, gsn3 (SCSC-141C), uksosp (draft).
+Keyed by `<standard>:<clause>`: `{standard_title, edition, clause, title, source_url, level, edition_note}`. `edition_note` carries the UL 4600 marker "Ed. 3 numbering to be confirmed" (FR-051) and is rendered from the snapshot. One entry per cited clause only; no clause text. Standards: ul4600 (Ed. 3), iso21448 (2022), iso5083 (TS 2025), iso26262-2 (2018), iso34503, iso34502, sae-j3016, ieee2846, iso-pas-8800, gsn3 (SCSC-141C), uksosp (draft).
 
 ## inputs.yaml (ADR 0006)
 Each value is `{value, source: {cite, locator, url}}`.

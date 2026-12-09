@@ -14,8 +14,8 @@
 - [x] CHK002 Is the post-failure state specified (no run created, no publication changed)? [Clarity, Spec §FR-035, §FR-036]
 - [x] CHK003 Is the authorization rule one unambiguous predicate (`sub == OWNER_SUB`, 403 otherwise)? [Clarity, Spec §FR-036, ADR 0012]
 - [x] CHK004 Is the per-route access table (anyone, guest, non-owner, owner) defined, with `/healthz` the only public API route? [Completeness, plan.md Authorization matrix, contracts/api.md]
-- [ ] CHK005 Does FR-035 list the `client_id` allowlist check that the plan and contract require? The threat model checks it; the FR does not. [Conflict, Spec §FR-035 vs plan.md Threat model]
-- [ ] CHK006 Is JWKS handling specified: fetch source, cache lifetime, key rotation, and fail-closed behaviour when the JWKS is unreachable? [Gap, ADR 0012]
+- [x] CHK005 Does FR-035 list the `client_id` allowlist check that the plan and contract require? The threat model checks it; the FR does not. [Resolved: FR-035 lists the `client_id` allowlist]
+- [x] CHK006 Is JWKS handling specified: fetch source, cache lifetime, key rotation, and fail-closed behaviour when the JWKS is unreachable? [Resolved: Spec §FR-055, contracts/api.md; clock skew and `kid` refetch are CHK007 and not set]
 - [ ] CHK007 Is clock-skew tolerance for `exp` (and `nbf`, if present) stated? [Gap, Spec §FR-035]
 - [ ] CHK008 Are the required claims beyond `sub` (for example presence of `sub`, `exp`) and the behaviour for a token missing them specified? [Gap, Spec §FR-035]
 - [ ] CHK009 Is the error response required not to reveal which check failed (uniform 401 body) and to omit stack traces? [Gap, contracts/api.md Errors]
@@ -50,8 +50,8 @@
 
 ## Content security policy and headers
 
-- [ ] CHK029 Does any FR or SC state the CSP requirement? CSP appears only in ADR 0018, Constitution VI and a plan test name; spec.md has no measurable criterion. [Gap, ADR 0018]
-- [ ] CHK030 Are the CSP directives specified (at least `script-src` hashes, `object-src`, `base-uri`, `frame-ancestors`, `connect-src` limited to the API origin on owner pages only)? [Gap, ADR 0018]
+- [x] CHK029 Does any FR or SC state the CSP requirement? [Resolved: Spec §FR-054, gate test in tasks.md T126]
+- [ ] CHK030 Are the CSP directives specified (at least `script-src` hashes, `object-src`, `base-uri`, `frame-ancestors`, `connect-src` limited to the API origin on owner pages only)? FR-054 fixes `script-src` only; the other directives are still unspecified. [Gap, Spec §FR-054, ADR 0018]
 - [x] CHK031 Is the fallback documented when the hash list cannot fit (`unsafe-inline` for guest pages only, owner pages stay strict, recorded as residual risk)? [Clarity, ADR 0018]
 - [ ] CHK032 Are other response headers specified (HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)? [Gap, ASVS L1]
 - [ ] CHK033 Is the "no `dangerouslySetInnerHTML`" lint rule recorded as a requirement with a check, not only as a mitigation row? [Ambiguity, plan.md Threat model]
@@ -68,5 +68,5 @@
 
 ## Notes
 
-- Ticked: 19 of 40. Gaps (21): CHK005 to CHK009, CHK012 to CHK015, CHK021 to CHK024, CHK028 to CHK030, CHK032, CHK033, CHK038 to CHK040.
-- Highest-risk gaps: no CSP requirement in the spec (CHK029, CHK030), `client_id` check missing from FR-035 (CHK005), JWKS failure behaviour (CHK006), callback `state` validation (CHK012).
+- Ticked: 22 of 40. Gaps (18): CHK007 to CHK009, CHK012 to CHK015, CHK021 to CHK024, CHK028, CHK030, CHK032 to CHK033, CHK038 to CHK040.
+- Highest-risk gaps now: callback `state` and PKCE validation (CHK012), other CSP directives (CHK030), uniform 401 body (CHK009), request type rules (CHK021). CHK005, CHK006 and CHK029 are closed by FR-035, FR-055 and FR-054.

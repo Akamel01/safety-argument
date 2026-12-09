@@ -92,6 +92,7 @@ run.error.notfound,owner-run,error-notfound,error,No run with this id exists. Op
 run.error.network,owner-run,error-network,error,The run could not load. Check your connection and reload.,Reload
 draft.title,owner-draft,ideal,label,Draft against the latest release,
 draft.empty,owner-draft,empty,empty,The draft has no changes since the latest release. Edit the case in git to see a diff.,
+draft.norelease,owner-draft,no-release-tag,empty,"No release yet, so there is nothing to compare against.",
 draft.error.network,owner-draft,error-network,error,The draft could not load. Check your connection and reload.,Reload
 draft.section.claims,owner-draft,ideal,label,"Claims added, removed and changed",
 draft.section.defeaters,owner-draft,ideal,label,Defeaters opened and closed,

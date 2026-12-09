@@ -10,7 +10,7 @@
 
 ## Scope and vocabulary
 
-- [x] CHK001 Are the standards in scope enumerated, with edition or year for each? [Completeness, Spec §FR-047, data-model.md `data/standards.yaml`]
+- [ ] CHK001 Are the standards in scope enumerated, with edition or year for each? FR-047 and data-model.md give none for ISO 34503, ISO 34502, SAE J3016, IEEE 2846, ISO/PAS 8800 or the UK SoSP draft date. [Gap, Spec §FR-047, data-model.md `data/standards.yaml`]
 - [x] CHK002 Are the verification levels defined as a closed set (`P`, `OP`, `TOC`, `SECONDARY`) and the relations as a closed set (`addresses`, `partial`, `gap`)? [Clarity, Spec §FR-045, ADR 0022]
 - [x] CHK003 Is the research-stage level `UNVERIFIED` dealt with (not shown; a reference without a level fails the build)? [Consistency, research.md contradiction 5, Spec §FR-046]
 - [ ] CHK004 Is the number of matrices unambiguous? FR-047 lists "ISO 34503 and ISO 34502" as one item (10 names) while data-model.md gives them separate keys (11 standards). [Ambiguity, Spec §FR-047 vs data-model.md]
@@ -50,12 +50,12 @@
 - [x] CHK026 Is the UL 4600 edition mismatch handled by a visible marker until confirmed ("Ed. 1 draft numbering, Ed. 3 not confirmed")? [Clarity, Spec §FR-051]
 - [x] CHK027 Is the STPA method named for the undeveloped branches together with ISO 21448 clauses 6 to 9, and the developed slice deferred to R3? [Completeness, Spec §FR-052, ADR 0022]
 - [x] CHK028 Is the level policy for paywalled standards stated (ISO 21448 and ISO 26262-2 rows stay `TOC` or `SECONDARY` until the operator checks them)? [Clarity, Spec §FR-053, §Assumptions]
-- [ ] CHK029 Is FR-051's open question closed: has the operator confirmed UL 4600 Ed. 3 numbering in UL Digital View, or is the marker accepted for R1? [Ambiguity, Spec §FR-051 `NEEDS CLARIFICATION`]
-- [ ] CHK030 Is FR-052's open question closed: which branch (architectural or behavioral) gets the R3 STPA slice first? [Ambiguity, Spec §FR-052 `NEEDS CLARIFICATION`]
-- [ ] CHK031 Is FR-053's open question closed: will ISO 26262-2 be obtained before R1, or do its rows ship as `TOC`? [Ambiguity, Spec §FR-053 `NEEDS CLARIFICATION`]
+- [x] CHK029 Is FR-051's open question closed: has the operator confirmed UL 4600 Ed. 3 numbering in UL Digital View, or is the marker accepted for R1? [Resolved: recorded default, marker accepted for R1, Spec §FR-051]
+- [x] CHK030 Is FR-052's open question closed: which branch (architectural or behavioral) gets the R3 STPA slice first? [Resolved: deferred to R3 planning, Spec §FR-052]
+- [x] CHK031 Is FR-053's open question closed: will ISO 26262-2 be obtained before R1, or do its rows ship as `TOC`? [Resolved: rows ship at `TOC` unless verified before R1, Spec §FR-053]
 - [ ] CHK032 Is the proposed trace map in research/13 section 8 (which element addresses which clause, with strength) accepted as the requirement for the initial `x-std` data, or is it only a proposal? Strength letters A, P, N map to `addresses`, `partial`, `gap` without a stated rule. [Assumption, research/13 §8]
 
 ## Notes
 
-- Ticked: 17 of 32. Gaps (15): CHK004 to CHK006, CHK010 to CHK012, CHK018, CHK019, CHK023 to CHK025, CHK029 to CHK032 (CHK029 to CHK031 are the three operator clarifications FR-051 to FR-053).
-- Operator-owned items open before R1: UL 4600 Ed. 3 numbering (CHK029), ISO 26262-2 access (CHK031), ISO 21448 checks against the operator's copy (FR-053), R3 branch choice (CHK030).
+- Ticked: 19 of 32. Gaps (13): CHK001, CHK004 to CHK006, CHK010 to CHK012, CHK018 to CHK019, CHK023 to CHK025, CHK032.
+- Operator-owned items, none blocking R1: UL 4600 Ed. 3 numbering (checklist `ul4600-ed3-verify.md`), ISO 26262-2 and ISO 21448 checks against the operator's copy; R3 branch choice at R3 planning.

@@ -16,12 +16,12 @@ Show the owner what changed in the case since the latest release.
 - 1280: Sections as columns of a 3-column grid for lists under 20 items; otherwise stacked.
 
 ## Content and copy
-microcopy.csv keys: draft.title, draft.empty, draft.error.network, draft.section.*, owner.denied, owner.signedout. No lorem; numbers come from the snapshot or API only (AC-13).
+microcopy.csv keys: draft.title, draft.empty, draft.norelease, draft.error.network, draft.section.*, owner.denied, owner.signedout. No lorem; numbers come from the snapshot or API only (AC-13).
 
 ## Components
 | Component (from components.md) | Variant | States used |
 |---|---|---|
-| DiffList | three sections | default, loading, error, empty |
+| DiffList | three sections | default, loading, error, empty, no-release-tag |
 | DefeaterStatusChip | open, eliminated | default |
 | Notice, ErrorState, EmptyState | per state | default |
 
@@ -36,6 +36,7 @@ microcopy.csv keys: draft.title, draft.empty, draft.error.network, draft.section
 Each row of this screen in `matrix.csv`; id is `<screen>.<state>`.
 - `owner-draft.ideal` (mark: none): DiffList for main against the latest release tag: claims added, removed, changed; defeaters opened and closed; coverage change (AC-44, AC-45).
 - `owner-draft.empty` (mark: idle): No changes since the latest release (draft.empty).
+- `owner-draft.no-release-tag` (mark: idle): No release tag exists yet (API 404 no_release_tag, FR-056): Notice draft.norelease; the case's claims are shown with a link to Argument; no diff.
 - `owner-draft.loading` (mark: loading): Diff computing or fetching: LivingMarkStatus loading.
 - `owner-draft.error-network` (mark: none): Draft could not load (draft.error.network) with Reload.
 - `owner-draft.signed-out` (mark: loading): Redirect to Papyrus sign-in with next=/owner/draft (AC-43); owner.signedout copy meanwhile.

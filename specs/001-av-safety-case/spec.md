@@ -20,9 +20,9 @@ A guest opens the public site on desktop or phone and follows an illustrative GS
 **Solution.** A machine-readable safety case (YAML, GSN v3) and a build that validates it and computes its evidence. The build runs a hierarchical Bayesian model comparing fleet crash rates with human benchmarks, using cited public numbers. It derives claim statuses, the defeater ledger, three coverage measures and a standards trace, and writes one snapshot. A public viewer renders the snapshot. An owner-only control panel, backed by a small API on the box, re-runs the model with new parameters and publishes runs.
 
 ## Release
-- **R1**: P1 + P2 (J-1 to J-4) plus the Standards view. The public site, case, model and viewer. FR-001 to FR-034, FR-044 to FR-053; SC-001 to SC-004, SC-006 to SC-016.
-- **R2**: P3 (J-5, J-6, J-7). The owner panel, auth and draft. FR-035 to FR-043; SC-005.
-- **R3**: an STPA slice on the architectural or behavioral branch (FR-052). Not specified further here.
+- **R1**: P1 + P2 (J-1 to J-4) plus the Standards view. The public site, case, model and viewer. FR-001 to FR-034, FR-044 to FR-054, and the deploy part of FR-056; SC-001 to SC-016 (SC-005, gitleaks, from ticket 0).
+- **R2**: P3 (J-5, J-6, J-7). The owner panel, auth and draft. FR-035 to FR-043, FR-055, and the draft part of FR-056.
+- **R3**: an STPA slice (FR-052). Deferred: the target branch is chosen at R3 planning. Not specified further here.
 
 Operator decision, 2026-12-08 (challenge T11): R1 public site, R2 owner panel. ADR 0022 adds the Standards view to R1 and the STPA slice to R3.
 
@@ -153,7 +153,7 @@ A guest asks: "Can I change the model?" Optimal path: 1 step.
 
 **Acceptance Scenarios**:
 1. **Given** a signed-out visitor, **When** they open an owner page, **Then** they are redirected to Papyrus sign-in with `next` set to that page; a `next` outside this origin is dropped (FR-041).
-2. **Given** no token, an expired token, a bad signature, a wrong `iss`, a wrong `aud` or an `alg` other than ES256, **When** an owner endpoint is called, **Then** it returns 401 and changes nothing (FR-035).
+2. **Given** no token, an expired token, a bad signature, a wrong `iss`, a wrong `aud`, a `client_id` that is not the registered safety-argument client, or an `alg` other than ES256, **When** an owner endpoint is called, **Then** it returns 401 and changes nothing (FR-035). **And** when the JWKS cannot be fetched and no key is cached, **Then** it returns 503 `auth_unavailable` and accepts no token (FR-055).
 3. **Given** a valid token whose subject is not the owner, **When** an owner endpoint is called, **Then** it returns 403 and changes nothing (FR-036).
 
 ---
@@ -169,6 +169,8 @@ Interviewer: top claim and branches at a glance; undeveloped branches clearly fl
 - Per-city human VRU share does not exist publicly: a `residual` defeater with its reason (FR-018).
 - No published run: the site shows structure with no numbers and says so (UI states in `docs/ui/05-screens/matrix.csv`).
 - `gsn2x` rejects `x-` keys: fallback is a stripped export for `gsn2x` only (ADR 0014).
+- The Papyrus JWKS is unreachable and no key is cached: the API fails closed with 503 `auth_unavailable` (FR-055).
+- No release tag exists yet: the R1 deploy refuses to publish; `GET /v1/draft` returns 404 `no_release_tag`; the draft screen shows the case with "No release yet, so there is nothing to compare against" (FR-056).
 - Two runs with identical parameters, inputs and SHA: the second returns the first (FR-037). A run is already in progress: 409. A run is interrupted by a restart: marked `failed: interrupted`.
 - A run is not on the latest release tag: it cannot be published (409).
 - Reruns on a different host differ in bytes but agree within MCSE; the site says so (SC-002).
@@ -231,7 +233,7 @@ Seams and defaults. Owner-editable parameters (FR-037): acceptance threshold def
 - **FR-034**: WHEN the guest site loads and is browsed through every journey THE SYSTEM MUST request only static assets from the site origin and no API URL. (was AC-34)
 
 #### Owner control panel and auth (R2)
-- **FR-035**: WHEN an owner endpoint receives no token, an expired token, a token with a bad signature, a wrong `iss`, a wrong `aud`, or an `alg` other than ES256 (including `none` and HS256) THE SYSTEM MUST return 401 and create no run and change no publication. (was AC-36)
+- **FR-035**: WHEN an owner endpoint receives no token, an expired token, a token with a bad signature, a wrong `iss`, a wrong `aud`, a `client_id` claim that is not the registered safety-argument client (ADR 0012, 0017), or an `alg` other than ES256 (including `none` and HS256) THE SYSTEM MUST return 401 and create no run and change no publication. (was AC-36)
 - **FR-036**: WHEN a request carries a valid Papyrus token whose subject is not the owner's id THE SYSTEM MUST return 403 and change nothing. (was AC-37)
 - **FR-037**: WHEN the owner submits parameters outside the allowed ranges above THE SYSTEM MUST return 422 naming each bad field and start no run; WHEN all are inside, it MUST return 202 with a new run id, or 200 with the existing run id when an identical run (same parameters and commit SHA) already exists (ADR 0014, 0015). (was AC-38)
 - **FR-038**: WHEN a run finishes THE SYSTEM MUST store its parameters, results, claim statuses, code version (git SHA) and timestamp, retrievable by run id. (was AC-39)
@@ -239,7 +241,7 @@ Seams and defaults. Owner-editable parameters (FR-037): acceptance threshold def
 - **FR-040**: WHEN the owner publishes a run THE SYSTEM MUST rebuild the public snapshot from the latest release tag plus that run (reusing its stored results) and deploy it, and a signed-out load MUST show that run's id within 5 minutes. (was AC-41)
 - **FR-041**: WHEN a signed-out visitor opens any owner page THE SYSTEM MUST redirect to Papyrus sign-in with `next` set to that owner page; a `next` outside this site's origin MUST be dropped. (was AC-43)
 - **FR-042**: WHEN the draft diff is computed between two case versions THE SYSTEM MUST list claims added, removed and text-changed, defeaters opened and closed, and the change in each coverage measure (one fixture pair per item). (was AC-44)
-- **FR-043**: WHEN the owner opens the draft view THE SYSTEM MUST render that diff for main against the last release tag. (was AC-45)
+- **FR-043**: WHEN the owner opens the draft view THE SYSTEM MUST render that diff for main against the last release tag; WHEN no release tag exists THE SYSTEM MUST follow FR-056. (was AC-45)
 
 #### Teaching
 - **FR-044**: WHEN the case is built THE SYSTEM MUST check that `docs/walkthrough.md` has a section for every developed claim, strategy and defeater id, each as a `### <id>` heading followed by a `**Rationale:**` line and at least one `**Probe:**` line, and MUST render every number in it from snapshot references (no hand-typed figures). (was AC-47)
@@ -251,9 +253,14 @@ Seams and defaults. Owner-editable parameters (FR-037): acceptance threshold def
 - **FR-048**: Every matrix row MUST show its verification level as a text label. Rows marked `TOC` or `SECONDARY` that the operator has not checked by the R1 release MUST be labelled as such; a `SECONDARY` row MUST show its source.
 - **FR-049**: The site MUST NOT use the words "conforms to" or "compliant with". The Standards view MUST state that it is an illustrative trace, not a conformance assessment, and that conformance assessment is out of scope.
 - **FR-050**: The site MUST show clause number and official title only. It MUST NOT reproduce clause text from a paywalled standard; a short paraphrase is allowed.
-- **FR-051**: UL 4600 rows MUST carry an edition marker ("Ed. 1 draft numbering, Ed. 3 not confirmed") until the operator confirms the Ed. 3 numbering in UL Digital View. [NEEDS CLARIFICATION: operator to verify UL 4600 Ed. 3 clause numbers in the UL Digital View before R1; until then the marker stays]
-- **FR-052**: The undeveloped architectural and behavioral branches MUST name STPA as the intended method, together with ISO 21448 clauses 6 to 9, in their undeveloped notes. A developed STPA slice is planned for R3. [NEEDS CLARIFICATION: which branch gets the R3 STPA slice first, architectural or behavioral?]
-- **FR-053**: The snapshot MUST contain a `standards` section holding the catalogue, the per-element references and the computed per-standard matrices (see `contracts/snapshot.md`). ISO 21448 and ISO 26262-2 rows stay at `TOC` or `SECONDARY` until the operator checks them against their copy. [NEEDS CLARIFICATION: will the operator obtain ISO 26262-2 before R1? If not, its rows ship as `TOC`]
+- **FR-051**: UL 4600 rows MUST show the marker "Ed. 3 numbering to be confirmed" until the operator's checklist `docs/i2p/j001-av-safety-case/checks/ul4600-ed3-verify.md` is filled and the catalogue is updated. The marker text comes from the catalogue `edition_note` in the snapshot, not from viewer copy (FR-013). This does not block R1. (Recorded default, 2026-12-08.)
+- **FR-052**: The undeveloped architectural and behavioral branches MUST name STPA as the intended method, together with ISO 21448 clauses 6 to 9, in their undeveloped notes. A developed STPA slice is deferred to R3; its target branch will be chosen at R3 planning, and it is in neither R1 nor R2. (Recorded default, 2026-12-08.)
+- **FR-053**: The snapshot MUST contain a `standards` section holding the catalogue, the per-element references and the computed per-standard matrices (see `contracts/snapshot.md`). ISO 21448 rows stay at `TOC` or `SECONDARY` until the operator checks them against their copy. ISO 26262-2 rows ship at `TOC` level, labelled as such, unless the operator verifies them before R1. (Recorded default, 2026-12-08.)
+
+#### Release safety and deployment hardening (new, security and release checklists)
+- **FR-054**: WHEN the site is built THE SYSTEM MUST send, on every guest and owner page, a `script-src` listing the sha256 of every inline script, computed after the build into the Workers `_headers` file (ADR 0018); a gate test MUST fail if any built page has an inline script without a matching hash. IF the hashes cannot fit the header limits, guest pages only MAY fall back to `'unsafe-inline'`, recorded as a residual risk in ADR 0018; owner pages MUST always keep the strict policy.
+- **FR-055**: THE SYSTEM MUST cache the Papyrus JWKS for 10 minutes; key rotation takes effect when the cache expires. WHEN the JWKS cannot be fetched and no cached key can verify the token THE SYSTEM MUST fail closed with 503 `auth_unavailable`, create no run, change no publication, and never accept an unverified token.
+- **FR-056**: THE SYSTEM MUST refuse to publish a site (the R1 deploy, `safetycase site publish`) when no release tag exists, and MUST NOT deploy. WHEN no release tag exists THE SYSTEM MUST return 404 `no_release_tag` from `GET /v1/draft`, and the draft screen MUST show the case with the text "No release yet, so there is nothing to compare against".
 
 ### Key Entities
 - **Case** (`case.yaml`): GSN v3 elements (claim = goal, strategy, evidence = solution, context, assumption, justification) with `x-` keys including `x-std`.
@@ -290,7 +297,7 @@ The non-goals (a) to (g) in `docs/i2p/j001-av-safety-case/decision.md`: no gener
 - **SC-002**: WHEN the model runs twice with the same parameters, seed, lockfile and host, results are byte-identical. (was AC-16)
 - **SC-003**: Every public page has zero serious or critical axe violations at 375x667 and 1280x800; a keyboard user tabs, in order, through the view switch, every claim node in the tree, and every link and control in the detail panel, each with a visible focus indicator. WCAG 2.2 AA. (was AC-35)
 - **SC-004**: WHEN the API is stopped, the public site keeps serving and its snapshot hash equals the last published one. (was AC-42)
-- **SC-005**: Gitleaks reports zero findings on the repository and the client bundle, and the bundle contains no API secret or service key. (was AC-46)
+- **SC-005** (R1, from ticket 0): Gitleaks reports zero findings on the repository and the client bundle, and the bundle contains no API secret or service key. (was AC-46)
 - **SC-006**: 100% of input values trace to a cited source and 100% of model outputs to a run id; structural counts are computed from the case.
 - **SC-007**: Stage-11 interviewer judge (fresh agent, held-out list of 15 probe questions, site plus walkthrough only): at least 13 of 15 answered correctly. (V-1)
 - **SC-008**: Stage-11 recruiter judge at 375x667, timed: states what the site is and its conclusion within 30 s. (V-2)
@@ -298,7 +305,7 @@ The non-goals (a) to (g) in `docs/i2p/j001-av-safety-case/decision.md`: no gener
 - **SC-010**: Lab budgets on public pages (Lighthouse mobile preset, median of 3 runs per page): LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1. Field p75 is read from Cloudflare Web Analytics after launch, not gated.
 - **SC-011**: A model run finishes in <= 120 s on the box.
 - **SC-012**: Guest pages set no cookies (e2e asserts no Set-Cookie); nothing is stored beyond the owner's account id.
-- **SC-013**: The site works on the latest Chrome, Safari (including iOS) and Firefox, from 375 to 1440 px; locale en only.
+- **SC-013**: The site works on the latest Chrome, Safari (including iOS) and Firefox, from 320 to 1440 px with no horizontal page scroll (WCAG 2.2 reflow); locale en only. Layout screenshots and e2e journeys run at 375 and 1280.
 - **SC-014**: The owner API and auth meet OWASP ASVS L2; the public site meets L1.
 - **SC-015**: Every row on the Standards view has a verification level; the site and snapshot contain no "conforms to" or "compliant with"; the view's rows equal the `x-std` data in the case (no drift).
 - **SC-016**: Each journey completes within its optimal step count in e2e: J-1 in 6, J-2 in 2, J-3 in 4, J-4 in 2, J-8 in 2 (R1); J-5 in 6, J-6 in 2, J-7 in 1 (R2).

@@ -1,6 +1,6 @@
 # UX Checklist: AV safety case (structured safety argument)
 
-**Purpose**: Requirements quality of the screen specs and state matrix in docs/ui/05-screens/matrix.csv (12 screens, 129 cells), journeys, navigation and accessibility; stage 06 U0 to U5.
+**Purpose**: Requirements quality of the screen specs and state matrix in docs/ui/05-screens/matrix.csv (12 screens, 130 cells), journeys, navigation and accessibility; stage 06 U0 to U5.
 **Created**: 2026-12-08
 **Feature**: [spec.md](../spec.md), [plan.md](../plan.md), [data-model.md](../data-model.md), [contracts/](../contracts/)
 
@@ -10,8 +10,8 @@
 
 ## State coverage (matrix.csv)
 
-- [x] CHK001 Is every required state defined for every screen (ideal, empty, loading, error-network, signed-out, partial, error-validation, permission-denied, offline, extreme-content), with no blank spec cell? [Completeness, matrix.csv: 129 rows, 0 blank]
-- [x] CHK002 Is every `N/A` cell (17 of 129) justified with a reason rather than left empty? [Clarity, matrix.csv]
+- [x] CHK001 Is every required state defined for every screen (ideal, empty, loading, error-network, signed-out, partial, error-validation, permission-denied, offline, extreme-content), with no blank spec cell? [Completeness, matrix.csv: 130 rows, 0 blank]
+- [x] CHK002 Is every `N/A` cell (17 of 130) justified with a reason rather than left empty? [Clarity, matrix.csv]
 - [x] CHK003 Does each owner screen add the extra states its flows need (error-busy, error-failed, error-notfound, publishing, published, separate permission-denied-guest and -user)? [Coverage, matrix.csv owner-panel, owner-run]
 - [x] CHK004 Is each cell identifiable by a stable id `<screen>.<state>` so a test can bear its name? [Traceability, matrix.csv, stage 06 U5]
 - [x] CHK005 Does every loading cell name one of the eight living-mark states, and none name a new animation? [Consistency, matrix.csv `living_mark` column, Constitution VII]
@@ -25,9 +25,9 @@
 - [x] CHK010 Does every journey have a numbered flow with an optimal step count and an observable success condition? [Completeness, flows.md; Spec §SC-016]
 - [x] CHK011 Does every routes.csv step map to a flow step and every flow step to a route? [Consistency, routes.csv `journey_steps`]
 - [x] CHK012 Are navigation limits stated (at most 7 top items, at most 5 phone items) and satisfied (6 in R1, 7 in R2; Standards under More)? [Measurability, navigation.md]
-- [ ] CHK013 Is TopNav's item list consistent between navigation.md (includes Standards) and components.md (omits Standards)? [Conflict, components.md TopNav vs navigation.md]
-- [ ] CHK014 Are journey priorities consistent? flows.md still labels J-2 as P2 and J-3, J-4 as P1; the spec reverses them. [Conflict, flows.md vs Spec §User Scenarios; research.md contradiction 4]
-- [ ] CHK015 Is J-8 (Standards) added to flows.md with steps J-8.1 and J-8.2, which routes.csv already cites? [Gap, flows.md]
+- [x] CHK013 Is TopNav's item list consistent between navigation.md (includes Standards) and components.md (omits Standards)? [Resolved: components.md TopNav lists Standards]
+- [x] CHK014 Are journey priorities consistent? flows.md still labels J-2 as P2 and J-3, J-4 as P1; the spec reverses them. [Resolved: flows.md priorities P1 J-1, J-2; P2 J-3, J-4, J-8; P3 J-5 to J-7]
+- [x] CHK015 Is J-8 (Standards) added to flows.md with steps J-8.1 and J-8.2, which routes.csv already cites? [Resolved: flows.md has J-8.1 and J-8.2]
 - [ ] CHK016 Is a "skip to the claim page without the tree" path specified for keyboard and screen-reader users, beyond the tab order in SC-003? [Gap, Spec §SC-003]
 
 ## Content and first viewport
@@ -44,7 +44,7 @@
 - [x] CHK023 Are layouts defined at 375, 768 and 1280 for each screen? [Completeness, `docs/ui/05-screens/*.md` Layout]
 - [x] CHK024 Are light and dark themes defined for every semantic colour with contrast pairs and minimum ratios? [Completeness, DESIGN.md, contrast-pairs.csv, tokens]
 - [x] CHK025 Is motion defined (durations, easing, reduced-motion removing transitions and freezing living-mark states, no `transition: all`)? [Clarity, DESIGN.md Motion]
-- [ ] CHK026 Does the supported width range agree? The brief and two matrix cells say 320 to 1440 (`home.extreme-content`, `owner-panel.extreme-content` at 320), but SC-013 says 375 to 1440. [Conflict, 00-brief.md vs Spec §SC-013]
+- [x] CHK026 Does the supported width range agree? The brief and two matrix cells say 320 to 1440 (`home.extreme-content`, `owner-panel.extreme-content` at 320), but SC-013 says 375 to 1440. [Resolved: SC-013 is 320 to 1440 px; screenshots at 375 and 1280]
 - [ ] CHK027 Is print behaviour specified? DESIGN.md mentions a print view for the glass blur, but no screen or requirement defines printing a claim or the ledger. [Gap, DESIGN.md]
 - [ ] CHK028 Is the user's theme choice specified (follow `prefers-color-scheme` only, or a toggle with persistence)? SC-012 limits storage. [Ambiguity, Spec §SC-012, DESIGN.md]
 
@@ -66,5 +66,6 @@
 
 ## Notes
 
-- Ticked: 20 of 38. Gaps (18): CHK006 to CHK009, CHK013 to CHK016, CHK021, CHK022, CHK026 to CHK028, CHK033 to CHK035, CHK037, CHK038. Conflicts: CHK013, CHK014, CHK026. Unconfirmed assumptions: CHK006, CHK037.
-- Matrix facts checked: 129 cells over 12 screens; 17 `N/A` cells all carry reasons; no blank cells; living-mark values used: loading, waiting, reading, developing, idle, done.
+- Ticked: 24 of 38. Gaps (14): CHK006 to CHK009, CHK016, CHK021 to CHK022, CHK027 to CHK028, CHK033 to CHK035, CHK037 to CHK038.
+- New: 320 px reflow is required by SC-013 but the screen specs define layouts only at 375, 768 and 1280 (CHK023 covers those three).
+- Matrix facts checked: 130 cells over 12 screens; 17 `N/A` cells all carry reasons; no blank cells; living-mark values used: loading, waiting, reading, developing, idle, done.

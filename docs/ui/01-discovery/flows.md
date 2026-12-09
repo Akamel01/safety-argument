@@ -1,6 +1,6 @@
 # Task flows
 
-One flow per journey. Routes are in `../02-ia/routes.csv`; screen ids are the ids used there. Step ids (`J-n.k`) are the ids used in `journey_steps`. Alternate steps (A) are not on the optimal path. Release: J-1 to J-4 are R1; J-5 to J-7 are R2.
+One flow per journey. Routes are in `../02-ia/routes.csv`; screen ids are the ids used there. Step ids (`J-n.k`) are the ids used in `journey_steps`. Alternate steps (A) are not on the optimal path. Priorities: P1 J-1, J-2; P2 J-3, J-4, J-8; P3 J-5, J-6, J-7. Release: J-1 to J-4 and J-8 are R1; J-5 to J-7 are R2.
 
 ## J-1 Follow the argument to a claim (P1, desktop, guest)
 Goal: "Show me how you argue the fleet's collision risk is acceptably low, and where the argument is weak."
@@ -14,14 +14,14 @@ Optimal steps: 6.
 Alternates: J-1.A1 from a claim, open Methodology (model, priors, acceptance rule, spread set). Screen: methodology. J-1.A2 open Sources to check a primary URL. Screen: sources.
 Success (observable): the claim page shows criterion, evidence, posterior median, interval and P(RR < 1) per spread, source links, and the residual-doubt list for its branch, with no dead end on the way.
 
-## J-2 Headline on a phone (P2, phone, guest)
+## J-2 Headline on a phone (P1, phone, guest)
 Goal: "What is this and is it credible?"
 Optimal steps: 2.
 1. J-2.1 Open the home page at 375 wide. Screen: home.
 2. J-2.2 Read the first screen. Screen: home.
 Success: with no scrolling, the first screen states what the case is, the top claim's status framed as deliberate, the results line counting the nine claims by status, and the text "illustrative case on public data, not any company's safety case".
 
-## J-3 Confidence and what would change my mind (P1, desktop, guest)
+## J-3 Confidence and what would change my mind (P2, desktop, guest)
 Goal: "How confident are you, and what would change your mind?"
 Optimal steps: 4.
 1. J-3.1 Open the home page. Screen: home.
@@ -30,7 +30,7 @@ Optimal steps: 4.
 4. J-3.4 Find the miles needed for the serious-injury claim and the residual doubts. Screen: confidence.
 Success: the confidence page shows the ledger with m|n for each branch, the residual-doubt lists, and the miles needed (or the reason it is not attainable) for each unsupported claim.
 
-## J-4 Same argument in CAE (P1, guest)
+## J-4 Same argument in CAE (P2, guest)
 Goal: "Show me the same argument in CAE."
 Optimal steps: 2.
 1. J-4.1 Open the Argument page. Screen: argument-gsn.
@@ -55,7 +55,7 @@ Optimal steps: 2.
 2. J-6.2 Open the draft. Screen: owner-draft.
 Success: the draft lists claims added, removed and changed, defeaters opened and closed, and the change in each coverage measure.
 
-## J-7 Guest tries an owner page (guest)
+## J-7 Guest tries an owner page (P3, guest)
 Goal: "Can I change the model?"
 Optimal steps: 1.
 1. J-7.1 Open an owner page (for example `/owner`). Screen: owner-panel. The visitor is redirected to Papyrus sign-in; nothing changes.
