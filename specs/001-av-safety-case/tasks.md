@@ -42,18 +42,18 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Tasks:** T001 to T011, T195, T196 (13 tasks) | **Risk tier:** T2 (`scripts/gate.sh`, `.github/`, `web/wrangler.jsonc`, `deploy/`) | **Release:** R1 | **Depends on:** none | **Red run:** pending | **Green run:** pending
 
-- [ ] T001 Write the failing test `tests/test_skeleton.py` (S1) first: `safetycase check case.yaml` exits 0 on the toy case; `safetycase assemble --results tests/fixtures/toy-results.json` writes `snapshot.json` listing 3 elements; `assemble` exits non-zero on a missing results file. Satisfies: FR-006.
+- [ ] T001 Write the failing test `tests/test_skeleton.py` (S1) first: `safetycase check case.yaml` exits 0 on the toy case; `safetycase assemble --results tests/fixtures/toy-results.json` writes a minimal snapshot (`meta`, `elements`, empty later sections) that Ticket 02's schema accepts, listing 3 elements; `assemble` exits non-zero on a missing results file. Satisfies: FR-006.
 - [ ] T002 Create the uv package: `pyproject.toml`, `uv.lock`, `safetycase/__init__.py`, `safetycase/cli.py` with subcommands `check`, `assemble`, `run` and `diff` (the last two print `not implemented` and exit 2). Python 3.12. Satisfies: none (infrastructure; see Why).
-- [ ] T003 Create the hello case `case.yaml` (one top claim, one strategy, one undeveloped claim, one context) and `defeaters.yaml` containing `[]`; pin and record the exact `gsn2x -c` command (research/09) as a comment at the top of `scripts/gate.sh`; it passes with zero errors. Satisfies: FR-006.
-- [ ] T004 [P] Create the toy results file `tests/fixtures/toy-results.json` and the stub `safetycase/snapshot.py` (`assemble` reads `case.yaml` and the results and writes `snapshot.json`). Satisfies: none (infrastructure; see Why).
+- [ ] T004 [P] Create the toy results file `tests/fixtures/toy-results.json` and the stub `safetycase/snapshot.py` (`assemble` reads `case.yaml` and the results and writes a minimal schema-valid `snapshot.json`: `meta`, `elements` and empty later sections; Ticket 13 adds statuses and causes, Ticket 14 miles needed, Ticket 15 the remaining sections). Satisfies: none (infrastructure; see Why).
 - [ ] T005 Create `scripts/gate.sh` with modes `fast` (ruff, pytest not `slow`, tsc, eslint), `full` (fast plus gitleaks on the repo and on `web/out`, osv-scanner failing on any HIGH or CRITICAL finding, `gsn2x -c`, assemble, `next build`, Playwright, Lighthouse placeholder) and `slow` (pytest `slow`; first checks `df -h /` shows at least 10 GB free, else exits non-zero). Each step prints its name and exit code. Satisfies: SC-005.
+- [ ] T003 Create the hello case `case.yaml` (one top claim, one strategy, one undeveloped claim, one context) and `defeaters.yaml` containing `[]`; pin and record the exact `gsn2x -c` command (research/09) as a comment at the top of `scripts/gate.sh`; it passes with zero errors. Satisfies: FR-006.
 - [ ] T006 [P] Create `.gitleaks.toml` and `.osv-scanner.toml` (repo root) so the gitleaks step scans the repo and `web/out`. Satisfies: SC-005.
 - [ ] T007 [P] Create `.github/workflows/gate.yml` that runs `scripts/gate.sh full` on pull requests and on pushes to `main` (public repo, free Actions minutes); document in the file header that the box runs the gate if Actions is refused. Satisfies: none (infrastructure; see Why).
 - [ ] T009 [P] Write failing `web/tests/e2e/skeleton.spec.ts` (S3) first: the stub page lists the toy claims and has zero serious or critical axe violations at 1280x800 and 375x667. Satisfies: SC-003, SC-013.
 - [ ] T195 [P] Create `web/playwright.config.ts` (projects chromium, webkit, firefox; viewports 1280x800 and 375x667; `@axe-core/playwright`). Satisfies: SC-013.
 - [ ] T008 Create the Next static-export stub: `web/package.json`, `web/next.config.ts` (`output: 'export'`), `web/tsconfig.json`, `web/eslint.config.mjs` (`react/no-danger` is an error), `web/app/layout.tsx`, `web/app/page.tsx` listing the claim ids read from `web/data/snapshot.json`. Satisfies: none (infrastructure; see Why).
-- [ ] T010 Write failing `tests/test_deploy_stub.py` (S2 integration) first: the hash recorded by the stub deploy equals the sha256 of the `snapshot.json` it serves. Satisfies: FR-040.
-- [ ] T196 Create the stub deploy to Workers: `web/wrangler.jsonc` (Worker `safety-argument`, static assets `./out`) and `deploy/stub-deploy.sh` (honours `SAFETY_DEPLOY_CMD`; copies `out/` to a temp dir; records and returns the sha256 of `snapshot.json`). Satisfies: FR-040.
+- [ ] T010 Write failing `tests/test_deploy_stub.py` (S2 integration) first: the hash recorded by the stub deploy equals the sha256 of the `snapshot.json` it serves. Satisfies: FR-063.
+- [ ] T196 Create the stub deploy to Workers: `web/wrangler.jsonc` (Worker `safety-argument`, static assets `./out`) and `deploy/stub-deploy.sh` (honours `SAFETY_DEPLOY_CMD`; copies `out/` to a temp dir; records and returns the sha256 of `snapshot.json`). Satisfies: FR-063.
 - [ ] T011 Orchestrator: update `docs/i2p/FACTORY.md` Gate and CI path lines to `scripts/gate.sh fast|full|slow` and Actions; mark the commands in `specs/001-av-safety-case/quickstart.md` live; record the red run then the green run on the ticket (Constitution V). Branch protection is then enabled by the operator or orchestrator. Satisfies: none (infrastructure; see Why).
 
 ### Ticket 01: UI prototype half of ticket 0 (U6): fixture shell with a ?state= switch per matrix cell
@@ -99,16 +99,16 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 - [ ] T024 [P] Write failing `web/tests/ui/shell.spec.ts` (S3) first: landmarks (banner, navigation, main, contentinfo); skip link is the first tab stop; TopNav has 6 items at 720 and up (Home, Argument, Confidence, Standards, Methodology, Sources); BottomNav has 5 items below 720 with Standards under More; the disclaimer footer is on every route; light and dark theme follow `prefers-color-scheme`; focus ring visible. Satisfies: SC-003.
 - [ ] T025 [P] Write failing `web/tests/copy-scan.spec.ts` (S3) (FR-013): scans `web/copy/*.ts` and fails on any digit outside four-digit years `(19|20)\d{2}` and the exact strings "GSN v3", "UL 4600", "ISO 21448", "ISO 34503", "ISO/TS 5083", "SCSC-141C", "2.0"; includes a seeded violation `web/tests/fixtures/copy-bad.ts` that must fail. Satisfies: FR-013.
 - [ ] T026 Create `web/scripts/build-tokens.mjs` generating `web/styles/tokens.css` from `docs/ui/04-system/tokens/*.tokens.json` (DTCG; `*dark*` files hold dark mode); no raw colour, font, easing or spacing values elsewhere. Satisfies: none (infrastructure; see Why).
-- [ ] T027 [P] Import the Papyrus brand library (Crown, living-mark states, `tokens.css`) from papyrus-home `public/brand/` (papyrus-home#42) into `web/public/brand/` and record the source commit in `web/public/brand/SOURCE.md`; no new animation, no redrawn Crown. Satisfies: none (infrastructure; see Why).
+- [ ] T027 [P] Import the Papyrus brand library (Crown, living-mark states, `tokens.css`) from papyrus-home `public/brand/` (papyrus-home#42) into `web/public/brand/` and record the source commit in `web/public/brand/SOURCE.md`; no new animation, no redrawn Crown; until papyrus-home#42 lands, use the static Crown (ADR 0020 fallback). Satisfies: none (infrastructure; see Why).
 - [ ] T028 Create `web/scripts/build-copy.mjs` and `web/copy/*.ts` generated from `docs/ui/02-ia/microcopy.csv` (keys such as `common.disclaimer`, `common.loading`, `common.error.network`); copy holds no numbers beyond the FR-013 allowed tokens. Satisfies: FR-013.
 - [ ] T029 Create the shell components `web/components/shell/AppShell.tsx`, `SkipLink.tsx`, `TopNav.tsx`, `BottomNav.tsx`, `Footer.tsx`, `Crown.tsx` and wire `web/app/layout.tsx`; TopNav includes Standards and BottomNav lists it under More; the Owner item is absent in R1. Satisfies: SC-003.
-- [ ] T030 [P] Create the UI gate files from `~/.claude/skills/idea-to-production/_templates/repo/ui/`: `scripts/ui_gate.py` (run as `--root . --papyrus matrix contrast tokens`), `tests/ui/ui.spec.ts`, `lighthouserc.json` (3 runs per page, mobile preset, budgets LCP 2000 ms, TBT 200 ms, CLS 0.1). Satisfies: SC-010, SC-003.
+- [ ] T030 [P] Create the UI gate files from `~/.claude/skills/idea-to-production/_templates/repo/ui/`: `scripts/ui_gate.py` (run as `--root . --papyrus matrix contrast tokens`), `web/tests/ui/ui.spec.ts`, `lighthouserc.json` (3 runs per page, mobile preset, budgets LCP 2000 ms, TBT 200 ms, CLS 0.1). Satisfies: SC-010, SC-003.
 
 ### Ticket 04: Wire the UI gate into scripts/gate.sh (orchestrator)
 
 **Why:** The shell ticket creates the UI gate files, but `scripts/gate.sh` is a protected T2 path, so the orchestrator adds the two steps after the shell merges (stage 06 U7).
 
-**Tasks:** T031 to T031 (1 tasks) | **Risk tier:** T2 (`scripts/gate.sh`) | **Release:** R1 | **Depends on:** Ticket 03 | **Red run:** pending | **Green run:** pending
+**Tasks:** T031 (1 task) | **Risk tier:** T2 (`scripts/gate.sh`) | **Release:** R1 | **Depends on:** Ticket 03 | **Red run:** pending | **Green run:** pending
 
 - [ ] T031 Add `step ui "python3 -I scripts/ui_gate.py --root . --papyrus matrix contrast tokens"` and `step lighthouse "npx lhci autorun"` to `scripts/gate.sh` full mode; confirm `scripts/gate.sh full` exits 0 on main. Satisfies: SC-010, SC-003.
 
@@ -158,9 +158,10 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** Constitution II: the case must pass every well-formedness rule before anything else runs (FR-001 to FR-005; S1 seam; US1 acceptance scenario 1).
 
-**Tasks:** T045 to T049 (5 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 00, Ticket 02 | **Red run:** pending | **Green run:** pending
+**Tasks:** T045 to T049, T199 (6 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 00, Ticket 02 | **Red run:** pending | **Green run:** pending
 
 - [ ] T045 [P] [US1] Write `web/tests/e2e/j1.spec.ts` (S3) first, marked `test.fixme` until the claim screen ticket: from home, reach a city x outcome claim in 6 steps and read criterion, evidence, posterior median, interval, P(RR < 1) and the branch's residual-doubt list; no dead end (US1 acceptance 2, 3, 5). Satisfies: FR-029, FR-030, SC-016.
+- [ ] T199 [P] [US1] Write failing `tests/case/test_gsn2x_structured.py` (S1, marker `gsn2x`, full gate) first: `gsn2x -c` on `tests/fixtures/case/structured-x.yaml`, a fixture with structured `x-std`, `x-odd` and `x-rate-ratio` values, reports zero errors; if it does not, the T197 stripped-export fallback is known to be needed early. Satisfies: FR-006.
 - [ ] T046 [P] [US1] Write failing `tests/case/test_wellformed.py` (S1) with fixtures `tests/fixtures/case/bad-schema.yaml`, `bad-link.yaml`, `bad-unsupported.yaml`, `bad-orphan.yaml`, `bad-cycle.yaml`, `bad-two-roots.yaml`, `bad-defeater-target.yaml` (a defeater whose target id is not in the case): each exits non-zero and prints the element id and the rule (schema rule, the disallowed link, the unsupported id, the orphan id, the cycle, the roots); the good fixture exits 0. Satisfies: FR-001, FR-002, FR-003, FR-004, FR-005, FR-021.
 - [ ] T047 [US1] Create `schema/case.schema.json` and `schema/defeaters.schema.json` (`x-` keys; structured values are allowed, gsn2x ignores them and our check validates them, ADR 0016; data-model.md `x-cae-block`, `x-odd`, `x-rate-ratio`, `x-spi`, `x-note`, `defeaters.type`, `defeaters.status`, `defeaters.reason`). Satisfies: FR-001.
 - [ ] T048 [US1] Create `safetycase/case/loader.py` (reads `case.yaml` and `defeaters.yaml` from a directory path; the worker exports a ref with `git archive` first) and `safetycase/case/rules.py` (GSN v3 Table 1:2-2 link matrix, unsupported-not-undeveloped, orphans, cycles, single root, defeater target exists). Satisfies: FR-002, FR-003, FR-004, FR-005, FR-021.
@@ -219,20 +220,20 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** Status is the headline of the whole site; ADR 0009's precedence (defeated, unsupported, supported) and its causes must be exact and tested one rule line at a time (FR-015, FR-016; Constitution III).
 
-**Tasks:** T068 to T070 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 08 | **Red run:** pending | **Green run:** pending
+**Tasks:** T068 to T070 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 08, Ticket 02, Ticket 11 | **Red run:** pending | **Green run:** pending
 
-- [ ] T068 [P] [US1] Write failing `tests/case/test_status.py` (S1) first, one fixture per FR-015 rule line: leaf supported (P(RR < 1) - 2 x MCSE >= threshold at every spread); leaf defeated (P(RR > 1) - 2 x MCSE >= threshold at any spread); otherwise unsupported, labelled "too close to call at this run size" when within 2 x MCSE; an `open` defeater (any type, on the claim, its strategy or supporting evidence) caps at unsupported while `eliminated` and `residual` do not; undeveloped claim or strategy or empty support set is unsupported; a non-rate leaf with evidence is supported unless capped; strategies and evidence have no status; parent claim takes the worst of its supports; precedence defeated > unsupported > supported. Satisfies: FR-015.
-- [ ] T069 [P] [US1] Write failing `tests/case/test_causes.py` (S1): every `unsupported` rate-ratio claim lists each spread at which the criterion fails and the id of each open defeater that caps it. Satisfies: FR-016.
-- [ ] T070 [US1] Create `safetycase/case/status.py` (status in module `case`, ADR 0009 as amended) returning status, label and causes. Satisfies: FR-015, FR-016.
+- [ ] T068 [P] [US1] Write failing `tests/case/test_status.py` (S1, through `safetycase assemble` on a fixture case and results file; claim statuses are read from the snapshot) first, one fixture per FR-015 rule line: leaf supported (P(RR < 1) - 2 x MCSE >= threshold at every spread); leaf defeated (P(RR > 1) - 2 x MCSE >= threshold at any spread); otherwise unsupported, labelled "too close to call at this run size" when within 2 x MCSE; an `open` defeater (any type, on the claim, its strategy or supporting evidence) caps at unsupported while `eliminated` and `residual` do not; undeveloped claim or strategy or empty support set is unsupported; a non-rate leaf with evidence is supported unless capped; strategies and evidence have no status; parent claim takes the worst of its supports; precedence defeated > unsupported > supported. Satisfies: FR-015.
+- [ ] T069 [P] [US1] Write failing `tests/case/test_causes.py` (S1, through `safetycase assemble`; causes are read from the snapshot): every `unsupported` rate-ratio claim lists each spread at which the criterion fails and the id of each open defeater that caps it. Satisfies: FR-016.
+- [ ] T070 [US1] Create `safetycase/case/status.py` (status in module `case`, ADR 0009 as amended) returning status, label and causes, and extend `safetycase assemble` so the snapshot's `claims` carry status, label and causes. Satisfies: FR-015, FR-016.
 
 ### Ticket 14: Miles needed (planning approximation)
 
 **Why:** The serious-injury claim answer is "how many more miles" or "never at this rate"; a deterministic closed-form approximation avoids re-sampling (ADR 0013; FR-017).
 
-**Tasks:** T071 to T072 (2 tasks) | **Risk tier:** T1 (plus operator review: model directory) | **Release:** R1 | **Depends on:** Ticket 13 | **Red run:** pending | **Green run:** pending
+**Tasks:** T071 to T072 (2 tasks) | **Risk tier:** T1 (plus operator review: model directory) | **Release:** R1 | **Depends on:** Ticket 13, Ticket 02, Ticket 11 | **Red run:** pending | **Green run:** pending
 
-- [ ] T071 [US1] Write failing `tests/model/test_miles.py` first (S1, through `safetycase assemble` on fixture results; the pure function is not tested directly): (a) "not attainable at the current rate" when observed r = k/m >= benchmark b; (b) "not attainable: benchmark uncertainty dominates" when Phi(-ln(r/b)/sigma) < threshold with sigma = ln(1 + largest spread); (c) otherwise additional rider-only miles by bisection on the log of the extra miles to 1% relative tolerance, deterministic; exactly one of the three, in that order; a claim unsupported only by an open defeater gets no value. Satisfies: FR-017.
-- [ ] T072 [US1] Create `safetycase/model/miles.py` (pure function, no sampling). Satisfies: FR-017.
+- [ ] T071 [US1] Write failing `tests/model/test_miles.py` first (S1, through `safetycase assemble` on fixture results; the pure function is not tested directly): (when the largest spread is 0, sigma = 0 and case (b) does not apply, so only (a) or (c) can occur) (a) "not attainable at the current rate" when observed r = k/m >= benchmark b; (b) "not attainable: benchmark uncertainty dominates" when Phi(-ln(r/b)/sigma) < threshold with sigma = ln(1 + largest spread); (c) otherwise additional rider-only miles by bisection on the log of the extra miles to 1% relative tolerance, deterministic; exactly one of the three, in that order; a claim unsupported only by an open defeater gets no value. Satisfies: FR-017.
+- [ ] T072 [US1] Create `safetycase/model/miles.py` (pure function, no sampling) and extend `safetycase assemble` so rate-ratio claims carry miles needed or its reason. Satisfies: FR-017.
 
 ### Ticket 15: Snapshot assembly (S1 seam)
 
@@ -241,7 +242,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 **Tasks:** T073 to T075 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 02, Ticket 13, Ticket 14, Ticket 10, Ticket 09, Ticket 11, Ticket 12 | **Red run:** pending | **Green run:** pending
 
 - [ ] T073 [P] [US1] Write failing `tests/snapshot/test_assemble.py` (S1) first: output validates against `schema/snapshot.schema.json`; every strategy gets a CAE block type from {decomposition, substitution, concretion, calculation, evidence incorporation} (FR-011); an input without `source` or an output without `run_id` exits non-zero naming its path (FR-012); no probability, score or confidence on a non-leaf claim (FR-023); `meta` holds run_id, release, commit_sha, built_at, sources[] (FR-031 data) and `params` (ref, threshold, spreads, mu_sd, tau_scale, seed); the `vru` section holds the per-city fleet VRU share and the all-locations hub counts with sources (FR-062); `assemble` exits non-zero on a `failed: diagnostics` results file and writes no statuses (FR-059); rate-ratio leaves carry counts, miles, benchmark with source, per-spread results and miles needed (FR-030 data). Satisfies: FR-011, FR-012, FR-023, FR-030, FR-031, FR-059, FR-062, SC-006.
-- [ ] T074 [US1] Replace the stub `safetycase/snapshot.py` with the real assembler (meta with `params`, elements, claims, `vru`; `branches`, `ledger`, `coverage`, `odd`, `standards` emitted as valid empty containers until their tickets land; `standards` filled by the standards-engine ticket). refuses a `failed: diagnostics` run. Satisfies: FR-011, FR-012, FR-018, FR-023, FR-053, FR-059, FR-062.
+- [ ] T074 [US1] Complete the assembler in `safetycase/snapshot.py` (the stub from T004 already writes minimal snapshots and Tickets 13 and 14 added statuses, causes and miles needed; this adds meta with `params`, elements, claims, `vru`; `branches`, `ledger`, `coverage`, `odd`, `standards` emitted as valid empty containers until their tickets land; `standards` filled by the standards-engine ticket); refuses a `failed: diagnostics` run. Satisfies: FR-011, FR-012, FR-018, FR-023, FR-053, FR-059, FR-062.
 - [ ] T075 [US1] Wire `safetycase assemble --results <file>` and create `scripts/build-site.sh` (assemble, copy to `web/data/snapshot.json`, then `next build`); the Mac, CI and the web build use only `assemble` with the committed baseline `data/runs/<baseline_run_id>.json` (development and CI only, never published); it refuses a failed run. Satisfies: FR-012, FR-059.
 
 ### Ticket 16: Screen: home
@@ -414,7 +415,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 ### Ticket 28: R1 cross-cutting gates: accessibility, performance, browsers, traceability
 
-**Why:** R1 ships only when every public page meets WCAG 2.2 AA and the lab budgets on three browsers, and every number traces (SC-003, SC-006, SC-010, SC-013, SC-014 L1, SC-016; Constitution VIII).
+**Why:** R1 ships only when every public page meets WCAG 2.2 AA and the lab budgets on three browsers, and every number traces (SC-003, SC-006, SC-010, SC-013, SC-016; Constitution VIII).
 
 **Tasks:** T120 to T125 (6 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 20, Ticket 22, Ticket 24, Ticket 27, Ticket 23, Ticket 11, Ticket 12 | **Red run:** pending | **Green run:** pending
 
@@ -422,8 +423,8 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 - [ ] T121 [P] Write failing `web/tests/e2e/journeys-r1.spec.ts` (S3): each journey completes within its optimal step count: J-1 in 6, J-2 in 2, J-3 in 4, J-4 in 2, J-8 in 2. Satisfies: SC-016.
 - [ ] T122 [P] Write failing `tests/test_all_numbers_traced.py` (S1): 100% of snapshot input values have a `source` and 100% of model outputs a `run_id`; structural counts are computed from the case. Satisfies: SC-006, FR-012.
 - [ ] T123 [P] Configure the Playwright projects for chromium, webkit (including an iOS-sized viewport) and firefox at 320 to 1440 px in `web/playwright.config.ts` (screenshots and journeys at 375 and 1280; one reflow test asserts no horizontal page scroll at 320x568); locale `en` only. Satisfies: SC-013.
-- [ ] T124 [P] Finalize `lighthouserc.json` (3 runs per page, mobile preset, LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1 on every public page) and fix regressions in the owning components. Satisfies: SC-010.
-- [ ] T125 [P] Create `docs/i2p/j001-av-safety-case/asvs-l1.md`: review of the static public site against its relevant OWASP ASVS 5.0 Level 1 controls (guest pages have no server-side input), each control mapped to a test or an accepted gap. Satisfies: SC-014.
+- [ ] T124 Finalize `lighthouserc.json` (3 runs per page, mobile preset, LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1 on every public page) and fix regressions in the owning components. Satisfies: SC-010.
+- [ ] T125 [P] Create `docs/i2p/j001-av-safety-case/asvs-l1.md`: review of the static public site against its relevant OWASP ASVS 5.0 Level 1 controls (guest pages have no server-side input), each control mapped to a test or an accepted gap. Satisfies: FR-054, SC-005.
 
 ### Ticket 29: R1 production deploy: CSP, release script and rollback
 
@@ -432,13 +433,13 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 **Tasks:** T126 to T130, T184 to T186, T192 (9 tasks) | **Risk tier:** T2 (`web/wrangler.jsonc`, `deploy/`, `scripts/gate.sh`, `scripts/release.sh`, `safetycase/site.py`) | **Release:** R1 | **Depends on:** Ticket 28, Ticket 11, Ticket 12 | **Red run:** pending | **Green run:** pending
 
 - [ ] T126 [P] Write failing `web/tests/e2e/csp.spec.ts` (S3) first (`csp_header_present`): every page's headers include `default-src 'self'`, `script-src` listing the sha256 of each inline script and no `unsafe-inline`, `img-src 'self' data:`, `style-src 'self'` (inline style hashes; or `'unsafe-inline'` for styles only, recorded), `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`, `connect-src 'self'` on guest pages (plus the API and Supabase origins on owner pages only), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `Permissions-Policy`; a gate test fails if any built page has an inline script without a matching hash; owner pages are always strict (guest fallback to `'unsafe-inline'` recorded in ADR 0018 only if the hash list cannot fit). Satisfies: FR-054, SC-012.
-- [ ] T127 [P] Write failing `tests/test_release.py` (S1 and S2 integration, stubbed wrangler and `gh`) first: `scripts/release.sh <tag>` exports the tag into a temp directory, runs `safetycase run` there so `commit_sha` is the tag commit (never the committed baseline, `test_release_never_uses_baseline`), assembles, builds, deploys, deploys `/snapshot.sha256` beside the snapshot, appends a line to `deploy/releases.log` and compares the live `snapshot.json` hash after deploy; earlier snapshots stay in `snapshots/<run_id>.json`; `safetycase site rollback` restores the previous one; a snapshot that fails schema validation exits non-zero before deploy. Satisfies: FR-040, FR-063, SC-004.
+- [ ] T127 [P] Write failing `tests/test_release.py` (S1 and S2 integration, stubbed wrangler and `gh`) first: `scripts/release.sh <tag>` exports the tag into a temp directory, runs `safetycase run` there so `commit_sha` is the tag commit (never the committed baseline, `test_release_never_uses_baseline`), assembles, builds, deploys, deploys `/snapshot.sha256` beside the snapshot, appends a line to `deploy/releases.log` and compares the live `snapshot.json` hash after deploy; earlier snapshots stay in `snapshots/<run_id>.json`; `safetycase site rollback` restores the previous one; a snapshot that fails schema validation exits non-zero before deploy. Satisfies: FR-063, SC-004.
 - [ ] T184 [P] Write failing `tests/test_release_no_tag.py` (S1) first: with no release tag in the repository, `scripts/release.sh` exits non-zero, does not call the stubbed wrangler and says "no release tag" (`test_release_refuses_without_release_tag`). Satisfies: FR-056.
 - [ ] T185 [P] Write failing `tests/test_release_rollback.py` (S1 and S2 integration) first: with the stubbed wrangler serving a `snapshot.json` whose sha256 differs from `/snapshot.sha256`, `scripts/release.sh` calls `wrangler rollback` to the previous version, marks the job `failed` with reason `rollback` and logs the run id and commit SHA (`test_hash_mismatch_triggers_rollback`); a matching hash does not roll back. Satisfies: FR-057.
 - [ ] T186 [P] Write failing `tests/test_release_tag_gate.py` (S1 and S2 integration, stubbed `gh api repos/{owner}/{repo}/commits/{sha}/check-runs`) first: `scripts/release.sh` refuses a tag whose commit has any check-run that is not `success` and says so; it accepts a `vX.Y.Z` tag on `main` whose check-runs all succeeded (`test_release_refuses_tag_without_green_gate`). Satisfies: FR-058.
 - [ ] T192 [P] Write failing `web/tests/e2e/bundle-secrets.spec.ts` (S3) first, R1 part: gitleaks reports zero findings on the repository and on `web/out`, and the client bundle contains no API secret or service key (only public `NEXT_PUBLIC_*` values). Satisfies: SC-005.
 - [ ] T128 Create `web/scripts/csp-hashes.mjs` (runs after `next build`: sha256 of every inline script and inline style in `web/out/`, writes `web/out/_headers`, not `web/public/_headers`, which would be copied before the hashes exist; per route if a line exceeds 2,000 characters; if it still cannot fit, guest pages only fall back to `'unsafe-inline'` and the residual risk is recorded in ADR 0018, owner pages stay strict). Satisfies: FR-054, SC-012.
-- [ ] T129 Create `scripts/release.sh` (the R1 publish on the box, FR-063: export the tag, run the model there, assemble, build, deploy, verify; the gate result comes from the GitHub check-runs of the tag commit via `gh api repos/{owner}/{repo}/commits/{sha}/check-runs`; the hash is recorded by deploying `/snapshot.sha256` and appending to `deploy/releases.log`; refuses without a release tag or a green gate; rolls back with `wrangler rollback` on a hash mismatch), `safetycase/site.py` (`safetycase site rollback` and `site verify`), finalize `web/wrangler.jsonc`, and add the CSP, `react/no-danger`, gitleaks-on-`web/out` and `check_static_site.py` steps to `scripts/gate.sh full` (orchestrator edits the T2 path). Satisfies: FR-040, FR-054, FR-056, FR-057, FR-058, FR-063, SC-005.
+- [ ] T129 Create `scripts/release.sh` (the R1 publish on the box, FR-063: export the tag, run the model there, assemble, build, deploy, verify; the gate result comes from the GitHub check-runs of the tag commit via `gh api repos/{owner}/{repo}/commits/{sha}/check-runs`; the hash is recorded by deploying `/snapshot.sha256` and appending to `deploy/releases.log`; refuses without a release tag or a green gate; rolls back with `wrangler rollback` on a hash mismatch), `safetycase/site.py` (`safetycase site rollback` and `site verify`), finalize `web/wrangler.jsonc`, and add the CSP, `react/no-danger`, gitleaks-on-`web/out` and `check_static_site.py` steps to `scripts/gate.sh full` (orchestrator edits the T2 path). Satisfies: FR-054, FR-056, FR-057, FR-058, FR-063, SC-005.
 - [ ] T130 Operator gate: approve creating the DNS record `safety-argument.papyrus-ai.net` (Keychain Cloudflare token; creating is allowed, deleting is not); approve the first production deploy; run the smoke checks in `quickstart.md`. Satisfies: none (infrastructure; see Why).
 
 ### Ticket 30: R1 stage-11 judges and operator review
@@ -669,8 +670,8 @@ Ticket graph (a ticket starts when everything it depends on has merged):
 | 10 | Sourced inputs and SGO fixture | us1 | T1 | 00 |
 | 11 | Hierarchical model, summaries and run identity (operator-reviewed) | us1 | T1 | 10 |
 | 12 | Model validation and baseline run (box only, slow) | us1 | T1 | 11 |
-| 13 | Claim status rule and causes | us1 | T1 | 08 |
-| 14 | Miles needed (planning approximation) | us1 | T1 | 13 |
+| 13 | Claim status rule and causes | us1 | T1 | 08, 02, 11 |
+| 14 | Miles needed (planning approximation) | us1 | T1 | 13, 02, 11 |
 | 15 | Snapshot assembly (S1 seam) | us1 | T1 | 02, 13, 14, 10, 09, 11, 12 |
 | 16 | Screen: home | us1 | T1 | 15, 06, 07, 04 |
 | 17 | Screen: argument (GSN view) | us1 | T1 | 16 |
@@ -760,7 +761,7 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | FR-003 | T046, T048, T049 |
 | FR-004 | T046, T048, T049 |
 | FR-005 | T046, T048, T049 |
-| FR-006 | T001, T003, T053, T197 |
+| FR-006 | T001, T003, T053, T197, T199 |
 | FR-007 | T050, T051 |
 | FR-008 | T050, T051, T079, T080 |
 | FR-009 | T050, T051 |
@@ -794,7 +795,7 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | FR-037 | T149, T151, T161, T162, T163, T164 |
 | FR-038 | T149, T150, T151, T152, T153, T163, T164 |
 | FR-039 | T149, T151, T165, T166, T167 |
-| FR-040 | T010, T127, T129, T148, T154, T155, T156, T157, T165, T166, T167, T196 |
+| FR-040 | T148, T154, T155, T156, T157, T165, T166, T167 |
 | FR-041 | T137, T141, T142, T143, T146, T147 |
 | FR-042 | T170, T171, T174 |
 | FR-043 | T169, T172, T173, T174, T175, T194, T198 |
@@ -808,7 +809,7 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | FR-051 | T107, T109, T114, T117 |
 | FR-052 | T050, T051 |
 | FR-053 | T020, T074, T110, T112, T113, T114 |
-| FR-054 | T126, T128, T129 |
+| FR-054 | T125, T126, T128, T129 |
 | FR-055 | T140, T183 |
 | FR-056 | T129, T172, T173, T175, T184, T194 |
 | FR-057 | T129, T155, T157, T185 |
@@ -817,12 +818,12 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | FR-060 | T140, T189 |
 | FR-061 | T147, T190 |
 | FR-062 | T019, T020, T073, T074, T082 |
-| FR-063 | T127, T129 |
+| FR-063 | T010, T127, T129, T196 |
 | SC-001 | T064, T067 |
 | SC-002 | T061, T065, T067, T193 |
 | SC-003 | T009, T024, T029, T030, T031, T032, T038, T042, T076, T079, T081, T084, T096, T102, T115, T120, T135, T146, T161, T165, T173, T178 |
 | SC-004 | T089, T090, T127 |
-| SC-005 | T005, T006, T129, T158, T159, T177, T192 |
+| SC-005 | T005, T006, T125, T129, T158, T159, T177, T192 |
 | SC-006 | T055, T056, T073, T122 |
 | SC-007 | T131, T132 |
 | SC-008 | T131, T133 |
@@ -831,12 +832,12 @@ Every cell id in `docs/ui/05-screens/matrix.csv` is a named test in the ticket s
 | SC-011 | T066, T067, T191 |
 | SC-012 | T088, T090, T126, T128 |
 | SC-013 | T009, T123, T195 |
-| SC-014 | T125, T158, T179 |
+| SC-014 | T158, T179 |
 | SC-015 | T116 |
 | SC-016 | T012, T013, T045, T083, T087, T092, T098, T103, T105, T119, T121, T137, T145, T148, T168, T169, T175, T178 |
 
 ## Notes
 
-- Task count: 198 across 44 tickets (Ticket 00 to 43). Tests first: each ticket's failing-test tasks precede its implementation tasks.
+- Task count: 199 across 44 tickets (Ticket 00 to 43). Tests first: each ticket's failing-test tasks precede its implementation tasks.
 - `[P]` is marked only on tasks that touch disjoint files within their ticket.
 - Spec gaps found while planning are listed in `checklists/requirements.md`, `security.md`, `ux.md` and `standards-trace.md`; defaults taken in tasks are called out in the task text.

@@ -51,7 +51,7 @@ Each value is `{value, source: {cite, locator, url}}`.
 
 ## Run parameters and results
 Parameters: `{ref, threshold, spreads[], mu_sd, tau_scale, seed}`, copied into the snapshot as `meta.params` (FR-062). Allowed values (422 outside; ADR 0024): `ref` in {release, main}; `threshold` default 0.95 in [0.80, 0.999]; `spreads` default {0, 0.2, 0.4}, 1 to 5 unique finite values each in [0, 1.0], stored sorted ascending; `mu_sd` default 1 in [0.1, 5]; `tau_scale` default 0.5 in [0.05, 2]; `seed` an integer in [0, 2^31 - 1]; all numbers finite; no other fields.
-Results file `data/runs/<run_id>.json` (baseline) or `results/<run_id>.json`: `run_id`, `ref`, `commit_sha`, `params`, per claim and spread `{median, ci95, p_lt1, p_gt1, mcse, ess_i, n_lt1}`, diagnostics (R-hat, ESS, divergences, retry flag), per claim status and causes, miles needed. Every output carries `run_id` (FR-012).
+Results file `data/runs/<run_id>.json` (baseline) or `results/<run_id>.json`: `run_id`, `ref`, `commit_sha`, `params`, per claim and spread `{median, ci95, p_lt1, p_gt1, mcse, ess_i, n_lt1}`, diagnostics (R-hat, ESS, divergences, retry flag). The results file holds the posterior summaries only; claim statuses, causes and miles needed are derived by `assemble`. Every output carries `run_id` (FR-012).
 
 ## SQLite (owner API and worker; additive migrations)
 | Table | Columns |
@@ -63,7 +63,7 @@ Results file `data/runs/<run_id>.json` (baseline) or `results/<run_id>.json`: `r
 Each published snapshot is also kept as `snapshots/<run_id>.json`.
 
 ## Snapshot sections
-One JSON document under `schema/snapshot.schema.json` (ADR 0011). Top-level sections: `meta`, `elements`, `claims`, `branches`, `ledger`, `coverage`, `odd`, `standards`. Shapes in [contracts/snapshot.md](contracts/snapshot.md).
+One JSON document under `schema/snapshot.schema.json` (ADR 0011). Top-level sections: `meta`, `elements`, `claims`, `branches`, `ledger`, `coverage`, `odd`, `vru`, `standards`. Shapes in [contracts/snapshot.md](contracts/snapshot.md).
 
 ## Relationships
 - A claim has zero or more `supportedBy` elements and `inContextOf` elements.

@@ -7,3 +7,7 @@ Why: the EGM challenge found that, without this, a run computed on main could be
 Considered options: publishing re-runs the model on the tag (slower, and it would duplicate a run the owner has already checked); runs always on main (breaks the separation between release and draft in ADR 0011).
 
 Status: accepted by the operator, 2026-12-08.
+
+Amends: ADR 0014's run-id inputs (the commit SHA, not the input bytes).
+
+Note: publishing never re-runs a run. The R1 release script creates the run once at the tag commit and then publishes it (FR-063).

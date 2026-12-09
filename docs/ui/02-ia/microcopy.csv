@@ -102,7 +102,7 @@ auth.callback.error,auth-callback,error,error,Sign-in did not finish. Return to 
 auth.callback.denied,auth-callback,permission-denied,error,"Sign-in worked, but this account is not the owner. Sign out, or return to Home.",Go to Home
 standards.title,standards,ideal,label,Standards,
 standards.notice.illustrative,standards,ideal,notice,This is an illustrative trace of the argument to standard clauses. It is not a conformance assessment. Conformance assessment is out of scope.,
-standards.notice.edition,standards,ideal,notice,Clause numbers for UL 4600 follow the Edition one draft. Edition three numbering is not yet confirmed.,
+standards.notice.edition,standards,ideal,notice,Clause numbers for UL 4600: {edition_note}.,
 standards.notice.unchecked,standards,partial,notice,Rows marked table of contents only or secondary source have not been checked against the standard itself.,
 standards.relation.addresses,standards,ideal,label,Addresses,
 standards.relation.partial,standards,ideal,label,Addresses in part,

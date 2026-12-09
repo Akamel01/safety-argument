@@ -44,7 +44,7 @@ WCAG 2.2 AA on every public page. Lab budgets on public pages (Lighthouse mobile
 Test: axe reports zero serious or critical violations at 375x667 and 1280x800; Lighthouse CI in the full gate; a keyboard and screen-reader pass at stage 11; an S2 test asserts run time.
 
 ### IX. Reproducible Runs
-A run is pinned to one git ref and identified by content hash (ADR 0014, 0015). Publishing reuses stored results and never re-runs. The same parameters, seed and lockfile on the same host give byte-identical results; across hosts results agree within MCSE, and the site says so.
+A run is pinned to one git ref and identified by content hash (ADR 0014, 0015). Publishing reuses stored results and never re-runs a run: the R1 release script creates the run once at the tag commit and then publishes it (FR-063). The same parameters, seed and lockfile on the same host give byte-identical results; across hosts results agree within MCSE, and the site says so.
 Test: two runs with the same parameters emit identical bytes; a repeated request returns the existing run id.
 
 ## Operating Constraints

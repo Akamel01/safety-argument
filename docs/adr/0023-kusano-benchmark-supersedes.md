@@ -7,3 +7,5 @@ Why: the operator chose it at stage 05 (2026-12-08). Dynamic adjustment matches 
 Considered options: Scanlon static as primary, which is simpler but less like-for-like.
 
 Status: accepted by the operator, 2026-12-08.
+
+Supersedes: the benchmark source in ADR 0005 and ADR 0006.

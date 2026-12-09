@@ -114,7 +114,7 @@ specs/001-av-safety-case/
 ├── contracts/
 │   ├── api.md           # /v1 owner API
 │   └── snapshot.md      # Snapshot top-level sections
-└── tasks.md             # Phase 2 (/speckit-tasks), not yet created
+└── tasks.md             # 199 tasks in 44 tickets (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
@@ -128,7 +128,7 @@ case.yaml  defeaters.yaml
 web/                     # Next.js static export, copy/*.ts, owner pages (R2)
 deploy/                  # compose services, wrangler config (T2 path)
 tests/                   # unit (S1), integration (S2), e2e (S3 in web/)
-scripts/                 # gate.sh, check_ac_migration.py
+scripts/                 # gate.sh, release.sh, file_tickets.py, check_ac_migration.py, ui_gate.py
 docs/                    # adr/, model-spec.md, ui/, walkthrough.md, i2p/
 ```
 

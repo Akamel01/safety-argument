@@ -57,5 +57,5 @@
 
 ## Notes
 
-- Ticked: 32 of 32. Waived: 0 (none). Open: 0.
+- Ticked: 32 of 32 (0 of them by waiver with a recorded reason, accepted by the orchestrator). Open: 0.
 - Operator-owned items, none blocking R1: UL 4600 Ed. 3 numbering (checklist `ul4600-ed3-verify.md`), ISO 26262-2 and ISO 21448 checks against the operator's copy; R3 branch choice at R3 planning.

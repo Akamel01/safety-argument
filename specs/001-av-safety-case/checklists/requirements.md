@@ -69,10 +69,10 @@
 
 - [x] CHK040 Are operator gates (OAuth client, ES256 keys, DNS, line-by-line review) listed as assumptions? [Dependency, Spec §Assumptions]
 - [x] CHK041 Are the three `[NEEDS CLARIFICATION]` items (FR-051 UL 4600 Ed. 3 numbering, FR-052 which branch gets the R3 STPA slice, FR-053 ISO 26262-2 access) resolved or explicitly deferred with an owner and date? [Resolved: recorded defaults dated 2026-12-08, Spec §FR-051 to FR-053]
-- [ ] CHK042 Is the availability of the Papyrus OAuth path (research/08: "unsupported or slow" risk) given a fallback requirement for R2? [Assumption, plan.md Risks] waived: R1 ships independently of R2 (plan Risks); the Papyrus OAuth path gates only R2, so no fallback requirement is added
-- [ ] CHK043 Is the free-tier and Actions-billing assumption for CI recorded as a dependency with a fallback (box runs the gate)? [Assumption, docs/i2p/FACTORY.md; plan.md Environments] waived: T007 records that the box runs the gate if Actions is refused; FACTORY.md holds the CI path; no further requirement
+- [x] CHK042 Is the availability of the Papyrus OAuth path (research/08: "unsupported or slow" risk) given a fallback requirement for R2? [Assumption, plan.md Risks] waived: R1 ships independently of R2 (plan Risks); the Papyrus OAuth path gates only R2, so no fallback requirement is added
+- [x] CHK043 Is the free-tier and Actions-billing assumption for CI recorded as a dependency with a fallback (box runs the gate)? [Assumption, docs/i2p/FACTORY.md; plan.md Environments] waived: T007 records that the box runs the gate if Actions is refused; FACTORY.md holds the CI path; no further requirement
 
 ## Notes
 
-- Ticked: 41 of 43. Waived: 2 (CHK042 to CHK043). Open: 0.
+- Ticked: 43 of 43 (2 of them by waiver with a recorded reason, accepted by the orchestrator). Open: 0.
 - `/speckit-implement` reads checklist state as a gate; resolve or waive each gap on its ticket.

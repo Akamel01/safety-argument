@@ -12,9 +12,9 @@ Base `https://safety-api.papyrus-ai.net/v1`. Guests never call it (FR-034). Stac
 |---|---|---|---|---|
 | `POST /runs` | owner | `{ref: "release"\|"main", threshold, spreads[], mu_sd, tau_scale, seed}` | 202 `{run_id, job_id}`; 200 `{run_id}` for an existing done run; 409 busy; 422 `fields` per bad value; 401; 403; 413; 415; 503 `auth_unavailable` | FR-037, FR-035, FR-036, FR-055, FR-060 |
 | `GET /runs` | owner | none | 200 newest 100 runs | FR-038 |
-| `GET /runs/{id}` | owner | none | 200 run plus comparison with the published run; 404 | FR-038, FR-039 |
-| `POST /runs/{id}/publish` | owner | none | 202 `{job_id}`; 409 when the run is not on the latest release tag | FR-040 |
-| `GET /jobs/{id}` | owner | none | 200 `{state, log_tail}`; 404 | FR-040 |
+| `GET /runs/{id}` | owner | none | 200 run plus comparison with the published run; 404; 422 for a malformed `{id}` | FR-038, FR-039 |
+| `POST /runs/{id}/publish` | owner | none | 202 `{job_id}`; 409 when the run is not on the latest release tag; 422 for a malformed `{id}` | FR-040 |
+| `GET /jobs/{id}` | owner | none | 200 `{state, log_tail}`; 404; 422 for a `{id}` that is not a UUID | FR-040 |
 | `GET /draft` | owner | none | 200 the stored diff from main to the latest release tag (the worker computes it, it has the repo, and stores it as JSON; the API only reads it); 404 `no_release_tag` when no tag exists; 401; 403; 503 `auth_unavailable` | FR-042, FR-043, FR-056 |
 | `GET /healthz` | public | none | 200 `{ok}` | n/a |
 

@@ -25,9 +25,9 @@
 - [x] CHK010 Is the open-redirect rule specified (`next` outside the site origin is dropped; redirect to Papyrus sign-in with `next` set)? [Completeness, Spec §FR-041]
 - [x] CHK011 Is the token storage rule stated (in memory only, not stored server-side)? [Clarity, plan.md Personal-data inventory, ADR 0017]
 - [x] CHK012 Are OAuth `state` and PKCE verifier validation, and the response to a `state` mismatch or an IdP `error` parameter, specified as requirements for the callback? [Resolved: Spec §FR-061]
-- [ ] CHK013 Is session expiry mid-use specified as a requirement? ADR 0017 says supabase-js refreshes automatically and a reload means signing in again; the spec has no FR for it, and the effect on unsaved form values is unstated. [Gap, Exception Flow, ADR 0017] waived: ADR 0017: supabase-js refreshes the token, a reload means signing in again; the five-field form keeps nothing across a reload
-- [ ] CHK014 Is sign-out behaviour defined (clearing the in-memory token, Papyrus session unaffected)? [Gap] waived: ADR 0017: sign-out clears the in-memory token and leaves the Papyrus session alone; asserted in T141
-- [ ] CHK015 Is it stated whether owner pages set any cookie or use `sessionStorage` for the PKCE verifier, given SC-012 only covers guest pages? [Ambiguity, Spec §SC-012] waived: ADR 0017 and T141 cover token storage; where the PKCE verifier lives during the redirect is decided in T143 and recorded in `asvs-owner-l1.md`
+- [x] CHK013 Is session expiry mid-use specified as a requirement? ADR 0017 says supabase-js refreshes automatically and a reload means signing in again; the spec has no FR for it, and the effect on unsaved form values is unstated. [Gap, Exception Flow, ADR 0017] waived: ADR 0017: supabase-js refreshes the token, a reload means signing in again; the five-field form keeps nothing across a reload
+- [x] CHK014 Is sign-out behaviour defined (clearing the in-memory token, Papyrus session unaffected)? [Gap] waived: ADR 0017: sign-out clears the in-memory token and leaves the Papyrus session alone; asserted in T141
+- [x] CHK015 Is it stated whether owner pages set any cookie or use `sessionStorage` for the PKCE verifier, given SC-012 only covers guest pages? [Ambiguity, Spec §SC-012] waived: ADR 0017 and T141 cover token storage; where the PKCE verifier lives during the redirect is decided in T143 and recorded in `asvs-owner-l1.md`
 
 ## Owner API requirements
 
@@ -37,7 +37,7 @@
 - [x] CHK019 Is CORS defined (site origin plus localhost in dev)? [Completeness, contracts/api.md]
 - [x] CHK020 Is idempotency defined (identical parameters and commit SHA return 200 with the existing id)? [Clarity, Spec §FR-037, FR-020]
 - [x] CHK021 Are request type rules defined beyond ranges: non-numeric or NaN values, duplicate or unsorted `spreads`, unknown `ref` values (only `release` or `main`), unknown extra fields, maximum body size? FR-060 covers content type (415) and body size (413) only; the rest is open. [Resolved: FR-037 and FR-060: ref enum, finite numbers, unique sorted spreads, unknown fields 422, 415 and 413]
-- [ ] CHK022 Is a rate limit requirement stated and measurable? The plan accepts it as "Cloudflare rule, checked at release", with no number. [Ambiguity, plan.md Threat model] waived: a Cloudflare rule the operator approves at release (plan Threat model); the number is set there and recorded in `asvs-owner-l1.md`
+- [x] CHK022 Is a rate limit requirement stated and measurable? The plan accepts it as "Cloudflare rule, checked at release", with no number. [Ambiguity, plan.md Threat model] waived: a Cloudflare rule the operator approves at release (plan Threat model); the number is set there and recorded in `asvs-owner-l1.md`
 - [x] CHK023 Is the path-parameter format for `{id}` (run id: 12 hex digits) validated as a requirement, so malformed ids return 404 or 422 consistently? [Resolved: FR-037: `{run_id}` is 12 lowercase hex characters and `{job_id}` a UUID, else 422]
 - [x] CHK024 Does the public `/healthz` response avoid information a guest could misuse (version string)? [Resolved: contracts/api.md: `/healthz` returns `{ok}` only]
 
@@ -62,11 +62,11 @@
 - [x] CHK035 Is secret scanning measurable (gitleaks zero findings on repo and client bundle; only public `NEXT_PUBLIC_*` values in the bundle)? [Measurability, Spec §SC-005]
 - [x] CHK036 Is the personal-data inventory stated (owner `sub` only; no token logging; deletion path)? [Completeness, plan.md Personal-data inventory]
 - [x] CHK037 Is auditability specified (each run, publish and rollback logs `sub`, run_id, commit SHA)? [Completeness, contracts/api.md, plan.md Threat model]
-- [ ] CHK038 Is audit-log tamper resistance or retention specified, given "repudiation" is in the threat model? [Gap, plan.md Threat model] waived: single owner on one box: retention follows the box log rotation; tamper resistance is beyond ASVS L1
+- [x] CHK038 Is audit-log tamper resistance or retention specified, given "repudiation" is in the threat model? [Gap, plan.md Threat model] waived: single owner on one box: retention follows the box log rotation; tamper resistance is beyond ASVS L1
 - [x] CHK039 Is a dependency-vulnerability requirement stated (osv-scanner result thresholds, who triages)? It exists only as a gate step. [Resolved: T005: osv-scanner fails the gate on any HIGH or CRITICAL finding; the orchestrator triages]
 - [x] CHK040 Is the Waymo/paywalled-content leak rule (FR-019, FR-050) covered by the same scan for `web/out` and for `snapshots/*.json`, not only for the repository tree? [Resolved: T058 and T090 scan the repository, `web/out` and `snapshots/*.json`]
 
 ## Notes
 
-- Ticked: 35 of 40. Waived: 5 (CHK013 to CHK015, CHK022, CHK038). Open: 0.
+- Ticked: 40 of 40 (5 of them by waiver with a recorded reason, accepted by the orchestrator). Open: 0.
 - Open: none. Waived with reasons: session expiry, sign-out, PKCE verifier storage, rate-limit number, audit retention.

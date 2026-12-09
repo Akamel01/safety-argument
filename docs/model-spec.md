@@ -44,6 +44,9 @@ On the box with the default parameters (3 spreads) a run takes 120 s or less; wi
 
 The results store p, MCSE, ESS_I and the number of draws with RR below 1 for each claim and spread (research/11).
 
+## Miles needed when the spread is 0 (FR-017)
+When the largest spread in the set is 0, sigma = ln(1 + 0) = 0, so the "benchmark uncertainty dominates" case (b) does not apply; only "not attainable at the current rate" (a) or the additional miles (c) can occur.
+
 ## Reproducibility (AC-16)
 Reruns are byte-identical only on the same host with the same lockfile. Across machines, reruns are statistically equal within MCSE, and the site says so. A CI test checks that `cores=1` and `cores=4` give the same draws.
 

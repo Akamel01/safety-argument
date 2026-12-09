@@ -7,3 +7,7 @@ Why: gsn2x models dialectic as counter-goal and counter-solution elements (`CG`,
 Considered options: `CG`/`CSn` elements (no status or reason); nested `x-defeaters` (silently stringified, unchecked by gsn2x).
 
 Status: accepted by the operator, 2026-12-08.
+
+Supersedes: the dialectic encoding in ADR 0003.
+
+Amendment: structured values in `x-` keys are allowed. gsn2x ignores them, and `safetycase check` validates them.
