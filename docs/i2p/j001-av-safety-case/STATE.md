@@ -4,7 +4,7 @@ title: AV safety case (structured safety argument)
 lane: product
 size: L
 risk: T2
-stage: 06-experience
+stage: 07-plan
 status: active
 opened: 2026-12-02
 destination: Public viewer of an illustrative GSN/CAE AV safety case live on papyrus-ai.net (guests read-only; owner control panel behind the Papyrus account), with the collision-rate branch backed by a reproducible hierarchical Bayesian run on public data, all gates green and journeys passing.
@@ -37,6 +37,8 @@ Repo: https://github.com/Akamel01/safety-argument (public since 2026-12-08, Q7)
 Redo cycles: 0/2    Challenge rounds: 1/2    Architecture passes this milestone: 0/1
 
 ## Waiting on operator
+
+- Cross-job: papyrus-home#42 (living-mark library). Until it ships, the status component uses the static Crown and a text state (ADR 0020). Not blocking R1.
 
 - Register for the UL 4600 Ed. 3 Digital View and verify the clause numbers in `x-std` rows (ADR 0022): https://www.shopulstandards.com/ProductDetail.aspx?productid=UL4600. Blocking: removing the `TOC` labels before R1.
 - Check the ISO 21448 clause rows against your copy; ISO 26262-2 if you obtain it.

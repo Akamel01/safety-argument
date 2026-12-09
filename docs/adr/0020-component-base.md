@@ -23,4 +23,6 @@ shadcn parts allowed: Button, Card, Alert, AlertDialog, Input, Label, Table, Bad
 
 Consequences: Tailwind is a build dependency; its theme reads the CSS variables generated from the tokens, so no raw colours in components (token lint, U8 a). Radix packages are kept to the four the parts above need.
 
-Status: proposed
+Status: accepted by the orchestrator, 2026-12-09 (technical, not taste). To roll back, re-point the component imports in ticket 05.
+
+Living-mark dependency: papyrus-home#37 and #42 (the Crown state library) are still open. Until #42 ships, the status component renders the static Crown (`public/brand/mark.svg`) with the state name as text, and no animation; the component API takes the state name so the library can be dropped in later.
