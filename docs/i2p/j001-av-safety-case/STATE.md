@@ -4,15 +4,15 @@ title: AV safety case (structured safety argument)
 lane: product
 size: L
 risk: T2
-stage: 07-plan
+stage: 08-build
 status: active
 opened: 2026-12-02
 destination: Public viewer of an illustrative GSN/CAE AV safety case live on papyrus-ai.net (guests read-only; owner control panel behind the Papyrus account), with the collision-rate branch backed by a reproducible hierarchical Bayesian run on public data, all gates green and journeys passing.
 ---
 # J001 AV safety case: factory state
 
-Source: operator brief, 2026-12-02 (via parent session)    Map: n/a (stage 07 plans tickets)
-Gate: pending: ticket 0    Tracker parent: n/a yet
+Source: operator brief, 2026-12-02 (via parent session)    Map: `specs/001-av-safety-case/tasks.md`
+Gate: pending: ticket 0    Tracker: issues #1–#44 (ticket NN = issue NN+1), label `spec:001`
 Repo: https://github.com/Akamel01/safety-argument (public since 2026-12-08, Q7)
 
 ## Stage log
@@ -26,6 +26,8 @@ Repo: https://github.com/Akamel01/safety-argument (public since 2026-12-08, Q7)
 | 03 define | 2026-12-08 | `spec.md` (AC-1..47), holdout J-1..J-7 plus probes outside the repo, `checks/03-define.md` |
 | 04 architect | 2026-12-08 | `plan.md`, ADRs 0009–0014, `checks/04-architect.md` |
 | 05 challenge | 2026-12-08, operator answered T7/T10/T11 + ADRs | `challenge.md` T1–T21, `egm/*`, research 06–11, ADRs 0015–0018, `docs/model-spec.md` draft |
+| 06 experience | 2026-12-09 | `checks/06-experience.md`; ADR 0019, 0020 |
+| 07 plan | 2026-12-09 | spec-kit migration (ADR 0021), `checks/07-plan.md`, issues #1–#44 |
 
 ## Tickets
 
