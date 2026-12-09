@@ -14,6 +14,7 @@ Let an interviewer probe one claim: criterion, evidence, results per spread, def
 
 ## Layout
 - 375: Claim text and badge, then sections in order, DetailPanel full width; ResultsTable scrolls in its region; outline link at top.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same, wider tables.
 - 1280: Two columns: content 8/12, sticky branch outline 4/12.
 

@@ -14,6 +14,7 @@ Show how confident the case is as counts and a list of doubts, never a score.
 
 ## Layout
 - 375: Branch MnCounts as stacked cards, residual doubts, miles needed, Coverage, ledger last in a scroll region.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Two-column cards.
 - 1280: Left rail with branch jump list, content right; ledger full width.
 

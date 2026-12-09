@@ -50,7 +50,7 @@ T1 to T21 are in `docs/i2p/j001-av-safety-case/challenge.md`. Their results sit 
 
 ## Contradictions found during the migration
 Rule: the higher-numbered ADR wins; where no ADR decides, the later dated operator decision wins.
-1. **Benchmark source.** ADR 0001, 0005 and 0006 name Scanlon et al. 2024 as the benchmark. `docs/model-spec.md`, `CONTEXT.md` and challenge T10 (operator, 2026-12-08) make Kusano et al. 2025 Table 4 (dynamic-adjusted) primary and Scanlon 2024 static the sensitivity input. Followed: the later operator decision. The ADRs 0005 and 0006 text needs an amendment (not edited here).
+1. **Benchmark source.** ADR 0001, 0005 and 0006 name Scanlon et al. 2024 as the benchmark. `docs/model-spec.md`, `CONTEXT.md` and challenge T10 (operator, 2026-12-08) make Kusano et al. 2025 Table 4 (dynamic-adjusted) primary and Scanlon 2024 static the sensitivity input. Followed: the later operator decision. The ADRs 0005 and 0006 text needs an amendment (not edited here). Resolved by ADR 0023.
 2. **Defeater encoding.** ADR 0003 says defeaters use the GSN v3 dialectic extension; ADR 0016 supersedes this. Followed 0016.
 3. **Run id inputs.** ADR 0014 hashes parameters, inputs file bytes and git SHA; the old spec said the same; ADR 0015 hashes parameters plus commit SHA only (the SHA pins the inputs). Followed 0015 (FR-020).
 4. **Journey priorities.** `docs/ui/01-discovery/flows.md` labels J-2 as P2 and J-3, J-4 as P1; this spec sets J-1, J-2 as P1 and J-3, J-4 as P2 (operator instruction for the migration). Followed the instruction; flows.md labels are now stale.

@@ -16,6 +16,7 @@ Let the owner change model parameters, start a run and reach runs and the draft.
 
 ## Layout
 - 375: ParameterForm on top, RunList below, Draft link; one column; submit button full width.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Form in a Card, list below.
 - 1280: Two columns: form 5/12, RunList 7/12.
 

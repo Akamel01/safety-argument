@@ -92,7 +92,10 @@ Tests keep the AC ids as cross-references; spec.md maps each to its FR or SC wit
 | AC-46 | web build | full gate: gitleaks on `web/out` |
 | AC-47 | walkthrough | pytest (S1) |
 | FR-054 | web build, gate | `csp_header_present`; gate fails on an inline script without a hash |
-| FR-055 | api | pytest with test JWKS (S2) |
+| FR-055, FR-060 | api | pytest with test JWKS (S2) |
+| FR-057, FR-058 | worker, site publish | pytest with stubbed wrangler and gate status (S2 integration) |
+| FR-059 | model, worker | pytest (S1 for the diagnostics rule; worker retry) |
+| FR-061 | web | Playwright against the mock Papyrus server |
 | FR-056 | worker, api, web | pytest (S1, S2); Playwright `owner-draft.no-release-tag` |
 | FR-045 to FR-053 (new) | standards, snapshot, web | pytest (S1): unresolved id fails, level present, no "conforms"; Playwright: Standards view rows equal the snapshot |
 | SC-007 to SC-009 | stage 11 | holdout judges and operator mock interview, in VERIFY.md |
@@ -150,17 +153,17 @@ Owner means `sub == OWNER_SUB` (ADR 0012). The access table is in `CONTEXT.md`.
 | Owner | runs, jobs, publish, draft | allow | AC-38 to 41, AC-45 |
 
 ## Threat model (STRIDE-lite)
-ASVS L2 for the API and auth, L1 for the public site.
+Scope: the owner API targets OWASP ASVS 5.0 Level 1 (V2 authentication, V4 access control, V5 validation). Guest pages are static, with no server-side input (SC-014).
 
 | Asset or boundary | Threat | Mitigation | Test or acceptance |
 |---|---|---|---|
-| Owner JWT | Spoofing | ES256 signature against the JWKS (cached 10 min; unreachable with no cached key fails closed, 503 `auth_unavailable`, FR-055); `iss`, `aud`, `exp`, `client_id` allowlist (FR-035); reject other algs | AC-36 (none, expired, bad signature, wrong iss/aud/client_id, HS256/none), `test_jwks_unavailable_fails_closed` |
+| Owner JWT | Spoofing | ES256 signature against the JWKS (cached 10 min; unreachable with no cached key fails closed, 503 `auth_unavailable`, FR-055); `iss`, `aud`, `exp` (60 s leeway), `client_id` allowlist (FR-035); reject other algs; one uniform 401 body; 415 and 413 on bad POST bodies (FR-060) | AC-36 (none, expired, bad signature, wrong iss/aud/client_id, HS256/none), `test_jwks_unavailable_fails_closed` |
 | Owner role | Elevation | `sub == OWNER_SUB` on every route | AC-37 |
 | Run parameters | DoS | Range validation; one run at a time (409); hard timeout 180 s kills the subprocess; restart marks orphans `failed: interrupted` | AC-38, `test_busy_returns_409`, `test_orphan_marked_failed` |
 | Publish | Site tampering | Owner only; release-tag runs only; snapshot schema-validated before deploy; post-deploy hash check, auto-rollback on mismatch | AC-41, `test_publish_rejects_invalid_snapshot`, `test_publish_requires_release_run` |
 | Cloudflare token | Disclosure | Only in the worker container, file mode 600, child-process environment only | `test_logs_contain_no_token`; compose review at the deploy ticket |
 | Worker builds | Untrusted code | Builds only `git archive` exports of a fetched ref from `origin` into a temp directory; pinned Node and wrangler | `test_worker_exports_ref` |
-| Owner token in browser | XSS theft | Hash CSP in `_headers`, owner pages always strict (FR-054, ADR 0018); token in memory (ADR 0017); no `dangerouslySetInnerHTML` (lint) | e2e `csp_header_present`; lint |
+| Owner token in browser | XSS theft | Full CSP in `_headers` with script hashes, owner pages always strict (FR-054, ADR 0018); token in memory (ADR 0017); no `dangerouslySetInnerHTML` (lint) | e2e `csp_header_present`; lint |
 | Redirect | Open redirect | `next` limited to the site origin | AC-43 |
 | Client bundle | Secret leak | Only public `NEXT_PUBLIC_*` values | AC-46 |
 | Box | DoS on Librarian | Guests never reach the box; `cpus` and `mem_limit` on both containers | AC-34; compose review |

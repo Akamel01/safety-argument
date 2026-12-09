@@ -12,6 +12,7 @@ Show which standard clauses each part of the argument addresses, addresses in pa
 
 ## Layout
 - 375: Notice first, then one section per standard as a DisclosureToggle, collapsed except the first. Each clause is a definition group: number and title, relation word, level word, element links. No scrolled table.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same, wider measure.
 - 1280: Left rail with a jump list of standards, content right; each standard a table: clause, title, addresses, in part, gap, level; max width 1280.
 

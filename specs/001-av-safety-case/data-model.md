@@ -38,9 +38,9 @@ Rules: `standard` plus `clause` must resolve in `data/standards.yaml` (FR-046); 
 Named defeaters: D-benchmark-like-for-like, D-vru-risk-transfer, D-negligent-driving (FR-027).
 
 ## data/standards.yaml (catalogue, new, ADR 0022)
-Keyed by `<standard>:<clause>`: `{standard_title, edition, clause, title, source_url, level, edition_note}`. `edition_note` carries the UL 4600 marker "Ed. 3 numbering to be confirmed" (FR-051) and is rendered from the snapshot. One entry per cited clause only; no clause text. Standards: ul4600 (Ed. 3), iso21448 (2022), iso5083 (TS 2025), iso26262-2 (2018), iso34503, iso34502, sae-j3016, ieee2846, iso-pas-8800, gsn3 (SCSC-141C), uksosp (draft).
+Keyed by `<standard>:<clause>`: `{standard_title, edition, clause, title, source_url, level, edition_note}`. `edition_note` carries the UL 4600 marker "Ed. 3 numbering to be confirmed" (FR-051) and is rendered from the snapshot. One entry per cited clause only; no clause text. Standards: ul4600 (Ed. 3), iso21448 (2022), iso5083 (TS 2025), iso26262-2 (2018), iso34503 (2023), iso34502 (2022), sae-j3016 (J3016_202104), ieee2846 (2022), iso-pas-8800 (2024), gsn3 (SCSC-141C), uksosp (draft, June 2026).
 
-## inputs.yaml (ADR 0006)
+## inputs.yaml (ADR 0006, 0023)
 Each value is `{value, source: {cite, locator, url}}`.
 - Per city: rider-only miles M (millions).
 - Per city x outcome: fleet count k and benchmark rate b (crashes per million miles). Default benchmark: Kusano 2025 Table 4 dynamic-adjusted; Scanlon 2024 static for sensitivity.
@@ -56,7 +56,7 @@ Results file `data/runs/<run_id>.json` (baseline) or `results/<run_id>.json`: `r
 ## SQLite (owner API and worker; additive migrations)
 | Table | Columns |
 |---|---|
-| `runs` | `id` PK (run_id), `ref`, `commit_sha`, `params`, `results`, `statuses`, `state` (running, done, failed), `error`, `created_at`, `finished_at` |
+| `runs` | `id` PK (run_id), `ref`, `commit_sha`, `params`, `results`, `statuses`, `state` (running, done, failed), `error` (`interrupted`, `diagnostics`, or a message; `failed: diagnostics` after one retry, FR-059), `created_at`, `finished_at` |
 | `jobs` | `id` PK, `kind` (run, publish, rollback), `run_id`, `state`, `log_tail`, `created_at`, `finished_at` |
 | `publications` | `run_id`, `release_tag`, `published_at`, `snapshot_sha256` |
 

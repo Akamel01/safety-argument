@@ -41,7 +41,7 @@
 
 ## Layout, responsiveness and theming
 
-- [x] CHK023 Are layouts defined at 375, 768 and 1280 for each screen? [Completeness, `docs/ui/05-screens/*.md` Layout]
+- [x] CHK023 Are layouts defined at 320, 375, 768 and 1280 for each screen? [Completeness, `docs/ui/05-screens/*.md` Layout]
 - [x] CHK024 Are light and dark themes defined for every semantic colour with contrast pairs and minimum ratios? [Completeness, DESIGN.md, contrast-pairs.csv, tokens]
 - [x] CHK025 Is motion defined (durations, easing, reduced-motion removing transitions and freezing living-mark states, no `transition: all`)? [Clarity, DESIGN.md Motion]
 - [x] CHK026 Does the supported width range agree? The brief and two matrix cells say 320 to 1440 (`home.extreme-content`, `owner-panel.extreme-content` at 320), but SC-013 says 375 to 1440. [Resolved: SC-013 is 320 to 1440 px; screenshots at 375 and 1280]
@@ -67,5 +67,4 @@
 ## Notes
 
 - Ticked: 24 of 38. Gaps (14): CHK006 to CHK009, CHK016, CHK021 to CHK022, CHK027 to CHK028, CHK033 to CHK035, CHK037 to CHK038.
-- New: 320 px reflow is required by SC-013 but the screen specs define layouts only at 375, 768 and 1280 (CHK023 covers those three).
 - Matrix facts checked: 130 cells over 12 screens; 17 `N/A` cells all carry reasons; no blank cells; living-mark values used: loading, waiting, reading, developing, idle, done.

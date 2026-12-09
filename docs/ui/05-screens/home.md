@@ -15,6 +15,7 @@ Give a recruiter the headline in one phone screen and give an interviewer the sh
 
 ## Layout
 - 375: Header with Crown, then title (40 to 28 px), what-it-is line, top-claim and results Cards, disclaimer, Open the argument (48 px high), published run id. Outline below the fold. BottomNav fixed.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same order, wider measure, TopNav pill replaces BottomNav.
 - 1280: Two columns, lead 5/12 sticky left, outline 7/12 right (direction C). Max width 1280.
 

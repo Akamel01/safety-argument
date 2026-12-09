@@ -14,6 +14,7 @@ Show one run, compare its claim statuses with the published run, and publish it.
 
 ## Layout
 - 375: Header with run id and state, parameters, CompareTable as a list of claim cards, Publish run at the bottom (sticky above BottomNav not used: inline).
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Table with columns.
 - 1280: Parameters left rail, CompareTable right, Publish in header.
 

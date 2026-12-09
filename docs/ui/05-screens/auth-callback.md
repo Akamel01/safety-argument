@@ -12,6 +12,7 @@ Finish the Papyrus sign-in and send the visitor to the page they asked for.
 
 ## Layout
 - 375: A single centred status line with the Crown above; nothing else.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same.
 - 1280: Same, max width 480.
 

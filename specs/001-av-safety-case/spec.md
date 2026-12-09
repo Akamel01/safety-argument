@@ -9,7 +9,7 @@
 **Input**: Operator brief, 2026-12-02. Decision: `docs/i2p/j001-av-safety-case/decision.md`. Terms: `CONTEXT.md`. ADRs: `docs/adr/`. Constitution: `.specify/memory/constitution.md`.
 
 ## Terms
-Domain terms are defined in `CONTEXT.md`: claim, strategy, evidence, defeater and its statuses (`eliminated`, `open`, `residual`; "closed" means eliminated or residual), Baconian m|n, RR (fleet rate / benchmark rate), benchmark spread (sigma = ln(1 + spread)), mu and tau (mean and spread across cities of the log rate ratio, ADR 0005), ODD, SPI, VRU (pedestrian, cyclist or motorcyclist), SGO (NHTSA Standing General Order crash reports), rider-only miles (written M, to avoid a clash with m in m|n). Project terms: the **operator** is the person building this project, who is also the **owner** persona. **The box** is the operator's self-hosted Linux server, which also hosts another project's production (Librarian, `sme_*` services). **Papyrus** is the operator's shared account service at papyrus-ai.net (Supabase Auth); **papyrus-home** is its site's repo.
+Domain terms are defined in `CONTEXT.md`: claim, strategy, evidence, defeater and its statuses (`eliminated`, `open`, `residual`; "closed" means eliminated or residual), Baconian m|n, RR (fleet rate / benchmark rate), benchmark spread (sigma = ln(1 + spread)), mu and tau (mean and spread across cities of the log rate ratio, ADR 0005), ODD, SPI, VRU (pedestrian, cyclist or motorcyclist), SGO (NHTSA Standing General Order crash reports), rider-only miles (written M, to avoid a clash with m in m|n), MCSE (Monte Carlo standard error of a posterior probability p, defined in FR-015). Project terms: the **operator** is the person building this project, who is also the **owner** persona. **The box** is the operator's self-hosted Linux server, which also hosts another project's production (Librarian, `sme_*` services). **Papyrus** is the operator's shared account service at papyrus-ai.net (Supabase Auth); **papyrus-home** is its site's repo.
 
 ## Destination
 A guest opens the public site on desktop or phone and follows an illustrative GSN safety case for a robotaxi fleet. They see the top claim and its four branches, and drill into the developed collision-rate branch. For each city x outcome claim they see its acceptance criterion, evidence and sources, the model and calculations behind it, and its defeaters and coverage. They can view the same argument as CAE, and see which standard clauses each part of the argument addresses, partly addresses or leaves as a gap. The owner signs in with the Papyrus account, changes model parameters, starts a run, sees how claim statuses change, publishes a run, and views the draft case against the last release. Every number on the site traces to a cited source or a reproducible run.
@@ -20,8 +20,8 @@ A guest opens the public site on desktop or phone and follows an illustrative GS
 **Solution.** A machine-readable safety case (YAML, GSN v3) and a build that validates it and computes its evidence. The build runs a hierarchical Bayesian model comparing fleet crash rates with human benchmarks, using cited public numbers. It derives claim statuses, the defeater ledger, three coverage measures and a standards trace, and writes one snapshot. A public viewer renders the snapshot. An owner-only control panel, backed by a small API on the box, re-runs the model with new parameters and publishes runs.
 
 ## Release
-- **R1**: P1 + P2 (J-1 to J-4) plus the Standards view. The public site, case, model and viewer. FR-001 to FR-034, FR-044 to FR-054, and the deploy part of FR-056; SC-001 to SC-016 (SC-005, gitleaks, from ticket 0).
-- **R2**: P3 (J-5, J-6, J-7). The owner panel, auth and draft. FR-035 to FR-043, FR-055, and the draft part of FR-056.
+- **R1**: P1 + P2 (J-1 to J-4) plus the Standards view. The public site, case, model and viewer. FR-001 to FR-034, FR-044 to FR-054, FR-057, FR-058, FR-059, and the deploy part of FR-056; SC-001 to SC-016 (SC-005, gitleaks, from ticket 0).
+- **R2**: P3 (J-5, J-6, J-7). The owner panel, auth and draft. FR-035 to FR-043, FR-055, FR-060, FR-061, and the draft part of FR-056.
 - **R3**: an STPA slice (FR-052). Deferred: the target branch is chosen at R3 planning. Not specified further here.
 
 Operator decision, 2026-12-08 (challenge T11): R1 public site, R2 owner panel. ADR 0022 adds the Standards view to R1 and the STPA slice to R3.
@@ -202,6 +202,7 @@ Seams and defaults. Owner-editable parameters (FR-037): acceptance threshold def
 - **FR-013**: WHEN the viewer's copy files (`web/copy/*.ts`, the only place UI text lives) are scanned THE SYSTEM MUST find no digit outside these allowed tokens: four-digit years matching `(19|20)\d{2}`, and the exact strings "GSN v3", "UL 4600", "ISO 21448", "ISO 34503", "ISO/TS 5083", "SCSC-141C", "2.0" (Assurance 2.0). Every other number, including standard names and clause numbers, is rendered from the snapshot. (was AC-13)
 - **FR-014**: WHEN the model runs THE SYSTEM MUST emit, for each of the nine rate-ratio claims and each spread in the set, the posterior median of RR, the 95% equal-tailed credible interval, P(RR < 1) and P(RR > 1). (was AC-14)
 - **FR-015**: Claim status MUST follow ADR 0009, precedence defeated > unsupported > supported:
+  - MCSE of a probability estimate p (p = P(RR < 1) for `supported`, P(RR > 1) for `defeated`) is sqrt(p(1 - p) / ESS_I), where ESS_I is the effective sample size of the indicator draw (RR < 1, or RR > 1) from the sampler; it is computed per claim and per spread (`docs/model-spec.md`).
   - Rate-ratio claim (leaf): `supported` if P(RR < 1) - 2 x MCSE >= threshold at every spread in the set; `defeated` if P(RR > 1) - 2 x MCSE >= threshold at any spread; else `unsupported`, labelled "too close to call at this run size" when P is within 2 x MCSE of the threshold.
   - Any claim: an `open` defeater (any type) targeting the claim, its strategy, or evidence supporting it caps it at `unsupported`; `eliminated` and `residual` defeaters do not.
   - Undeveloped claim, undeveloped strategy, or a claim with an empty support set: `unsupported`.
@@ -233,7 +234,7 @@ Seams and defaults. Owner-editable parameters (FR-037): acceptance threshold def
 - **FR-034**: WHEN the guest site loads and is browsed through every journey THE SYSTEM MUST request only static assets from the site origin and no API URL. (was AC-34)
 
 #### Owner control panel and auth (R2)
-- **FR-035**: WHEN an owner endpoint receives no token, an expired token, a token with a bad signature, a wrong `iss`, a wrong `aud`, a `client_id` claim that is not the registered safety-argument client (ADR 0012, 0017), or an `alg` other than ES256 (including `none` and HS256) THE SYSTEM MUST return 401 and create no run and change no publication. (was AC-36)
+- **FR-035**: WHEN an owner endpoint receives no token, an expired token, a token with a bad signature, a wrong `iss`, a wrong `aud`, a `client_id` claim that is not the registered safety-argument client (ADR 0012, 0017), or an `alg` other than ES256 (including `none` and HS256) THE SYSTEM MUST return 401 and create no run and change no publication. Token times (`exp`, `nbf`) are checked with 60 s of clock leeway. Every auth failure returns the same 401 body `{"error":"unauthorized"}`, with no indication of which check failed and no stack trace. (was AC-36)
 - **FR-036**: WHEN a request carries a valid Papyrus token whose subject is not the owner's id THE SYSTEM MUST return 403 and change nothing. (was AC-37)
 - **FR-037**: WHEN the owner submits parameters outside the allowed ranges above THE SYSTEM MUST return 422 naming each bad field and start no run; WHEN all are inside, it MUST return 202 with a new run id, or 200 with the existing run id when an identical run (same parameters and commit SHA) already exists (ADR 0014, 0015). (was AC-38)
 - **FR-038**: WHEN a run finishes THE SYSTEM MUST store its parameters, results, claim statuses, code version (git SHA) and timestamp, retrievable by run id. (was AC-39)
@@ -249,7 +250,7 @@ Seams and defaults. Owner-editable parameters (FR-037): acceptance threshold def
 #### Standards traceability (new, ADR 0022)
 - **FR-045**: Every GSN element, defeater and SPI MUST carry `x-std`: a list of references, each with `standard`, `clause`, `title`, `relation` (`addresses`, `partial` or `gap`) and `level` (`P`, `OP`, `TOC` or `SECONDARY`). Defeater and SPI references live in `defeaters.yaml` and the SPI definitions beside them.
 - **FR-046**: WHEN an `x-std` reference does not resolve in the standards catalogue, or has no level, THE SYSTEM MUST exit non-zero naming the element and the reference.
-- **FR-047**: The Standards view MUST show one coverage matrix per standard in scope, generated from the case, listing each relevant clause with the elements that address it, those that address it in part, and the gaps. Standards in scope: ANSI/UL 4600 Ed. 3; ISO 21448:2022; ISO/TS 5083:2025; ISO 26262-2:2018; ISO 34503 and ISO 34502; SAE J3016; IEEE 2846; ISO/PAS 8800; the GSN Community Standard v3; the UK Statement of Safety Principles (draft).
+- **FR-047**: The Standards view MUST show one coverage matrix per standard in scope, generated from the case, listing each relevant clause with the elements that address it, those that address it in part, and the gaps. Standards in scope: ANSI/UL 4600 Ed. 3; ISO 21448:2022; ISO/TS 5083:2025; ISO 26262-2:2018; ISO 34503:2023 and ISO 34502:2022; SAE J3016_202104; IEEE 2846-2022; ISO/PAS 8800:2024; the GSN Community Standard v3; the UK Statement of Safety Principles (draft, June 2026).
 - **FR-048**: Every matrix row MUST show its verification level as a text label. Rows marked `TOC` or `SECONDARY` that the operator has not checked by the R1 release MUST be labelled as such; a `SECONDARY` row MUST show its source.
 - **FR-049**: The site MUST NOT use the words "conforms to" or "compliant with". The Standards view MUST state that it is an illustrative trace, not a conformance assessment, and that conformance assessment is out of scope.
 - **FR-050**: The site MUST show clause number and official title only. It MUST NOT reproduce clause text from a paywalled standard; a short paraphrase is allowed.
@@ -258,9 +259,15 @@ Seams and defaults. Owner-editable parameters (FR-037): acceptance threshold def
 - **FR-053**: The snapshot MUST contain a `standards` section holding the catalogue, the per-element references and the computed per-standard matrices (see `contracts/snapshot.md`). ISO 21448 rows stay at `TOC` or `SECONDARY` until the operator checks them against their copy. ISO 26262-2 rows ship at `TOC` level, labelled as such, unless the operator verifies them before R1. (Recorded default, 2026-12-08.)
 
 #### Release safety and deployment hardening (new, security and release checklists)
-- **FR-054**: WHEN the site is built THE SYSTEM MUST send, on every guest and owner page, a `script-src` listing the sha256 of every inline script, computed after the build into the Workers `_headers` file (ADR 0018); a gate test MUST fail if any built page has an inline script without a matching hash. IF the hashes cannot fit the header limits, guest pages only MAY fall back to `'unsafe-inline'`, recorded as a residual risk in ADR 0018; owner pages MUST always keep the strict policy.
+- **FR-054**: WHEN the site is built THE SYSTEM MUST send, on every guest and owner page, a Content-Security-Policy with: `default-src 'self'`; `script-src` listing the sha256 of every inline script, computed after the build into the Workers `_headers` file (ADR 0018); `connect-src 'self'`, plus the API origin and the Supabase origin on owner pages only (guest pages request no API, FR-034); `img-src 'self' data:`; `style-src 'self'` with hashes of inline styles, or `'unsafe-inline'` for styles only, recorded as a residual risk; `frame-ancestors 'none'`; `object-src 'none'`; `base-uri 'none'`; `form-action 'self'`; a gate test MUST fail if any built page has an inline script without a matching hash. IF the hashes cannot fit the header limits, guest pages only MAY fall back to `'unsafe-inline'`, recorded as a residual risk in ADR 0018; owner pages MUST always keep the strict policy.
 - **FR-055**: THE SYSTEM MUST cache the Papyrus JWKS for 10 minutes; key rotation takes effect when the cache expires. WHEN the JWKS cannot be fetched and no cached key can verify the token THE SYSTEM MUST fail closed with 503 `auth_unavailable`, create no run, change no publication, and never accept an unverified token.
 - **FR-056**: THE SYSTEM MUST refuse to publish a site (the R1 deploy, `safetycase site publish`) when no release tag exists, and MUST NOT deploy. WHEN no release tag exists THE SYSTEM MUST return 404 `no_release_tag` from `GET /v1/draft`, and the draft screen MUST show the case with the text "No release yet, so there is nothing to compare against".
+
+- **FR-057**: WHEN the post-publish check finds that the live `snapshot.json` sha256 differs from the published run's recorded hash THE SYSTEM MUST run `wrangler rollback` to the previous version, mark the publish job `failed` with reason `rollback`, and log the run id and commit SHA. This applies to `safetycase site publish` (R1) and to the owner publish (R2).
+- **FR-058**: Only the owner cuts a release tag: `git tag vX.Y.Z` on `main`, after the full gate is green on that commit. THE SYSTEM MUST refuse to deploy from a release tag whose commit has no passing full-gate result, and MUST say so.
+- **FR-059**: WHEN a model run's diagnostics (R-hat, ESS, divergences; thresholds in `docs/model-spec.md`) fail after one automatic retry THE SYSTEM MUST end it as `failed: diagnostics`. Claim statuses MUST never be derived from a failed run, a failed run MUST NOT be published, and guests keep the last published run.
+- **FR-060**: WHEN an owner POST endpoint receives a body whose content type is not `application/json` THE SYSTEM MUST return 415, and WHEN the body exceeds 16 KB it MUST return 413; in both cases it creates no run and changes no publication.
+- **FR-061**: WHEN the sign-in callback receives an OAuth `state` that does not match the one it stored, a PKCE verifier that fails the code exchange (supabase-js), or an IdP `error` parameter THE SYSTEM MUST reject the sign-in with a "sign in again" message, store no token, and send the visitor nowhere else.
 
 ### Key Entities
 - **Case** (`case.yaml`): GSN v3 elements (claim = goal, strategy, evidence = solution, context, assumption, justification) with `x-` keys including `x-std`.
@@ -279,10 +286,10 @@ The non-goals (a) to (g) in `docs/i2p/j001-av-safety-case/decision.md`: no gener
 ### Alternatives Considered
 - Scope: a full case with every branch developed (not feasible with honest evidence), or a single sub-argument (loses the shape of a case). ADR 0002.
 - System: a Nuro-like delivery vehicle (no public data), or a synthetic fleet (defeats the purpose). ADR 0001.
-- Evidence: the Waymo hub CSVs (licence unstated), or road-digital-twin output (not built yet). ADR 0006.
+- Evidence: the Waymo hub CSVs (licence unstated), or road-digital-twin output (not built yet). ADR 0006; the benchmark source is Kusano 2025 per ADR 0023.
 - Notation: free-form YAML (cannot be checked against the standard). ADR 0003.
 - Confidence: BBN, Dempster-Shafer, a single score. ADR 0004.
-- Criterion: frequentist bound only, an RR margin, or pooled cities. ADR 0005.
+- Criterion: frequentist bound only, an RR margin, or pooled cities. ADR 0005 (benchmark source superseded by ADR 0023).
 - Status: two-valued status. ADR 0009.
 - Auth: Cloudflare Access on a draft route, or gating the whole site. ADR 0007.
 - Compute: a precomputed grid, or computing in the browser. ADR 0008.
@@ -306,7 +313,7 @@ The non-goals (a) to (g) in `docs/i2p/j001-av-safety-case/decision.md`: no gener
 - **SC-011**: A model run finishes in <= 120 s on the box.
 - **SC-012**: Guest pages set no cookies (e2e asserts no Set-Cookie); nothing is stored beyond the owner's account id.
 - **SC-013**: The site works on the latest Chrome, Safari (including iOS) and Firefox, from 320 to 1440 px with no horizontal page scroll (WCAG 2.2 reflow); locale en only. Layout screenshots and e2e journeys run at 375 and 1280.
-- **SC-014**: The owner API and auth meet OWASP ASVS L2; the public site meets L1.
+- **SC-014**: The owner API and auth meet OWASP ASVS 5.0 Level 1 in chapters V2 (authentication), V4 (access control) and V5 (validation). Guest pages are static and carry no server-side input; they are covered by SC-005, SC-012 and FR-054.
 - **SC-015**: Every row on the Standards view has a verification level; the site and snapshot contain no "conforms to" or "compliant with"; the view's rows equal the `x-std` data in the case (no drift).
 - **SC-016**: Each journey completes within its optimal step count in e2e: J-1 in 6, J-2 in 2, J-3 in 4, J-4 in 2, J-8 in 2 (R1); J-5 in 6, J-6 in 2, J-7 in 1 (R2).
 
@@ -315,7 +322,7 @@ The non-goals (a) to (g) in `docs/i2p/j001-av-safety-case/decision.md`: no gener
 - Gates: Lighthouse CI step and run-time test in the full gate; axe in e2e; manual keyboard and screen-reader pass in stage 11.
 
 ## Assumptions
-- Public data only; the fleet figures stand in for a hypothetical fleet (ADR 0001). Benchmark default: Kusano et al. 2025 Table 4, dynamic-adjusted; Scanlon et al. 2024 static is the sensitivity input (operator, 2026-12-08).
+- Public data only; the fleet figures stand in for a hypothetical fleet (ADR 0001). Benchmark default (ADR 0023): Kusano et al. 2025 Table 4, dynamic-adjusted; Scanlon et al. 2024 static is the sensitivity input (operator, 2026-12-08).
 - One owner, one Papyrus account. No roles table.
 - Statements about paywalled standards (ISO 21448, ISO/TS 5083) are `TOC` or `SECONDARY` until the operator checks them (`OP`). UL 4600 wording is checked against the free Digital View before release.
 - The walkthrough doc is part of the product, for the owner persona (FR-044).

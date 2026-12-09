@@ -14,6 +14,7 @@ Show the whole argument as a GSN outline so a reader can see where it is develop
 
 ## Layout
 - 375: Title, ViewSwitch, legend, tree full width; DetailPanel appears below the tree after a selection, with a jump link.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same, tree indent 22 px per level.
 - 1280: Two columns: tree 7/12, sticky DetailPanel 5/12.
 

@@ -12,6 +12,7 @@ Let a reader check the model, priors, acceptance rule and spread set against the
 
 ## Layout
 - 375: Single column prose, 720 px measure, sections as H2, sources list at the end.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same.
 - 1280: Prose left at 720 px, sticky contents list right.
 

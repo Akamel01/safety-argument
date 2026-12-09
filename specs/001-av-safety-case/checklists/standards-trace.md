@@ -10,7 +10,7 @@
 
 ## Scope and vocabulary
 
-- [ ] CHK001 Are the standards in scope enumerated, with edition or year for each? FR-047 and data-model.md give none for ISO 34503, ISO 34502, SAE J3016, IEEE 2846, ISO/PAS 8800 or the UK SoSP draft date. [Gap, Spec §FR-047, data-model.md `data/standards.yaml`]
+- [x] CHK001 Are the standards in scope enumerated, with edition or year for each? [Resolved: editions in Spec §FR-047 and data-model.md]
 - [x] CHK002 Are the verification levels defined as a closed set (`P`, `OP`, `TOC`, `SECONDARY`) and the relations as a closed set (`addresses`, `partial`, `gap`)? [Clarity, Spec §FR-045, ADR 0022]
 - [x] CHK003 Is the research-stage level `UNVERIFIED` dealt with (not shown; a reference without a level fails the build)? [Consistency, research.md contradiction 5, Spec §FR-046]
 - [ ] CHK004 Is the number of matrices unambiguous? FR-047 lists "ISO 34503 and ISO 34502" as one item (10 names) while data-model.md gives them separate keys (11 standards). [Ambiguity, Spec §FR-047 vs data-model.md]
@@ -57,5 +57,5 @@
 
 ## Notes
 
-- Ticked: 19 of 32. Gaps (13): CHK001, CHK004 to CHK006, CHK010 to CHK012, CHK018 to CHK019, CHK023 to CHK025, CHK032.
+- Ticked: 20 of 32. Gaps (12): CHK004 to CHK006, CHK010 to CHK012, CHK018 to CHK019, CHK023 to CHK025, CHK032.
 - Operator-owned items, none blocking R1: UL 4600 Ed. 3 numbering (checklist `ul4600-ed3-verify.md`), ISO 26262-2 and ISO 21448 checks against the operator's copy; R3 branch choice at R3 planning.

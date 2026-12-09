@@ -12,6 +12,7 @@ List every source with its locator and primary URL so any number can be traced.
 
 ## Layout
 - 375: Stacked list; each source a Card-less row with citation, locator, link.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same.
 - 1280: Table: citation, locator, used by, link; max width 1280.
 

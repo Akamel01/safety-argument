@@ -12,6 +12,7 @@ Show the same argument in CAE notation so a reader who thinks in claims, argumen
 
 ## Layout
 - 375: Same as argument-gsn; block-type tag under each strategy text.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: As argument-gsn.
 - 1280: As argument-gsn.
 

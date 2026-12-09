@@ -12,6 +12,7 @@ Show the owner what changed in the case since the latest release.
 
 ## Layout
 - 375: Three sections stacked: claims, defeaters, coverage; each item one line with its verb.
+- 320: Uses the 375 layout with no horizontal page scroll; wide tables become stacked rows; the GSN outline indents at most 3 levels, then wraps.
 - 768: Same, wider.
 - 1280: Sections as columns of a 3-column grid for lists under 20 items; otherwise stacked.
 

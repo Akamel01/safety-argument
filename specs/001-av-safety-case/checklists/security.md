@@ -1,6 +1,6 @@
 # Security Checklist: AV safety case (structured safety argument)
 
-**Purpose**: Requirements quality for owner authentication and authorization, the content security policy, the owner API and secrets handling (ASVS L2 API and auth, L1 public site; Constitution VI; ADR 0007, 0012, 0017, 0018).
+**Purpose**: Requirements quality for owner authentication and authorization, the content security policy, the owner API and secrets handling (ASVS 5.0 L1 for the owner API, V2, V4, V5; guest pages static; Constitution VI; ADR 0007, 0012, 0017, 0018).
 **Created**: 2026-12-08
 **Feature**: [spec.md](../spec.md), [plan.md](../plan.md), [data-model.md](../data-model.md), [contracts/](../contracts/)
 
@@ -16,15 +16,15 @@
 - [x] CHK004 Is the per-route access table (anyone, guest, non-owner, owner) defined, with `/healthz` the only public API route? [Completeness, plan.md Authorization matrix, contracts/api.md]
 - [x] CHK005 Does FR-035 list the `client_id` allowlist check that the plan and contract require? The threat model checks it; the FR does not. [Resolved: FR-035 lists the `client_id` allowlist]
 - [x] CHK006 Is JWKS handling specified: fetch source, cache lifetime, key rotation, and fail-closed behaviour when the JWKS is unreachable? [Resolved: Spec §FR-055, contracts/api.md; clock skew and `kid` refetch are CHK007 and not set]
-- [ ] CHK007 Is clock-skew tolerance for `exp` (and `nbf`, if present) stated? [Gap, Spec §FR-035]
+- [x] CHK007 Is clock-skew tolerance for `exp` (and `nbf`, if present) stated? [Resolved: Spec §FR-035, 60 s leeway on `exp` and `nbf`]
 - [ ] CHK008 Are the required claims beyond `sub` (for example presence of `sub`, `exp`) and the behaviour for a token missing them specified? [Gap, Spec §FR-035]
-- [ ] CHK009 Is the error response required not to reveal which check failed (uniform 401 body) and to omit stack traces? [Gap, contracts/api.md Errors]
+- [x] CHK009 Is the error response required not to reveal which check failed (uniform 401 body) and to omit stack traces? [Resolved: Spec §FR-035, contracts/api.md Errors]
 
 ## Sign-in flow and redirects
 
 - [x] CHK010 Is the open-redirect rule specified (`next` outside the site origin is dropped; redirect to Papyrus sign-in with `next` set)? [Completeness, Spec §FR-041]
 - [x] CHK011 Is the token storage rule stated (in memory only, not stored server-side)? [Clarity, plan.md Personal-data inventory, ADR 0017]
-- [ ] CHK012 Are OAuth `state` and PKCE verifier validation, and the response to a `state` mismatch or an IdP `error` parameter, specified as requirements for the callback? [Gap, ADR 0017; `docs/ui/05-screens/auth-callback.md` has the UI, the FR does not]
+- [x] CHK012 Are OAuth `state` and PKCE verifier validation, and the response to a `state` mismatch or an IdP `error` parameter, specified as requirements for the callback? [Resolved: Spec §FR-061]
 - [ ] CHK013 Is session expiry mid-use specified as a requirement? ADR 0017 says supabase-js refreshes automatically and a reload means signing in again; the spec has no FR for it, and the effect on unsaved form values is unstated. [Gap, Exception Flow, ADR 0017]
 - [ ] CHK014 Is sign-out behaviour defined (clearing the in-memory token, Papyrus session unaffected)? [Gap]
 - [ ] CHK015 Is it stated whether owner pages set any cookie or use `sessionStorage` for the PKCE verifier, given SC-012 only covers guest pages? [Ambiguity, Spec §SC-012]
@@ -36,7 +36,7 @@
 - [x] CHK018 Is the API specified to write job rows only and never spawn subprocesses, with the privileged worker separate? [Clarity, contracts/api.md Behaviour notes, plan.md]
 - [x] CHK019 Is CORS defined (site origin plus localhost in dev)? [Completeness, contracts/api.md]
 - [x] CHK020 Is idempotency defined (identical parameters and commit SHA return 200 with the existing id)? [Clarity, Spec §FR-037, FR-020]
-- [ ] CHK021 Are request type rules defined beyond ranges: non-numeric or NaN values, duplicate or unsorted `spreads`, unknown `ref` values (only `release` or `main`), unknown extra fields, maximum body size? [Gap, contracts/api.md]
+- [ ] CHK021 Are request type rules defined beyond ranges: non-numeric or NaN values, duplicate or unsorted `spreads`, unknown `ref` values (only `release` or `main`), unknown extra fields, maximum body size? FR-060 covers content type (415) and body size (413) only; the rest is open. [Gap, contracts/api.md]
 - [ ] CHK022 Is a rate limit requirement stated and measurable? The plan accepts it as "Cloudflare rule, checked at release", with no number. [Ambiguity, plan.md Threat model]
 - [ ] CHK023 Is the path-parameter format for `{id}` (run id: 12 hex digits) validated as a requirement, so malformed ids return 404 or 422 consistently? [Gap, contracts/api.md]
 - [ ] CHK024 Does the public `/healthz` response avoid information a guest could misuse (version string)? [Ambiguity, contracts/api.md]
@@ -51,7 +51,7 @@
 ## Content security policy and headers
 
 - [x] CHK029 Does any FR or SC state the CSP requirement? [Resolved: Spec §FR-054, gate test in tasks.md T126]
-- [ ] CHK030 Are the CSP directives specified (at least `script-src` hashes, `object-src`, `base-uri`, `frame-ancestors`, `connect-src` limited to the API origin on owner pages only)? FR-054 fixes `script-src` only; the other directives are still unspecified. [Gap, Spec §FR-054, ADR 0018]
+- [x] CHK030 Are the CSP directives specified (at least `script-src` hashes, `object-src`, `base-uri`, `frame-ancestors`, `connect-src` limited to the API origin on owner pages only)? [Resolved: Spec §FR-054 lists all directives]
 - [x] CHK031 Is the fallback documented when the hash list cannot fit (`unsafe-inline` for guest pages only, owner pages stay strict, recorded as residual risk)? [Clarity, ADR 0018]
 - [ ] CHK032 Are other response headers specified (HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`)? [Gap, ASVS L1]
 - [ ] CHK033 Is the "no `dangerouslySetInnerHTML`" lint rule recorded as a requirement with a check, not only as a mitigation row? [Ambiguity, plan.md Threat model]
@@ -68,5 +68,5 @@
 
 ## Notes
 
-- Ticked: 22 of 40. Gaps (18): CHK007 to CHK009, CHK012 to CHK015, CHK021 to CHK024, CHK028, CHK030, CHK032 to CHK033, CHK038 to CHK040.
-- Highest-risk gaps now: callback `state` and PKCE validation (CHK012), other CSP directives (CHK030), uniform 401 body (CHK009), request type rules (CHK021). CHK005, CHK006 and CHK029 are closed by FR-035, FR-055 and FR-054.
+- Ticked: 26 of 40. Gaps (14): CHK008, CHK013 to CHK015, CHK021 to CHK024, CHK028, CHK032 to CHK033, CHK038 to CHK040.
+- Highest-risk gaps now: field-level request type rules (CHK021), required claims such as `sub` (CHK008), rate limit number (CHK022), other response headers (CHK032). CSP, `client_id`, JWKS, leeway, uniform 401 and callback `state` are closed by FR-054, FR-035, FR-055, FR-061.
