@@ -31,7 +31,8 @@ CASE = {"G-top": {"text": "Rate-ratio claim.", "supportedBy": "Sn-ev",
 OPEN = {"id": "D-1", "type": "rebutting", "target": "G-top", "status": "open", "reason": "Toy reason."}
 
 
-def assemble(tmp_path, k, m, b, spreads=(0, 0.2, 0.4), cell=FAIL_CELL, case=CASE, defeaters=(), drop_city=False):
+def assemble(tmp_path, k, m, b, spreads=(0, 0.2, 0.4), cell=FAIL_CELL, case=CASE, defeaters=(), drop_city=False,
+             threshold=THRESHOLD):
     inputs = yaml.safe_load((ROOT / "data/inputs.yaml").read_text())
     phoenix = inputs["cities"]["phoenix"]
     phoenix["miles_m"]["value"] = m
@@ -40,7 +41,7 @@ def assemble(tmp_path, k, m, b, spreads=(0, 0.2, 0.4), cell=FAIL_CELL, case=CASE
     if drop_city:
         del inputs["cities"]["phoenix"]
     res = {"run_id": "miles-0001", "status": "ok",
-           "params": {"ref": "release", "threshold": THRESHOLD, "spreads": list(spreads), "mu_sd": 1,
+           "params": {"ref": "release", "threshold": threshold, "spreads": list(spreads), "mu_sd": 1,
                       "tau_scale": 0.5, "seed": 1},
            "claims": {"phoenix.any_injury": {f"{s:g}": cell for s in spreads}}}
     for name, doc in (("case", case), ("defeaters", list(defeaters)), ("results", res), ("inputs", inputs)):
@@ -194,3 +195,18 @@ def test_missing_city_in_inputs_exits_non_zero_naming_the_city(tmp_path):
 def test_c_is_zero_when_the_approximation_already_meets_the_criterion(tmp_path):
     # the hierarchical run says the criterion fails; the closed form (no pooling) says it holds already
     assert leaf(tmp_path, k=10, m=10, b=2.0)["miles_needed"]["value"] == 0
+
+
+def test_threshold_just_below_the_sigma_limit_is_b_not_a_hang(tmp_path):
+    # Phi(-ln(r/b)/sigma) is 0.913000 here; the threshold 0.9129 is just under it, so (b) misses it and the search never meets
+    assert leaf(tmp_path, k=7, m=10, b=1.0, spreads=(0.3,), threshold=0.9129)["not_attainable"] == B
+
+
+def test_threshold_near_one_terminates_with_one_answer(tmp_path):
+    leaf_ = leaf(tmp_path, k=2, m=1, b=3.5, spreads=(0,), threshold=0.999999)
+    only_one(leaf_)
+
+
+def test_huge_miles_terminates_with_one_answer(tmp_path):
+    leaf_ = leaf(tmp_path, k=400000, m=1000000, b=1.0, spreads=(0.3,), threshold=0.9999)
+    only_one(leaf_)
