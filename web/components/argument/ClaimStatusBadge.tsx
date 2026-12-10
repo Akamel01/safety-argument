@@ -13,6 +13,7 @@ const V = {
   error: { Icon: CircleHelp, word: copy["common.status.unavailable"].text },
 } as const;
 export type ClaimStatus = keyof typeof V;
+export const claimStatusWord = (status: ClaimStatus) => V[status].word;
 
 export function ClaimStatusBadge({ status }: { status: ClaimStatus }) {
   const { Icon, word } = V[status];

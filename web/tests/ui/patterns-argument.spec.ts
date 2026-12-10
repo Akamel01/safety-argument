@@ -19,6 +19,7 @@ const narrow = (page: Page) => page.viewportSize()!.width <= 719;
 
 test("patterns-argument.tab-order: view switch, then each claim node, then the detail panel, each with a focus ring", async ({ page }) => {
   await page.goto(`${GSN}?claim=G-phx-any`);
+  await expect(live(page)).toContainText("GSN view"); // hydrated: the Show more buttons have been measured
   const expected = await page.evaluate(() => {
     const vis = (e: Element) => (e as HTMLElement).offsetParent !== null;
     const pick = (sel: string) => [...document.querySelectorAll(sel)].filter(vis);
@@ -71,10 +72,10 @@ test("patterns-argument.undeveloped: undeveloped branches are collapsed and mark
     await expect(li.locator(".node").first()).toContainText("Undeveloped");
     await expect(li.locator(".node svg").first()).toBeVisible();
     await expect(li.locator("ul")).toHaveCount(0);
-    await expect(li.locator("button[aria-expanded]")).toHaveCount(0);
+    await expect(li.locator("button[aria-controls]")).toHaveCount(0);
   }
   const dev = page.locator('.tree li:has(> .node a[data-claim-id="G-inservice"])');
-  const toggle = dev.locator("> .node button[aria-expanded]");
+  const toggle = dev.locator("> .node button[aria-controls]");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(link(page, "G-phx-any")).toBeVisible();
   await toggle.click();
@@ -137,7 +138,7 @@ for (const [name, path] of [["gsn", GSN], ["cae", CAE]] as const) {
     expect(ids).toEqual(IDS);
     // nesting is real <ul><li>, not role=tree; a child list sits inside its parent's <li>
     expect(await page.locator(".tree [role=tree]").count()).toBe(0);
-    expect(await page.locator('.tree li:has(> .node a[data-claim-id="G-top"]) > ul li:has(> .node a[data-claim-id="G-phx-any"])').count()).toBe(1);
+    expect(await page.locator('.tree li:has(> .node a[data-claim-id="G-top"]) ul li:has(> .node a[data-claim-id="G-phx-any"])').count()).toBe(1);
     const blocks = await page.locator(".tree .tag").allTextContents();
     if (name === "cae") {
       expect(blocks.length).toBeGreaterThan(0);
