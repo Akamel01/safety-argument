@@ -17,6 +17,7 @@ import { MARK_STATES } from "@/components/ui/marks";
 import { Notice } from "@/components/ui/Notice";
 import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { copy } from "@/copy";
+import { DataPatterns } from "./DataPatterns";
 
 const G = ({ id, children }: { id: string; children: ReactNode }) => (
   <div className="g" data-g={id}>
@@ -110,6 +111,8 @@ export default function Gallery() {
         <G id="SourceLink.primary"><SourceLink cite="Kusano et al. 2025" locator="Table 4" url="https://arxiv.org/abs/2505.01515" /></G>
         <G id="SourceLink.secondary"><SourceLink cite="UL 4600" locator="Clause 8" url="https://example.org/standard" secondary /></G>
       </S>
+
+      <DataPatterns />
     </div>
   );
 }

@@ -13,5 +13,6 @@ import { auth } from "./auth";
 import { standards } from "./standards";
 import { state } from "./state";
 import { shell } from "./shell";
+import { data } from "./data";
 
-export const copy = { ...common, ...home, ...argument, ...claim, ...confidence, ...methodology, ...sources, ...owner, ...run, ...draft, ...auth, ...standards, ...state, ...shell } as const;
+export const copy = { ...common, ...home, ...argument, ...claim, ...confidence, ...methodology, ...sources, ...owner, ...run, ...draft, ...auth, ...standards, ...state, ...shell, ...data } as const;
