@@ -24,12 +24,16 @@ def load() -> Settings:
     client_ids = frozenset(c.strip() for c in env.get("AUTH_CLIENT_IDS", "").split(",") if c.strip())
     if not (owner_sub and issuer and audience and client_ids):
         raise ConfigMissing("OWNER_SUB, AUTH_ISSUER, AUTH_AUDIENCE and AUTH_CLIENT_IDS must be set")
+    dev = env.get("API_ENV") == "dev"
+    jwks_url = env.get("AUTH_JWKS_URL") or issuer.rstrip("/") + "/.well-known/jwks.json"
+    if not (dev or jwks_url.startswith("https://")):
+        raise ConfigMissing("the JWKS URL must be https (plain http only with API_ENV=dev)")
     return Settings(
         owner_sub=owner_sub,
         issuer=issuer,
         audience=audience,
         client_ids=client_ids,
-        jwks_url=env.get("AUTH_JWKS_URL") or issuer.rstrip("/") + "/.well-known/jwks.json",
+        jwks_url=jwks_url,
         site_origin=env.get("SITE_ORIGIN") or None,
-        dev=env.get("API_ENV") == "dev",
+        dev=dev,
     )

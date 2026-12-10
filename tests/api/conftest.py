@@ -108,8 +108,9 @@ def app(jwks, clock, effects):
 
     @router.post("/probe")
     async def post_probe(request: Request):
+        size = len(await request.body())  # read first: a 413 must fire before the handler does anything
         effects.append("post")
-        return {"size": len(await request.body())}
+        return {"size": size}
 
     class Item(BaseModel):
         name: str
@@ -121,8 +122,9 @@ def app(jwks, clock, effects):
 
     @router.put("/probe")
     async def put_probe(request: Request):
+        size = len(await request.body())  # read first: a 413 must fire before the handler does anything
         effects.append("put")
-        return {"size": len(await request.body())}
+        return {"size": size}
 
     @router.get("/probe/{n}")
     def get_probe_n(n: int):

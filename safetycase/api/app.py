@@ -22,6 +22,7 @@ def create_app(
         s = config.load()
     except config.ConfigMissing:
         s = None  # auth itself fails closed with 503; CORS simply allows no origin
+    app.add_middleware(errors.BodyLimit)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[s.site_origin] if s and s.site_origin else [],
