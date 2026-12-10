@@ -8,8 +8,8 @@ Read by every idea-to-production stage. Change it only through a job, with the d
 - Papyrus project: yes
 
 ## Gate
-- Command: `pending: ticket 0` (`scripts/gate.sh fast|full`)
-- CI path: the orchestrator runs `scripts/gate.sh` on the box (Actions billing-blocked; box-ci does not cover this repo yet). Public repos get free Actions minutes, so try Actions first at ticket 0.
+- Command: `scripts/gate.sh fast|full|slow` (live since ticket 00, PR #46). `GATE_SKIP` is local only; CI refuses it.
+- CI path: GitHub Actions `.github/workflows/gate.yml` runs `scripts/gate.sh full` on every PR (public repo, free minutes). The box runs `slow` (model) and preview.
 - Branch protection: pending: ticket 0 (public repo, so it is available)
 
 ## Environments and deploy

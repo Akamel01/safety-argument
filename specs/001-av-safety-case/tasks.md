@@ -54,7 +54,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 - [x] T008 Create the Next static-export stub: `web/package.json`, `web/next.config.ts` (`output: 'export'`), `web/tsconfig.json`, `web/eslint.config.mjs` (`react/no-danger` is an error), `web/app/layout.tsx`, `web/app/page.tsx` listing the claim ids read from `web/data/snapshot.json`. Satisfies: none (infrastructure; see Why).
 - [x] T010 Write failing `tests/test_deploy_stub.py` (S2 integration) first: the hash recorded by the stub deploy equals the sha256 of the `snapshot.json` it serves. Satisfies: FR-063.
 - [x] T196 Create the stub deploy to Workers: `web/wrangler.jsonc` (Worker `safety-argument`, static assets `./out`) and `deploy/stub-deploy.sh` (honours `SAFETY_DEPLOY_CMD`; copies `out/` to a temp dir; records and returns the sha256 of `snapshot.json`). Satisfies: FR-063.
-- [ ] T011 Orchestrator: update `docs/i2p/FACTORY.md` Gate and CI path lines to `scripts/gate.sh fast|full|slow` and Actions; mark the commands in `specs/001-av-safety-case/quickstart.md` live; record the red run then the green run on the ticket (Constitution V). Branch protection is then enabled by the operator or orchestrator. Satisfies: none (infrastructure; see Why).
+- [x] T011 Orchestrator: update `docs/i2p/FACTORY.md` Gate and CI path lines to `scripts/gate.sh fast|full|slow` and Actions; mark the commands in `specs/001-av-safety-case/quickstart.md` live; record the red run then the green run on the ticket (Constitution V). Branch protection is then enabled by the operator or orchestrator. Satisfies: none (infrastructure; see Why).
 
 ### Ticket 01: UI prototype half of ticket 0 (U6): fixture shell with a ?state= switch per matrix cell
 
