@@ -171,3 +171,46 @@ def test_open_defeater_on_a_deeper_strategy_propagates_to_the_root(tmp_path):
 def test_missing_results_for_a_rate_ratio_claim_fails(tmp_path):
     r, _ = run_assemble(tmp_path, leaf_case(), results())
     assert r.returncode == 1 and "phoenix.injury" in r.stderr
+
+
+# Undeveloped or empty comes first, for every claim type: good results cannot rescue a rate-ratio claim
+def test_undeveloped_rate_ratio_claim_is_unsupported_despite_good_results(tmp_path):
+    case = {"G-top": {"text": "Claim.", "undeveloped": True, **RR}}
+    assert top(tmp_path, case, results(phoenix_injury=OK))["status"] == "unsupported"
+
+
+def test_undeveloped_rate_ratio_claim_needs_no_results(tmp_path):
+    case = {"G-top": {"text": "Claim.", "undeveloped": True, **RR}}
+    assert top(tmp_path, case, results())["status"] == "unsupported"
+
+
+def test_rate_ratio_claim_with_empty_support_set_is_unsupported_despite_good_results(tmp_path):
+    case = {"G-top": {"text": "Claim.", **RR}}
+    c = top(tmp_path, case, results(phoenix_injury=OK))
+    assert c["status"] == "unsupported" and "causes" not in c
+
+
+def test_undeveloped_rate_ratio_claim_with_open_defeater_lists_it(tmp_path):
+    case = {"G-top": {"text": "Claim.", "undeveloped": True, **RR}}
+    c = top(tmp_path, case, results(phoenix_injury=OK), [defeater("G-top")])
+    assert c["status"] == "unsupported" and c["causes"] == [{"defeater": "D-1"}]
+
+
+# Pinned: a strategy supported only by evidence supports no claim, so the claim above it is unsupported
+def test_strategy_supported_only_by_evidence_leaves_claim_unsupported(tmp_path):
+    case = {"G-top": {"text": "Claim.", "supportedBy": "S-arg"},
+            "S-arg": {"text": "Strategy.", "x-cae-block": "decomposition", "supportedBy": "Sn-ev"},
+            "Sn-ev": {"text": "Evidence."}}
+    assert top(tmp_path, case, results())["status"] == "unsupported"
+
+
+# Results without a threshold or spreads cannot decide a rate-ratio claim: fail, never guess
+@pytest.mark.parametrize("field, value", [("threshold", None), ("spreads", None), ("spreads", [])])
+def test_results_missing_threshold_or_spreads_fail_clearly(tmp_path, field, value):
+    res = results(phoenix_injury=OK)
+    if value is None:
+        del res["params"][field]
+    else:
+        res["params"][field] = value
+    r, _ = run_assemble(tmp_path, leaf_case(), res)
+    assert r.returncode == 1 and field in r.stderr
