@@ -18,7 +18,7 @@ def build(catalogue, refs):
         row = {"clause": c["clause"], "title": c["title"], "level": c["level"],
                **cited.get(key, {"addresses": [], "partial": [], "gap": []}), "source": None}
         if c["level"] == "SECONDARY":
-            row["source"] = {"cite": f"{c['standard_title']}, {c['edition']}", "locator": f"clause {c['clause']}",
-                             "url": c["source_url"]}
+            row["source"] = {"cite": f"{c['standard_title']}, {c['edition']}; {c['source_note']}",
+                             "locator": f"clause {c['clause']}", "url": c["source_url"]}
         out.setdefault(c["standard"], {"rows": []})["rows"].append(row)
     return out

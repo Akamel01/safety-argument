@@ -5,7 +5,8 @@ import yaml
 
 DEFAULT = Path(__file__).resolve().parents[2] / "data" / "standards.yaml"
 REQUIRED = ("standard_title", "edition", "clause", "title", "source_url", "level")
-OPTIONAL = ("edition_note", "licence_note")  # no field may hold clause text (FR-050): unknown fields are refused
+# no field may hold clause text (FR-050): unknown fields are refused; source_note: what a SECONDARY title rests on
+OPTIONAL = ("edition_note", "licence_note", "source_note")
 LEVELS = ("P", "OP", "TOC", "SECONDARY")
 EDITION_NOTE = "Ed. 3 numbering to be confirmed"  # FR-051, the UL 4600 marker
 NOTICE = "illustrative trace, not a conformance assessment"
@@ -34,5 +35,7 @@ def load(path=DEFAULT):
             raise ValueError(f"{path}: {key}: key must be <standard>:<clause> with this entry's clause {e['clause']!r}")
         if std == "ul4600" and e.get("edition_note") != EDITION_NOTE:
             raise ValueError(f"{path}: {key}: UL 4600 entries carry edition_note {EDITION_NOTE!r} (FR-051)")
+        if e["level"] == "SECONDARY" and not e.get("source_note"):
+            raise ValueError(f"{path}: {key}: a SECONDARY row needs a source_note (FR-048)")
         out[key] = {"standard": std, **e}
     return out

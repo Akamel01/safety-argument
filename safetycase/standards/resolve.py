@@ -28,3 +28,11 @@ def violations(case, defeaters, catalogue):
         if r.get("level") != c["level"]:
             out.append((eid, f"x-std {key}: level {r.get('level')!r} must equal the catalogue level {c['level']!r}"))
     return out
+
+
+def missing(case, defeaters):
+    """Ids that FR-045 says must carry an x-std and have none: claims, strategies, SPIs and defeaters."""
+    need = [i for i, e in case.items() if isinstance(e, dict) and (i.startswith(("G-", "CG-", "S-")) or "x-spi" in e)]
+    need += [d["id"] for d in defeaters if isinstance(d, dict) and "id" in d]
+    has = {eid for eid, _ in refs(case, defeaters)}
+    return [i for i in need if i not in has]

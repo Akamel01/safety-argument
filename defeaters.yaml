@@ -1,5 +1,11 @@
 # Named defeaters (T052, FR-027). Types, targets, statuses and reasons are operator-owned: approvals/T054-case-text.md.
 - id: D-benchmark-like-for-like
+  x-std:
+    - {"standard": "ul4600", "clause": "5.5", "title": "Accepted risks", "relation": "addresses", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "6.4", "title": "Risk evaluation", "relation": "partial", "level": "TOC"}
+    - {"standard": "gsn3", "clause": "1:6", "title": "Dialectic Extension", "relation": "addresses", "level": "P"}
+    - {"standard": "iso34502", "clause": "Annex L", "title": "Sufficiency of traffic data to develop parameter ranges", "relation": "partial", "level": "TOC"}
+    - {"standard": "uksosp", "clause": "10", "title": "Draft principle 10: account for the territory", "relation": "partial", "level": "P"}
   type: undercutting
   target: S-inservice
   status: residual
@@ -9,6 +15,12 @@
     Table 4 narrows the gap, and the benchmark spread set and the Scanlon et al. 2024 static benchmark test the
     sensitivity, but a full match is not shown. Accepted as a residual doubt.
 - id: D-vru-risk-transfer
+  x-std:
+    - {"standard": "ul4600", "clause": "5.5", "title": "Accepted risks", "relation": "addresses", "level": "TOC"}
+    - {"standard": "gsn3", "clause": "1:6", "title": "Dialectic Extension", "relation": "addresses", "level": "P"}
+    - {"standard": "ul4600", "clause": "7.5", "title": "Vulnerable road user interaction", "relation": "partial", "level": "TOC"}
+    - {"standard": "uksosp", "clause": "6", "title": "Draft principle 6: improve road safety in Great Britain for all", "relation": "partial", "level": "P"}
+    - {"standard": "uksosp", "clause": "7", "title": "Draft principle 7: interact safely with all road users, particularly vulnerable road users", "relation": "partial", "level": "P"}
   type: rebutting
   target: G-inservice
   status: residual
@@ -18,6 +30,13 @@
     all-locations counts and the fleet's per-city VRU share from the NHTSA SGO reports. The per-city comparison
     stays a recorded gap (operator, 2026-12-08).
 - id: D-negligent-driving
+  x-std:
+    - {"standard": "gsn3", "clause": "1:6", "title": "Dialectic Extension", "relation": "addresses", "level": "P"}
+    - {"standard": "ul4600", "clause": "5.3", "title": "Claim and argument sufficiency", "relation": "partial", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "6.4", "title": "Risk evaluation", "relation": "partial", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "8.6", "title": "Planning", "relation": "partial", "level": "TOC"}
+    - {"standard": "uksosp", "clause": "1", "title": "Draft principle 1: traffic laws and the Highway Code", "relation": "partial", "level": "P"}
+    - {"standard": "uksosp", "clause": "6", "title": "Draft principle 6: improve road safety in Great Britain for all", "relation": "partial", "level": "P"}
   type: rebutting
   target: G-behav
   status: open
