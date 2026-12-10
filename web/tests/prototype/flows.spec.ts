@@ -43,6 +43,7 @@ test("J-2 headline on a phone: first screen needs no scrolling (2 steps, 1 is a 
     main.getByText(DISCLAIMER),
     main.getByRole("link", { name: "Open the argument" }),
   ]) {
+    await expect(el).toBeVisible(); // boundingBox does not wait, and hydration may swap the prerendered nodes
     const box = await el.boundingBox();
     expect(box, "element on first screen").not.toBeNull();
     expect(box!.y + box!.height).toBeLessThanOrEqual(usable);
