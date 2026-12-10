@@ -76,12 +76,18 @@ def add_leaves(claims, rate_ratio, inputs, results):
                 leaf["miles_note"] = miles.MET_AT_ZERO
 
 
-def vru(inputs):
+def _hand_made(node):
+    return isinstance(node, dict) and isinstance(node.get("value"), dict) and node["value"].get("hand_made") is True
+
+
+def vru(inputs, release=False):
     """FR-018, FR-062: per-city fleet VRU share from the SGO fixture; the hub's all-locations VRU counts per group,
-    each as the hub page shows it, plus their total with a locator that states the sum (the page shows no total)."""
+    each as the hub page shows it, plus their total with a locator that states the sum (the page shows no total).
+    Issue #72: a release build leaves hand-made rows out; `cities_state` tells the UI which case it is in."""
     section = sgo.vru_section(inputs, inputs["sgo_fixture"]["value"]["path"])
     cities = {}
-    for name, c in section["per_city"].items():
+    hand = _hand_made(inputs["sgo_fixture"])
+    for name, c in ({} if release and hand else section["per_city"]).items():
         src = _src(c["source"])
         cities[name] = {"fleet_vru_share": {"value": c["share"], "source": src},
                         "vru_crashes": {"value": c["vru"], "source": src},
@@ -97,7 +103,8 @@ def vru(inputs):
             raise ValueError(f"vru_hub.*: the {key} groups cite different sources; cannot total them under one")
         hub[key] = {"value": sum(v[key]["value"] for v in groups.values()),
                     "source": {**srcs[0], "locator": f"sum of the {rows} rows, {srcs[0]['locator']}"}}
-    return {"cities": cities, "hub": hub}
+    state = "not_available_in_release" if release and hand else "test_fixture" if hand else "real"
+    return {"cities": cities, "cities_state": state, "hub": hub}
 
 
 def sources_of(node):
@@ -129,9 +136,20 @@ def _release():
         return "unreleased"  # FR-056: no release tag exists yet
 
 
+BASELINE_PIN = Path(__file__).resolve().parents[1] / "data/runs/BASELINE"
+
+
 def assemble(case_path, results_path, inputs_path, release=None):
+    """`release` (a tag) switches release mode on (#72, ADR 0015): hand-made inputs are left out, results must carry
+    a commit_sha, and the pinned baseline run is refused (it is for development and CI only)."""
     case, defeaters = loader.load(case_path)
     results = json.loads(Path(results_path).read_text())
+    if release is not None:
+        if not results.get("commit_sha"):
+            raise ValueError(f"{results_path}: a release build needs meta.commit_sha; the results have no commit_sha")
+        if BASELINE_PIN.exists() and results.get("run_id") == BASELINE_PIN.read_text().strip():
+            raise ValueError(f"{results_path}: run {results['run_id']} is the pinned baseline (data/runs/BASELINE), "
+                             "for development and CI only; a release build refuses it")
     if (status := results.get("status")) != "ok":  # FR-059: nothing is derived from a failed or unmarked run
         raise ValueError(f"{results_path}: run {results.get('run_id')} has status {status!r}, not 'ok'; refusing")
     if not isinstance(results.get("run_id"), str) or not results["run_id"]:  # FR-012: every output carries a run_id
@@ -153,7 +171,9 @@ def assemble(case_path, results_path, inputs_path, release=None):
     claims = claim_status.compute(elements, rate_ratio, defeaters, results)
     inputs = inputs_loader.load(inputs_path)  # raises, naming the path, on a value without a source (FR-012)
     add_leaves(claims, rate_ratio, inputs, results)
-    section = vru(inputs)
+    section = vru(inputs, release is not None)
+    if release is not None:  # nothing hand-made reaches the output, not even as a listed source
+        inputs = {k: v for k, v in inputs.items() if not _hand_made(v)}
     led = ledger.build(defeaters, case)
     return {
         "meta": {

@@ -77,6 +77,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "cities_state": {
+          "description": "Issue #72: `test_fixture` = cities come from the hand-made SGO fixture (development and CI builds; the UI labels them a test fixture); `not_available_in_release` = a release build left them out, `cities` is empty; `real` = cities come from real data.",
+          "enum": ["real", "test_fixture", "not_available_in_release"]
+        },
         "cities": {
           "type": "object",
           "additionalProperties": {

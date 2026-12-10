@@ -173,6 +173,7 @@ export type Snapshot = {
 };
   "odd": OddMatrix;
   "vru": {
+  "cities_state"?: "real" | "test_fixture" | "not_available_in_release";
   "cities"?: {
   [key: string]: {
   "fleet_vru_share": SourcedValue;
