@@ -11,7 +11,7 @@ const browsers = {
 };
 
 export default defineConfig({
-  testDir: "./tests/e2e",
+  testDir: "./tests",
   // the gate builds first; the static export is served as-is
   webServer: {
     command: "python3 -m http.server 3100 --directory out",
