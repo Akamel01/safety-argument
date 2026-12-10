@@ -1,4 +1,4 @@
-"""safetycase command line. `run` and `diff` land in later tickets."""
+"""safetycase command line. `diff` lands in a later ticket."""
 import argparse
 import json
 import sys
@@ -52,6 +52,12 @@ def sgo_cmd(args):
     return 0
 
 
+def run_cmd(args):
+    from safetycase.model import run  # imported here: the other subcommands never load the model stack
+
+    return run.main(args)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="safetycase")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -70,7 +76,11 @@ def main(argv=None):
     g.add_argument("--inputs", default="data/inputs.yaml")
     g.add_argument("--csv")
     g.set_defaults(fn=sgo_cmd)
-    for name in ("run", "diff"):
-        sub.add_parser(name).set_defaults(fn=lambda _: print("not implemented") or 2)
+    r = sub.add_parser("run")
+    r.add_argument("--params", required=True)
+    r.add_argument("--inputs", default="data/inputs.yaml")
+    r.add_argument("--results-dir", default="results")
+    r.set_defaults(fn=run_cmd)
+    sub.add_parser("diff").set_defaults(fn=lambda _: print("not implemented") or 2)
     args, _ = p.parse_known_args(argv)  # run/diff take flags later; ignore them for now
     sys.exit(args.fn(args))

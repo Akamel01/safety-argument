@@ -31,6 +31,8 @@ def as_list(v):  # case.yaml allows a bare id or a list; the schema wants a list
 def assemble(case_path, results_path):
     case = load_case(case_path)
     results = json.loads(Path(results_path).read_text())
+    if (status := results.get("status", "ok")) != "ok":  # FR-059: nothing is derived from a failed run
+        raise ValueError(f"{results_path}: run {results.get('run_id')} is '{status}'; refusing to assemble")
     elements = [
         {
             "id": i,
