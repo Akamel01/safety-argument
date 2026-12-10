@@ -11,5 +11,5 @@ def test_two_default_runs_are_byte_identical(tmp_path):
         rc, rid, secs, f = run_cli(tmp_path / f"r{n}", {})
         assert rc == 0
         files.append((rid, f.read_bytes()))
-    note(f"determinism: run_ids {files[0][0]} {files[1][0]}, {len(files[0][1])} bytes, identical {files[0] == files[1]}")
+    note(f"determinism: run_id {files[0][0]},{len(files[0][1])} bytes, identical {files[0] == files[1]}")
     assert files[0] == files[1]
