@@ -11,5 +11,7 @@ export const sources = {
   "sources.col.usedby": { text: "Used by" },
   "sources.col.link": { text: "Link" },
   "sources.notgiven": { text: "Not given" },
-  "sources.usedby.none": { text: "No claim cites it directly" },
+  "sources.usedby.none": { text: "Not cited by a claim or table" },
+  "sources.usedby.odd": { text: "ODD matrix" },
+  "sources.usedby.vru": { text: "VRU comparison" },
 } as const;

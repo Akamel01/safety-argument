@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
-  BRANCHES, CLAIMS, DRAFT, MN, NEW_RUN, RUNS, SOURCES, STANDARDS, THRESHOLDS, RUN_ID, claimById,
+  BRANCHES, CLAIMS, DRAFT, MN, NEW_RUN, RUNS, STANDARDS, THRESHOLDS, RUN_ID, claimById,
 } from "@/lib/fixtures/prototype";
 import { Extreme } from "./Extreme";
 import { Tree } from "./Tree";
@@ -122,38 +122,6 @@ export function ConfidenceView({ extreme }: ViewProps) {
           {unsupported.map((c) => <li key={c.id}><span className="id">{c.id}</span> {c.milesNeeded} <Fx /></li>)}
         </ul>
       </Section>
-    </div>
-  );
-}
-
-export function MethodologyView({ extreme }: ViewProps) {
-  return (
-    <div className="page">
-      <h1>Methodology</h1>
-      <Extreme on={extreme} />
-      <Section title="Model specification"><p>A hierarchical Bayesian rate-ratio model per city and outcome. Events are Poisson in rider-only miles; the benchmark enters as a spread set.</p><pre className="code" tabIndex={0}>{"RR[c,o] = (events[c,o] / miles[c]) / benchmark[c,o]"}</pre></Section>
-      <Section title="Priors"><p>Prior sd of mu and the half-normal scale of tau are set by the published run. <Fx /></p></Section>
-      <Section title="Acceptance rule"><p>A claim is supported when P(RR &lt; 1) meets the threshold for every spread.</p></Section>
-      <Section title="Benchmark spread set"><p>Low, central and high benchmark.</p></Section>
-      <Section title="Sources"><ul className="plain">{SOURCES.map((s) => <li key={s.id}><SourceLink url={s.url}>{s.cite}</SourceLink></li>)}</ul></Section>
-    </div>
-  );
-}
-
-export function SourcesView({ extreme }: ViewProps) {
-  return (
-    <div className="page">
-      <h1>Sources</h1>
-      <p className="mute">Marked secondary: the standard is paywalled and was not read in full.</p>
-      <ul className="plain srcs">
-        {SOURCES.map((s) => (
-          <li key={s.id}>
-            <SourceLink url={s.url}>{s.cite}</SourceLink>{" "}
-            <span className="mute">{s.locator || "Not given"}</span> {s.secondary ? <span className="tag">secondary</span> : null}
-          </li>
-        ))}
-      </ul>
-      <Extreme on={extreme} />
     </div>
   );
 }
@@ -295,8 +263,6 @@ export const VIEWS: Record<string, (p: ViewProps) => ReactNode> = {
   "argument-cae": (p) => <ArgumentView variant="cae" extreme={p.extreme} />,
   claim: ClaimView,
   confidence: ConfidenceView,
-  methodology: MethodologyView,
-  sources: SourcesView,
   standards: StandardsView,
   "owner-panel": OwnerPanelView,
   "owner-run": OwnerRunView,

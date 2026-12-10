@@ -40,7 +40,7 @@ export function MethodologyPage({ model }: { model: MethodologyModel }) {
       <div className="prose">
         <Sec id="model">
           <p>{copy["methodology.model.intro"].text}</p>
-          <Formula prefix="methodology.model.formula" lines={6} />
+          <Formula prefix="methodology.model.formula" lines={7} />
           <p>{copy["methodology.model.sampler"].text}</p>
         </Sec>
         <Sec id="data">
@@ -88,11 +88,12 @@ export function MethodologyPage({ model }: { model: MethodologyModel }) {
           ) : (
             <NoParams />
           )}
-          <p>{copy["methodology.spreads.zero"].text}</p>
         </Sec>
         <Sec id="miles">
           <p>{copy["methodology.miles.intro"].text}</p>
-          <Formula prefix="methodology.miles.formula" lines={4} />
+          <Formula prefix="methodology.miles.formula" lines={6} />
+          <p>{copy["methodology.miles.order"].text}</p>
+          <p>{copy["methodology.miles.zero"].text}</p>
           <p>{copy["methodology.miles.approx"].text}</p>
           <p>{copy["methodology.miles.note"].text}</p>
         </Sec>

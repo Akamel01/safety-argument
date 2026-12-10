@@ -9,6 +9,7 @@
 .isec h2{font-size:var(--font-size-md);margin-bottom:var(--space-2);overflow-wrap:anywhere;scroll-margin-top:var(--space-6)}
 .isec h2:focus-visible{outline:var(--border-width-thick) solid var(--color-accent-default);outline-offset:var(--space-1)}
 .isec p{overflow-wrap:anywhere}
+.isec p+p,.isec .formula+p,.isec .stable+p,.isec ul+p{margin-top:var(--space-3)}
 .isec .formula{margin:var(--space-3) 0;max-width:100%}
 .isec .srclink{overflow-wrap:anywhere}
 .mute{color:var(--color-text-secondary)}
@@ -16,6 +17,8 @@
 .stable caption{text-align:left;padding:var(--space-2) 0;color:var(--color-text-secondary)}
 .stable th,.stable td{text-align:left;vertical-align:top;padding:var(--space-2) var(--space-3);border-bottom:var(--border-width) solid var(--color-border-default);overflow-wrap:anywhere}
 .stable.spreads{width:auto}
+.stable.spreads caption{white-space:nowrap}
+.sources .uid{display:inline-block;white-space:nowrap}
 .info-sources .notice{margin:var(--space-3) 0}
 .info-sources .stable{margin-top:var(--space-3)}
 .sources cite{font-style:normal;font-weight:var(--font-weight-medium)}
@@ -25,6 +28,7 @@
  .page.info{display:block}
  .info .toc{position:static;margin-top:var(--space-4)}
  .toc ul{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
+ .sources caption{display:block;width:100%}
  .sources,.sources tbody,.sources tr,.sources td{display:block;width:100%}
  .sources thead{position:absolute;width:var(--border-width);height:var(--border-width);overflow:hidden;clip:rect(0 0 0 0)}
  .sources tr{padding:var(--space-3) 0;border-bottom:var(--border-width) solid var(--color-border-default)}

@@ -6,19 +6,23 @@ import { expect, test, type Page } from "@playwright/test";
 import { copy } from "../../copy";
 
 type Src = { cite: string; locator: string; url: string; secondary: boolean };
-type Leaf = Record<string, { source?: Src } | undefined>;
-type Snap = { meta: { sources?: Src[] }; claims: Record<string, { leaf?: Leaf }> };
+type Snap = { meta: { sources?: Src[] }; claims: Record<string, unknown>; odd: unknown; vru: unknown };
 const IDEAL: Snap = JSON.parse(readFileSync(join(process.cwd(), "data/snapshot.json"), "utf8"));
 const SOURCES = IDEAL.meta.sources!;
 const text = (key: keyof typeof copy) => copy[key].text;
 
-// the claims whose leaf cites this source (events, miles or benchmark), worked out again from the snapshot
+// where a source is cited, worked out again from the snapshot: a source object equal to it inside a claim, the ODD matrix or the VRU block
 const same = (a: Src, b: Src) => a.cite === b.cite && a.locator === b.locator && a.url === b.url;
-const usedBy = (s: Src) =>
-  Object.entries(IDEAL.claims)
-    .filter(([, c]) => ["events", "miles", "benchmark"].some((k) => c.leaf?.[k]?.source && same(c.leaf[k]!.source!, s)))
-    .map(([id]) => id)
-    .sort();
+const cites = (node: unknown, s: Src): boolean => {
+  if (Array.isArray(node)) return node.some((n) => cites(n, s));
+  if (node && typeof node === "object") {
+    const o = node as Record<string, unknown>;
+    return ("cite" in o && "url" in o && same(o as unknown as Src, s)) || Object.values(o).some((v) => cites(v, s));
+  }
+  return false;
+};
+const usedBy = (s: Src) => Object.entries(IDEAL.claims).filter(([, c]) => cites(c, s)).map(([id]) => id).sort();
+const areas = (s: Src) => [cites(IDEAL.odd, s) ? text("sources.usedby.odd") : "", cites(IDEAL.vru, s) ? text("sources.usedby.vru") : ""].filter(Boolean);
 
 const main = (page: Page) => page.locator("main");
 const cell = (page: Page, state: string) => page.locator(`[data-cell="sources.${state}"]`);
@@ -30,6 +34,7 @@ test("sources.ideal: H1, and one row per snapshot source with citation, locator 
   await go(page);
   await expect(cell(page, "ideal")).toBeVisible();
   await expect(main(page).getByRole("heading", { level: 1, name: text("sources.title"), exact: true })).toBeVisible();
+  await expect(main(page).getByText(text("common.disclaimer"), { exact: true })).toBeVisible();
   const table = main(page).getByRole("table", { name: text("sources.caption") });
   for (const k of ["cite", "locator", "usedby", "link"] as const) await expect(table.getByRole("columnheader", { name: text(`sources.col.${k}`), exact: true })).toBeVisible();
   await expect(rows(page)).toHaveCount(SOURCES.length);
@@ -50,11 +55,14 @@ test("sources.ideal: used-by lists the claims that cite each source, linked to t
     const ids = usedBy(s);
     const used = rows(page).nth(i).locator("[data-usedby]");
     await expect(used.locator("a")).toHaveCount(ids.length);
+    for (const area of areas(s)) await expect(used).toContainText(area);
     for (const id of ids) await expect(used.getByRole("link", { name: id, exact: true })).toHaveAttribute("href", `/claims/${id}/`);
-    if (ids.length === 0) await expect(used).toHaveText(text("sources.usedby.none"));
+    if (ids.length === 0 && areas(s).length === 0) await expect(used).toHaveText(text("sources.usedby.none"));
     any += ids.length;
   }
   expect(any, "the toy snapshot has claims that cite sources").toBeGreaterThan(0);
+  expect(SOURCES.some((s) => areas(s).length > 0), "some source backs the ODD matrix or the VRU block").toBe(true);
+  await expect(main(page).getByText(text("sources.usedby.none"))).toHaveCount(SOURCES.filter((s) => usedBy(s).length === 0 && areas(s).length === 0).length);
 });
 
 test("sources.ideal: the secondary tag and its note appear exactly when the snapshot marks a source secondary", async ({ page }) => {
@@ -69,6 +77,15 @@ test("sources.ideal: at 375 each source is a group of labelled lines, not a scro
   await go(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll at 375").toBe(true);
   await expect(main(page).locator(".scroll")).toHaveCount(0);
+  // the caption is a line or two across the page, not one letter per line (it once collapsed to the width of one cell)
+  const cap = main(page).locator("caption");
+  const box = (await cap.boundingBox())!;
+  const line = await cap.evaluate((c) => parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize) * 1.5);
+  expect(box.height, "caption height").toBeLessThan(line * 3);
+  expect(box.width, "caption width").toBeGreaterThan(200);
+  // the used-by ids do not break at their hyphens
+  const ids = await main(page).locator(".uid").evaluateAll((els) => els.filter((e) => e.getClientRects().length > 1).map((e) => e.textContent));
+  expect(ids).toEqual([]);
   const first = rows(page).first();
   await expect(first).toBeVisible();
   // the column labels come back as text before each value

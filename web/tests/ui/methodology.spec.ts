@@ -49,6 +49,8 @@ test("methodology.ideal: the model, the priors and the threshold come from the s
   const rule = section(page, "rule");
   await expect(rule.getByText(fill(text("methodology.rule.threshold"), { threshold: P.threshold! }), { exact: true })).toBeVisible();
   await expect(rule.getByText(text("methodology.rule.close"), { exact: true })).toBeVisible();
+  await expect(rule.getByText(text("methodology.rule.parents"), { exact: true })).toBeVisible();
+  await expect(section(page, "model").getByText(text("methodology.model.sampler"), { exact: true })).toBeVisible();
   await expect(rule.getByRole("region", { name: text("methodology.rule.formula.label") })).toContainText("MCSE");
 });
 
@@ -58,13 +60,21 @@ test("methodology.ideal: the spread set is a table of the snapshot's spreads", a
   await expect(rows).toHaveCount(P.spreads!.length);
   expect(await rows.allInnerTexts()).toEqual(P.spreads!.map(String));
   await expect(section(page, "spreads").getByRole("columnheader", { name: text("data.col.spread") })).toBeVisible();
-  await expect(section(page, "spreads").getByText(text("methodology.spreads.zero"), { exact: true })).toBeVisible();
+  await expect(section(page, "spreads").getByText(text("methodology.spreads.intro"), { exact: true })).toBeVisible();
 });
 
 test("methodology.ideal: miles needed is a planning approximation, and the single-city note case is explained", async ({ page }) => {
   await go(page);
   const miles = section(page, "miles");
   await expect(miles.getByText(text("methodology.miles.approx"), { exact: true })).toBeVisible();
+  // FR-017: the three outcomes in order, the zero-spread case, and no miles for a claim held only by an open defeater
+  await expect(miles.getByText(text("methodology.miles.order"), { exact: true })).toBeVisible();
+  await expect(miles.getByText(text("methodology.miles.zero"), { exact: true })).toBeVisible();
+  const f = await miles.getByRole("region", { name: text("methodology.miles.formula.label") }).innerText();
+  expect(f.indexOf("(a) not attainable at the current rate")).toBeGreaterThanOrEqual(0);
+  expect(f.indexOf("(b) not attainable, benchmark uncertainty dominates")).toBeGreaterThan(f.indexOf("(a)"));
+  expect(f.indexOf("(c) otherwise")).toBeGreaterThan(f.indexOf("(b)"));
+  expect(text("methodology.miles.order")).toContain("open defeater");
   await expect(miles.getByText(text("methodology.miles.note"), { exact: true })).toBeVisible();
   await expect(miles.getByRole("region", { name: text("methodology.miles.formula.label") })).toContainText("Gamma");
   await expect(section(page, "repro").getByText(text("methodology.repro.body"), { exact: true })).toBeVisible();
@@ -174,7 +184,8 @@ test("methodology.prerendered: the static HTML holds the sections, the numbers a
     fill(text("methodology.rule.threshold"), { threshold: P.threshold! }),
     SOURCES[0].url,
   ];
-  for (const t of needles) expect(html, t).toContain(t);
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  for (const t of needles) expect(html, t).toContain(esc(t));
   const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto("/methodology/");

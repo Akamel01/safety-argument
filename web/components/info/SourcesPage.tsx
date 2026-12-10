@@ -13,6 +13,7 @@ export function SourcesPage({ model }: { model: SourcesModel }) {
   return (
     <div className="page wide info-sources">
       <h1>{copy["sources.title"].text}</h1>
+      <p className="illus">{copy["common.disclaimer"].text}</p>
       {model.rows.length === 0 ? (
         <ErrorState variant="sourcesEmpty" />
       ) : (
@@ -41,13 +42,24 @@ export function SourcesPage({ model }: { model: SourcesModel }) {
                     {r.locator.trim() || copy["sources.notgiven"].text}
                   </td>
                   <td role="cell" data-label={label("usedby")} data-usedby>
-                    {r.usedBy.length
-                      ? r.usedBy.map((id) => (
-                          <span key={id} className="uid">
-                            <Link href={`/claims/${id}/`}>{id}</Link>{" "}
+                    {r.usedBy.length || r.areas.length ? (
+                      <>
+                        {r.usedBy.map((id) => (
+                          <span key={id}>
+                            <span className="uid">
+                              <Link href={`/claims/${id}/`}>{id}</Link>
+                            </span>{" "}
                           </span>
-                        ))
-                      : copy["sources.usedby.none"].text}
+                        ))}
+                        {r.areas.map((a) => (
+                          <span key={a}>
+                            <span className="uid">{copy[`sources.usedby.${a}` as const].text}</span>{" "}
+                          </span>
+                        ))}
+                      </>
+                    ) : (
+                      copy["sources.usedby.none"].text
+                    )}
                   </td>
                   <td role="cell" data-label={label("link")} className="surl">
                     <Link href={r.url}>{r.url}</Link>
