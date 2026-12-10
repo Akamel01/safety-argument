@@ -3,14 +3,13 @@ name = "safetycase"
 version = "0.0.0"
 description = "AV safety case tooling (illustrative case on public data)"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pyyaml>=6", "pymc==5.28.5", "arviz==0.23.4", "numpy<2.4"]
+dependencies = ["pyyaml>=6", "jsonschema>=4.26.0", "pymc==5.28.5", "arviz==0.23.4", "numpy<2.4"]
 
 [project.scripts]
 safetycase = "safetycase.cli:main"
 
 [dependency-groups]
 dev = [
-    "jsonschema>=4.26.0",
     "pytest>=8",
     "ruff>=0.8",
 ]

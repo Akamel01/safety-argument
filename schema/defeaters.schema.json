@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://safety-argument.invalid/schema/defeaters.schema.json",
+  "title": "defeaters.yaml (data-model.md, ADR 0016)",
+  "description": "A list of defeaters. The target id must exist in case.yaml: that is checked by safetycase check, not here.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "type", "target", "status", "reason"],
+    "properties": {
+      "id": {"type": "string", "pattern": "^D-"},
+      "type": {"enum": ["rebutting", "undermining", "undercutting"]},
+      "target": {"type": "string", "minLength": 1},
+      "status": {"enum": ["eliminated", "open", "residual"]},
+      "reason": {"type": "string", "pattern": "\\S"},
+      "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "x-std": {"$ref": "#/$defs/std"}
+    }
+  },
+  "$defs": {
+    "std": {
+      "description": "same shape as case.schema.json $defs/std (ADR 0022)",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["standard", "clause", "title", "relation", "level"],
+        "properties": {
+          "standard": {"type": "string", "minLength": 1},
+          "clause": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "relation": {"enum": ["addresses", "partial", "gap"]},
+          "level": {"enum": ["P", "OP", "TOC", "SECONDARY"]}
+        }
+      }
+    }
+  }
+}

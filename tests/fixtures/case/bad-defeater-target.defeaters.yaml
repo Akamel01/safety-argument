@@ -1,0 +1,8 @@
+- id: D-toy
+  type: rebutting
+  target: G-nope
+  status: residual
+  reason: Toy reason.
+  evidence: [Sn-ev]
+  x-std:
+    - {standard: ul4600, clause: "16.2", title: Metric definition, relation: gap, level: TOC}

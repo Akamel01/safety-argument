@@ -649,6 +649,7 @@ version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "arviz" },
+    { name = "jsonschema" },
     { name = "numpy" },
     { name = "pymc" },
     { name = "pyyaml" },
@@ -656,7 +657,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "jsonschema" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -664,6 +664,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "arviz", specifier = "==0.23.4" },
+    { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "numpy", specifier = "<2.4" },
     { name = "pymc", specifier = "==5.28.5" },
     { name = "pyyaml", specifier = ">=6" },
@@ -671,7 +672,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.8" },
 ]
