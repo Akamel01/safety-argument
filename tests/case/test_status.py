@@ -146,15 +146,16 @@ def parent_case(*cities):
     (FAIL, WORSE, "defeated"), (WORSE, WORSE, "defeated"),
 ])
 def test_parent_takes_worst_support(tmp_path, a, b, want):
-    claims = assemble(tmp_path, parent_case("sf", "la"), results(sf_injury=a, la_injury=b))
+    res = results(san_francisco_injury=a, los_angeles_injury=b)
+    claims = assemble(tmp_path, parent_case("san_francisco", "los_angeles"), res)
     assert claims["G-top"]["status"] == want
 
 
 def test_parent_with_undeveloped_branch_is_unsupported(tmp_path):
-    case = parent_case("sf")
-    case["S-arg"]["supportedBy"] = ["G-sf", "G-mon"]
+    case = parent_case("san_francisco")
+    case["S-arg"]["supportedBy"] = ["G-san_francisco", "G-mon"]
     case["G-mon"] = {"text": "Monitoring.", "undeveloped": True}
-    assert top(tmp_path, case, results(sf_injury=OK))["status"] == "unsupported"
+    assert top(tmp_path, case, results(san_francisco_injury=OK))["status"] == "unsupported"
 
 
 def test_open_defeater_on_a_deeper_strategy_propagates_to_the_root(tmp_path):
@@ -170,7 +171,7 @@ def test_open_defeater_on_a_deeper_strategy_propagates_to_the_root(tmp_path):
 # Not a rule line: a rate-ratio claim with no results must not get a silent status
 def test_missing_results_for_a_rate_ratio_claim_fails(tmp_path):
     r, _ = run_assemble(tmp_path, leaf_case(), results())
-    assert r.returncode == 1 and "phoenix.injury" in r.stderr
+    assert r.returncode == 1 and "phoenix.any_injury" in r.stderr
 
 
 # Undeveloped or empty comes first, for every claim type: good results cannot rescue a rate-ratio claim

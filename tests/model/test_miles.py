@@ -79,6 +79,10 @@ def p_lt1(k, m, b, sigma, extra):
     return integrate.quad(f, -12, 12, epsabs=1e-12, epsrel=1e-12, limit=400)[0]
 
 
+def no_miles(c):  # every rate-ratio claim has a leaf (operator, PR #56 Q4); only a failing spread adds miles needed
+    return not {"miles_needed", "not_attainable", "miles_note"} & set(c["leaf"])
+
+
 def only_one(leaf_):
     assert sum(key in leaf_ for key in ("miles_needed", "not_attainable")) == 1
 
@@ -163,7 +167,7 @@ def test_leaf_carries_sourced_inputs(tmp_path):
 def test_open_defeater_only_gets_no_value(tmp_path):
     c = claim(tmp_path, k=10, m=10, b=2.0, cell=OK_CELL, defeaters=[OPEN])
     assert c["status"] == "unsupported" and c["causes"] == [{"defeater": "D-1"}]
-    assert "leaf" not in c
+    assert no_miles(c)
 
 
 def test_failing_criterion_and_open_defeater_still_gets_a_value(tmp_path):
@@ -173,18 +177,18 @@ def test_failing_criterion_and_open_defeater_still_gets_a_value(tmp_path):
 
 def test_supported_claim_gets_no_value(tmp_path):
     c = claim(tmp_path, k=10, m=10, b=2.0, cell=OK_CELL)
-    assert c["status"] == "supported" and "leaf" not in c
+    assert c["status"] == "supported" and no_miles(c)
 
 
 def test_defeated_claim_gets_no_value(tmp_path):
     c = claim(tmp_path, k=24, m=10, b=2.0, cell=WORSE_CELL)
-    assert c["status"] == "defeated" and "leaf" not in c
+    assert c["status"] == "defeated" and no_miles(c)
 
 
 def test_undeveloped_claim_gets_no_value(tmp_path):
     case = {"G-top": {**CASE["G-top"], "undeveloped": True, "supportedBy": None}}
     c = claim(tmp_path, k=2, m=1, b=3.5, case=case)
-    assert c["status"] == "unsupported" and "leaf" not in c
+    assert c["status"] == "unsupported" and no_miles(c)
 
 
 def test_missing_city_in_inputs_exits_non_zero_naming_the_city(tmp_path):

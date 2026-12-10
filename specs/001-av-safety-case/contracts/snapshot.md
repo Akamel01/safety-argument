@@ -7,12 +7,12 @@ One JSON document, validated by `schema/snapshot.schema.json` (own ticket; revie
 |---|---|---|
 | `meta` | `run_id`, `release` tag, `commit_sha`, `built_at`, `sources[]` (cite, locator, url, secondary flag), schema version, `params` (`ref`, `threshold`, `spreads`, `mu_sd`, `tau_scale`, `seed`); the acceptance criterion text renders from `params`, never from case text | FR-012, FR-031, FR-062 |
 | `elements` | Every case element: id, type, text, links, `undeveloped`, `x-` fields, CAE block type on strategies | FR-007 to FR-011 |
-| `claims` | Per claim: status, causes, context ids, evidence ids; rate-ratio leaves add counts, miles, benchmark with source, per spread median, interval, P(RR < 1), P(RR > 1), MCSE, and miles needed or reason. No probability, score or confidence on a non-leaf claim | FR-014 to FR-017, FR-023 |
+| `claims` | Per claim: status, causes, context ids, evidence ids; rate-ratio leaves add counts, miles, benchmark with source, per spread median, interval, P(RR < 1), P(RR > 1), MCSE, the spread's status (supported, unsupported, defeated or too close to call) and, per claim, miles needed or reason. No probability, score or confidence on a non-leaf claim | FR-014 to FR-017, FR-023 |
 | `branches` | Keyed by branch claim id: `m`, `n`, open and residual defeater ids, defeater coverage or `n/a`, warning "no defeaters identified" when n = 0 | FR-022, FR-026 |
 | `ledger` | Every defeater: id, type, target, status, reason, evidence ids | FR-021 |
 | `coverage` | `argument`: leaf claims with evidence / all leaves | FR-024 |
 | `odd` | Matrix over city, road type, time of day, weather, speed band; each cell `covered` or `gap` | FR-025 |
-| `vru` | Per city: fleet VRU-involved crash share from the SGO fixture; all-locations hub counts (human benchmark versus fleet); each value with its source | FR-018, FR-062 |
+| `vru` | Per city: fleet VRU-involved crash share from the SGO fixture; all-locations hub counts per group (pedestrian, cyclist, motorcycle; human benchmark versus fleet) as the hub shows them, plus their total whose source locator states the sum; each value with its source | FR-018, FR-062 |
 | `standards` | See below | FR-045 to FR-053 |
 
 ## `standards` section

@@ -238,6 +238,7 @@ export const dataPatternsFixture = {
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -251,6 +252,7 @@ export const dataPatternsFixture = {
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -264,6 +266,7 @@ export const dataPatternsFixture = {
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           }
         },

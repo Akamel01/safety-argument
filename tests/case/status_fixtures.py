@@ -19,7 +19,7 @@ OK = (0.96875, 0.0078125)  # (P(RR<1), MCSE): 0.96875 - 0.015625 = 0.953125 >= 0
 WORSE = (0.03125, 0.0078125)  # P(RR>1) = 0.96875: the fleet is worse than humans
 FAIL = (0.5, 0.0078125)  # criterion fails, far from the threshold: no label
 
-RR = {"x-rate-ratio": {"city": "phoenix", "outcome": "injury"}}
+RR = {"x-rate-ratio": {"city": "phoenix", "outcome": "any_injury"}}
 
 
 def cell(p_lt1, mcse):
@@ -32,7 +32,8 @@ def results(**by_claim):
     claims = {}
     for key, cells in by_claim.items():
         cells = [cells] * len(SPREADS) if isinstance(cells, tuple) else cells
-        claims[key.replace("_", ".")] = {f"{s:g}": cell(*c) for s, c in zip(SPREADS, cells, strict=True)}
+        name = key.replace("_injury", ".any_injury")
+        claims[name] = {f"{s:g}": cell(*c) for s, c in zip(SPREADS, cells, strict=True)}
     return {"run_id": "status-0001", "status": "ok", "claims": claims,
             "params": {"ref": "release", "threshold": THRESHOLD, "spreads": SPREADS, "mu_sd": 1, "tau_scale": 0.5,
                        "seed": 1}}
