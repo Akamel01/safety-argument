@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # The one gate (Constitution V). Usage: scripts/gate.sh fast|full|slow
 #   fast  ruff, pytest (not slow), tsc, eslint
-#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), gsn2x, assemble, next build (prototype), Playwright, plain next build without the state switch, with no gallery route, deploy stub
+#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), UI gate (matrix, contrast, tokens), gsn2x, assemble, next build (prototype), Playwright, plain next build without the state switch or the gallery route, deploy stub
 #   slow  pytest -m slow; first needs >= 10 GB free on / (box only)
-# The Lighthouse step is a placeholder: it prints "SKIPPED (placeholder, ticket 28)" and passes until ticket 28.
+# The Lighthouse step is a placeholder: it prints "SKIPPED (placeholder, ticket 28)" and passes until ticket 28 (T124),
+# which pins @lhci/cli and runs `npx lhci autorun` against lighthouserc.json (T031 defers it there: no Lighthouse CLI is installed yet).
 # gsn2x check command (research/09, pinned release v4.3.1, exit 1 on errors, warnings pass):
 #   gsn2x -c case.yaml
 # Install: pre-built binary from github.com/jonasthewolf/gsn2x/releases/tag/v4.3.1 (CI does this in gate.yml).
@@ -42,6 +43,7 @@ full() {
   step gitleaks-history gitleaks git . --config .gitleaks.toml --no-banner
   step osv python3 -I scripts/osv_gate.py
   step hubcsv python3 -I scripts/check_no_hub_csv.py
+  step ui python3 -I scripts/ui_gate.py --root . --papyrus matrix contrast tokens
   step gsn2x gsn2x -c case.yaml
   step assemble uv run safetycase assemble --results tests/fixtures/toy-results.json --out web/data/snapshot.json
   step snapshot-public bash -c 'mkdir -p web/public && cp web/data/snapshot.json web/public/snapshot.json'
