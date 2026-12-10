@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://safety-argument.invalid/schema/case.schema.json",
+  "title": "case.yaml (gsn2x-compatible GSN v3 elements; data-model.md, ADR 0003, 0014, 0016)",
+  "description": "A map of element id to element. The id prefix gives the type (G or CG claim, S strategy, Sn or CSn evidence, C context, A assumption, J justification). Closed objects: a mistyped gsn2x key or an unknown x- key fails, because gsn2x ignores them silently. Structured x- values are allowed; gsn2x ignores them and this schema validates them.",
+  "type": "object",
+  "minProperties": 1,
+  "additionalProperties": false,
+  "patternProperties": {
+    "^(CG|G)": {"$ref": "#/$defs/claim"},
+    "^S(?!n)": {"$ref": "#/$defs/strategy"},
+    "^(CSn|Sn)": {"$ref": "#/$defs/evidence"},
+    "^C(?!G|Sn)": {"$ref": "#/$defs/context"},
+    "^A": {"$ref": "#/$defs/plain"},
+    "^J": {"$ref": "#/$defs/plain"}
+  },
+  "$defs": {
+    "idOrList": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      ]
+    },
+    "std": {
+      "description": "x-std (ADR 0022): list of standard references; resolution against data/standards.yaml is a later check (FR-046)",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["standard", "clause", "title", "relation", "level"],
+        "properties": {
+          "standard": {"type": "string", "minLength": 1},
+          "clause": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "relation": {"enum": ["addresses", "partial", "gap"]},
+          "level": {"enum": ["P", "OP", "TOC", "SECONDARY"]}
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string"},
+        "supportedBy": {"$ref": "#/$defs/idOrList"},
+        "inContextOf": {"$ref": "#/$defs/idOrList"},
+        "undeveloped": {"type": "boolean"},
+        "defeated": {"type": "boolean"},
+        "defeatedRelation": {"$ref": "#/$defs/idOrList"},
+        "challenges": {"type": "string"},
+        "classes": {"type": "array", "items": {"type": "string"}},
+        "url": {"type": "string"},
+        "nodeType": {"type": "string"},
+        "acp": {"type": "object"},
+        "rankIncrement": {"type": "integer"},
+        "horizontalIndex": {},
+        "charWrap": {"type": "integer"},
+        "x-note": {"type": "string", "minLength": 1},
+        "x-std": {"$ref": "#/$defs/std"}
+      }
+    },
+    "plain": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "unevaluatedProperties": false
+    },
+    "claim": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "x-rate-ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["city", "outcome"],
+          "properties": {"city": {"type": "string", "minLength": 1}, "outcome": {"type": "string", "minLength": 1}}
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "strategy": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "required": ["x-cae-block"],
+      "properties": {
+        "x-cae-block": {"enum": ["decomposition", "substitution", "concretion", "calculation", "evidence incorporation"]}
+      },
+      "unevaluatedProperties": false
+    },
+    "evidence": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "x-odd": {
+          "description": "ODD cell: dimension -> value (city, road type, time of day, weather, speed band)",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "string", "minLength": 1}
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "context": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {"x-spi": {"enum": ["lagging", "leading"]}},
+      "unevaluatedProperties": false
+    }
+  }
+}

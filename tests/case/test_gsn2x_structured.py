@@ -1,4 +1,4 @@
-"""S1 T199: gsn2x accepts structured x- values (x-std, x-odd, x-rate-ratio). If it does not, the T197 stripped export is needed."""
+"""S1 T199: gsn2x accepts structured x- values (x-std, x-odd, x-rate-ratio); if not, T197 export is needed."""
 import os
 import shutil
 import subprocess

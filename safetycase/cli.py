@@ -3,21 +3,19 @@ import argparse
 import sys
 
 from safetycase import snapshot
-
-PREFIXES = ("CG", "CSn", "G", "Sn", "S", "C", "A", "J")  # gsn2x id prefixes (research/09)
+from safetycase.case import loader, rules
 
 
 def check(args):
-    # ponytail: skeleton check only (parses, ids have a GSN prefix); ticket 08 adds the real rules
     try:
-        case = snapshot.load_case(args.path)
+        case, defeaters = loader.load(args.path)
     except (OSError, ValueError) as e:
         print(f"check: {e}", file=sys.stderr)
         return 1
-    bad = [i for i in case if not i.startswith(PREFIXES)]
-    for i in bad:
-        print(f"check: {i}: id has no GSN prefix", file=sys.stderr)
-    return 1 if bad or not case else 0
+    violations = rules.check(case, defeaters)
+    for eid, rule in violations:
+        print(f"check: {eid}: {rule}", file=sys.stderr)
+    return 1 if violations else 0
 
 
 def assemble(args):
