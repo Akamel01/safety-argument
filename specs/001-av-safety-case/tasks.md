@@ -108,9 +108,9 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The shell ticket creates the UI gate files, but `scripts/gate.sh` is a protected T2 path, so the orchestrator adds the two steps after the shell merges (stage 06 U7).
 
-**Tasks:** T031 (1 task) | **Risk tier:** T2 (`scripts/gate.sh`) | **Release:** R1 | **Depends on:** Ticket 03 | **Red run:** pending | **Green run:** pending
+**Tasks:** T031 (1 task) | **Risk tier:** T2 (`scripts/gate.sh`) | **Release:** R1 | **Depends on:** Ticket 03 | **Red run:** n/a (wiring only; ui_gate.py has its own red cases from ticket 03) | **Green run:** CI `full` on this PR; `ui` step exits 0 (matrix, contrast, tokens pass). Lighthouse step stays a placeholder until T124 (ticket 28) pins @lhci/cli; decided by the orchestrator in operator's absence, roll back by replacing the placeholder with `npx lhci autorun`
 
-- [ ] T031 Add `step ui "python3 -I scripts/ui_gate.py --root . --papyrus matrix contrast tokens"` and `step lighthouse "npx lhci autorun"` to `scripts/gate.sh` full mode; confirm `scripts/gate.sh full` exits 0 on main. Satisfies: SC-010, SC-003.
+- [x] T031 (partial: lighthouse step deferred to T124, see Green run) Add `step ui "python3 -I scripts/ui_gate.py --root . --papyrus matrix contrast tokens"` and `step lighthouse "npx lhci autorun"` to `scripts/gate.sh` full mode; confirm `scripts/gate.sh full` exits 0 on main. Satisfies: SC-010, SC-003.
 
 ### Ticket 05: UI primitives
 
