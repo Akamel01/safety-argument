@@ -7,6 +7,8 @@
 .tree .drows>li{margin:0}
 .tree .drows>li::before{display:none}
 .tree .drow-label{overflow-wrap:anywhere}
+.tree .drow-cells dd{overflow-wrap:break-word;word-break:normal}
+.tree .unit{margin-top:var(--space-3);color:var(--color-text-secondary);font-size:var(--font-size-13)}
 @media (max-width:719px){
  .hero-card{margin-top:var(--space-3)}
  .hero-card p{font-size:var(--font-size-base)}

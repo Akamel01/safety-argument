@@ -13,9 +13,16 @@ export function rootId(els: Element[]) {
   return els.find((e) => !child.has(e.id))!.id;
 }
 
+// undeveloped when flagged, or when everything that supports it is (a claim whose only support is an undeveloped strategy)
+export function isUndeveloped(el: Element, elements: Element[]): boolean {
+  const by = new Map(elements.map((e) => [e.id, e]));
+  const walk = (e: Element): boolean => e.undeveloped || ((e.supportedBy ?? []).length > 0 && e.supportedBy!.every((id) => walk(by.get(id)!)));
+  return walk(el);
+}
+
 // a missing result is "Status unavailable", never a guess
-export function statusOf(el: Element, claims: ArgumentData["claims"]): ClaimStatus {
-  if (el.undeveloped) return "undeveloped";
+export function statusOf(el: Element, claims: ArgumentData["claims"], elements: Element[]): ClaimStatus {
+  if (isUndeveloped(el, elements)) return "undeveloped";
   const c = claims[el.id];
   return c ? (c.label ? "too-close-to-call" : c.status) : "error";
 }

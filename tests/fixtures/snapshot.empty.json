@@ -94,6 +94,96 @@
       "x-odd": {
         "city": "Phoenix"
       }
+    },
+    {
+      "id": "G-rr-1",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "any-injury"
+      }
+    },
+    {
+      "id": "G-rr-2",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "airbag deployment"
+      }
+    },
+    {
+      "id": "G-rr-3",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, serious injury or worse.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "serious injury or worse"
+      }
+    },
+    {
+      "id": "G-rr-4",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "any-injury"
+      }
+    },
+    {
+      "id": "G-rr-5",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "airbag deployment"
+      }
+    },
+    {
+      "id": "G-rr-6",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, serious injury or worse.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "serious injury or worse"
+      }
+    },
+    {
+      "id": "G-rr-7",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "any-injury"
+      }
+    },
+    {
+      "id": "G-rr-8",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "airbag deployment"
+      }
+    },
+    {
+      "id": "G-rr-9",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, serious injury or worse.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "serious injury or worse"
+      }
     }
   ],
   "claims": {},

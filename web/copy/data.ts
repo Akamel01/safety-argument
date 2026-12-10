@@ -27,4 +27,5 @@ export const data = {
   "data.odd.state": { text: "State" },
   "data.odd.covered": { text: "Covered" },
   "data.odd.gap": { text: "Gap" },
+  "data.col.miles": { text: "Rider-only miles (millions)" },
 } as const;

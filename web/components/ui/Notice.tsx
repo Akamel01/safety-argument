@@ -16,7 +16,7 @@ export function Notice({ variant = "info", action, children }: { variant?: keyof
       <Icon className="ic" strokeWidth={1.5} aria-hidden="true" />
       <p>
         <span className="vh">{word} </span>
-        {children}
+        <span className="notice-text">{children}</span>
       </p>
       {action}
     </div>

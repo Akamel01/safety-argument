@@ -23,7 +23,7 @@ function PanelView({ data, selected }: { data: ArgumentData; selected: string | 
   const els = new Map(data.elements.map((e) => [e.id, e]));
   const el = selected ? els.get(selected) : undefined;
   const claim = el ? data.claims[el.id] : undefined;
-  const status = el ? statusOf(el, data.claims) : undefined;
+  const status = el ? statusOf(el, data.claims, data.elements) : undefined;
   const around = (type: string) => (el?.inContextOf ?? []).map((i) => els.get(i)!).filter((e) => e.type === type);
   const leaf = claim?.leaf;
   const defeaters = data.ledger.filter((d) => d.target === el?.id);

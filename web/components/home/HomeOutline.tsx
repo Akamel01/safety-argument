@@ -26,6 +26,7 @@ function Branch({ b, linkRows }: { b: HomeBranch; linkRows: boolean }) {
       />
       {rows ? (
         <div id={`sub-${id}`} hidden={!open}>
+          <p className="unit">{copy["home.outline.unit"].text}</p>
           <ul className="drows">
             {b.rows.map((r) => (
               <DataRow
@@ -34,6 +35,7 @@ function Branch({ b, linkRows }: { b: HomeBranch; linkRows: boolean }) {
                 href={linkRows ? claimHref(r.id) : undefined}
                 status={r.status}
                 cells={[
+                  { term: copy["data.col.miles"].text, value: r.miles },
                   { term: copy["data.col.events"].text, value: r.events },
                   { term: copy["data.col.observed"].text, value: r.observed },
                   { term: copy["data.col.benchmark"].text, value: r.benchmark },

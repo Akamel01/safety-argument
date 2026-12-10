@@ -11,15 +11,15 @@ import { Notice } from "@/components/ui/Notice";
 import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { copy } from "@/copy";
 import type { Cell } from "@/lib/cells";
-import { parseState } from "@/lib/state";
+import { parseState, SWITCH_ON } from "@/lib/state";
 import { HomeHero } from "./HomeHero";
 import { HomeOutline } from "./HomeOutline";
 import type { HomeModel } from "./model";
 
 export type HomeModels = { ideal: HomeModel; empty?: HomeModel; partial?: HomeModel };
 
-function Inner({ cells, models }: { cells: Cell[]; models: HomeModels }) {
-  const state = parseState(useSearchParams().get("state"), cells.map((c) => c.state));
+// Pure: the page in the given state. No hooks, so the plain build prerenders all of it into the static HTML.
+function Body({ state, cells, models }: { state: string; cells: Cell[]; models: HomeModels }) {
   const model = (state === "empty" || state === "partial" ? models[state] : undefined) ?? models.ideal;
   const page = (
     <div className="layout">
@@ -70,9 +70,17 @@ function Inner({ cells, models }: { cells: Cell[]; models: HomeModels }) {
   );
 }
 
+// Reads ?state= (a client-only value), so it sits in a Suspense boundary whose fallback is the ideal page: the static HTML is the whole page.
+function Inner({ cells, models }: { cells: Cell[]; models: HomeModels }) {
+  const state = parseState(useSearchParams().get("state"), cells.map((c) => c.state));
+  return <Body state={state} cells={cells} models={models} />;
+}
+
 export function HomeScreen(props: { cells: Cell[]; models: HomeModels }) {
+  // a plain build has no ?state= switch (SWITCH_ON is folded at build): the ideal page, with nothing to read on the client
+  if (!SWITCH_ON) return <Body state="ideal" cells={[]} models={props.models} />;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Body state="ideal" cells={props.cells} models={props.models} />}>
       <Inner {...props} />
     </Suspense>
   );

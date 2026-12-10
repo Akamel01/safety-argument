@@ -157,7 +157,7 @@ tr.chg td,tr.chg th{background:color-mix(in srgb,var(--color-status-unsupported)
 .claim-badge,.defeater-chip{display:inline-flex;align-items:center;gap:var(--space-1-5);white-space:nowrap;padding:var(--space-0-75) var(--space-2);border:var(--border-width) solid transparent;border-radius:var(--radius-pill);font-weight:var(--font-weight-medium)}
 .claim-supported{color:var(--color-status-supported)}.claim-unsupported{color:var(--color-status-unsupported)}.claim-defeated{color:var(--color-status-defeated)}
 .claim-too-close-to-call{color:var(--color-status-close)}.claim-undeveloped{color:var(--color-status-undeveloped)}
-.claim-loading{color:var(--color-text-secondary);border-style:dashed;border-color:var(--color-border-strong)}.claim-error{color:var(--color-text-secondary)}
+.claim-loading,.claim-no-run{color:var(--color-text-secondary);border-style:dashed;border-color:var(--color-border-strong)}.claim-error{color:var(--color-text-secondary)}
 .defeater-eliminated{color:var(--color-defeater-eliminated)}.defeater-open{color:var(--color-defeater-open)}.defeater-residual{color:var(--color-defeater-residual)}
 .mn{font-family:var(--font-family-mono);font-variant-numeric:tabular-nums}
 .srclink cite{font-style:normal;font-weight:var(--font-weight-medium)}

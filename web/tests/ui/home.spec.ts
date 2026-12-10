@@ -24,7 +24,11 @@ const text = (key: keyof typeof copy) => copy[key].text;
 // the facts a snapshot gives the home screen, worked out again from first principles
 function facts(s: Snap) {
   const els = new Map(s.elements.map((e) => [e.id, e]));
-  const get = (id: string): El => els.get(id) ?? { id, type: "claim", undeveloped: false }; // the empty fixture names claims it does not carry
+  const get = (id: string): El => {
+    const e = els.get(id);
+    if (!e) throw new Error(`${id} is not an element`); // a fixture with a dangling link is a bug
+    return e;
+  };
   const child = new Set(s.elements.flatMap((e) => e.supportedBy ?? []));
   const root = s.elements.find((e) => !child.has(e.id))!;
   const strategy = get(root.supportedBy![0]);
@@ -37,15 +41,17 @@ function facts(s: Snap) {
   };
   const developed = branches.filter((b) => !undev(b));
   const rows = developed.flatMap(leaves);
-  const withResults = rows.filter((r) => s.claims[r.id]?.leaf?.results);
+  const withResults = rows.filter((r) => !undev(r) && s.claims[r.id]?.leaf?.results);
+  const hasRun = s.meta.run_id !== null;
   const n = (st: string) => withResults.filter((r) => s.claims[r.id].status === st).length;
   return {
     root,
     branches,
     undeveloped: branches.filter(undev),
     rows,
-    missing: rows.length - withResults.length,
-    topLine: fill(text("home.topclaim"), { status: word(s.claims[root.id]?.status ?? "undeveloped"), undeveloped_count: branches.filter(undev).length, branch_count: branches.length }),
+    missing: rows.filter((r) => !undev(r) && !s.claims[r.id]?.leaf?.results).length, // developed claims with no results (an undeveloped one is not "missing")
+    unavailable: rows.length - withResults.length, // rows that read Not available in this run
+    topLine: fill(text("home.topclaim"), { status: hasRun ? word(s.claims[root.id].status) : text("common.status.norun"), undeveloped_count: branches.filter(undev).length, branch_count: branches.length }),
     resultsLine: fill(text("home.results"), { supported_count: n("supported"), claim_count: rows.length, unsupported_count: n("unsupported"), defeated_count: n("defeated") }),
   };
 }
@@ -88,8 +94,8 @@ test("home.ideal: numbers come from the snapshot, the run id is shown, the outli
   await go(page);
   await expect(main(page).getByText(fill(text("home.runid"), { run_id: IDEAL.meta.run_id! }), { exact: true })).toBeVisible();
   await expect(main(page).getByRole("link", { name: text("home.cta"), exact: true })).toHaveAttribute("href", "/argument/");
-  const outline = main(page).getByRole("region", { name: "Argument outline" });
-  await expect(outline.getByRole("heading", { level: 2, name: "Argument outline" })).toBeVisible();
+  const outline = main(page).getByRole("region", { name: text("home.outline.title") });
+  await expect(outline.getByRole("heading", { level: 2, name: text("home.outline.title") })).toBeVisible();
   const ids = [F.root.id, ...F.branches.map((b) => b.id)];
   for (const id of ids) await expect(outline.locator(`[data-claim-id="${id}"]`)).toHaveCount(1);
   await expect(outline.locator("[data-claim-id]").first()).toHaveAttribute("data-claim-id", F.root.id);
@@ -99,6 +105,8 @@ test("home.ideal: numbers come from the snapshot, the run id is shown, the outli
   await expect(rows).toHaveCount(F.rows.length);
   for (const id of ids) await expect(outline.locator(`[data-claim-id="${id}"]`)).toHaveAttribute("href", `/argument/?claim=${id}`);
   for (const r of F.rows) await expect(outline.getByRole("link", { name: r.id, exact: true })).toHaveAttribute("href", `/claims/${r.id}/`);
+  await expect(outline.getByText(text("home.outline.unit"), { exact: true })).toBeVisible();
+  await expect(outline.locator(".drow-cells dt").filter({ hasText: text("data.col.miles") })).toHaveCount(F.rows.length);
   await expect(page.locator(".fx")).toHaveCount(0);
   await expect(main(page).getByText(text("data.unavailable"))).toHaveCount(0);
   // the toggle is a button with aria-expanded
@@ -110,12 +118,16 @@ test("home.empty: structure without results, no numbers, Open the argument remai
   const e = facts(EMPTY);
   await go(page, "empty");
   await expect(cell(page, "empty")).toBeVisible();
-  await expect(main(page).getByText(text("home.empty"))).toBeVisible();
+  await expect(main(page).getByText(text("home.empty"), { exact: true })).toBeVisible();
   await expect(main(page).getByText(/Developed branch:/)).toHaveCount(0);
   await expect(main(page).getByText(/Published run/)).toHaveCount(0);
   await expect(main(page).getByRole("link", { name: text("home.cta"), exact: true }).first()).toBeVisible();
   for (const b of e.branches) await expect(main(page).locator(`[data-claim-id="${b.id}"]`)).toHaveCount(1);
-  expect(await main(page).locator(".drow-cells dd").allInnerTexts()).toEqual(Array(e.rows.length * 3).fill(text("data.unavailable")));
+  // no run: the structure only. No rows, no numbers, and "No run yet" where a status would be
+  await expect(main(page).locator(".drow")).toHaveCount(0);
+  await expect(main(page).getByText(text("data.unavailable"))).toHaveCount(0);
+  await expect(main(page).getByText(e.topLine, { exact: true })).toBeVisible();
+  await expect(main(page).locator(".claim-badge").filter({ hasText: text("common.status.norun") })).toHaveCount(1 + e.branches.length - e.undeveloped.length);
 });
 
 test("home.loading: the loading mark and its sentence", async ({ page }) => {
@@ -150,13 +162,14 @@ test("home.signed-out: the normal render, no cookie, no sign-in prompt, no reque
 
 test("home.partial: a claim without results reads Not available in this run, and the results line counts only claims with results", async ({ page }) => {
   const p = facts(PARTIAL);
-  expect(p.missing).toBeGreaterThan(0);
+  expect(p.missing).toBe(1);
+  expect(p.unavailable).toBeGreaterThan(p.missing); // the partial fixture also has an undeveloped leaf with no results
   await go(page, "partial");
   const root = cell(page, "partial");
-  await expect(root.getByText(text("state.home.partial"))).toBeVisible();
+  await expect(root.getByText(text("state.home.partial"), { exact: true })).toBeVisible();
   await expect(root.getByText(p.resultsLine, { exact: true })).toBeVisible();
-  await expect(root.locator(".drow").filter({ hasText: text("data.unavailable") })).toHaveCount(p.missing);
-  await expect(root.locator(".drow").filter({ hasNotText: text("data.unavailable") })).toHaveCount(p.rows.length - p.missing);
+  await expect(root.locator(".drow").filter({ hasText: text("data.unavailable") })).toHaveCount(p.unavailable);
+  await expect(root.locator(".drow").filter({ hasNotText: text("data.unavailable") })).toHaveCount(p.rows.length - p.unavailable);
 });
 
 test("home.error-validation: N/A (no input fields): the ideal page, no cell of its own", async ({ page }) => {
@@ -195,4 +208,16 @@ test("home.extreme-content: long content wraps at 320, ids are never truncated",
   expect(await ids.count()).toBeGreaterThan(0);
   const clipped = await ids.evaluateAll((els) => els.filter((e) => getComputedStyle(e).textOverflow === "ellipsis" || e.getBoundingClientRect().right > window.innerWidth).map((e) => e.textContent));
   expect(clipped).toEqual([]);
+});
+
+// the blocker: the plain and the proto build both prerender the whole home page into out/index.html (no client-only bail-out)
+test("home.prerendered: out/index.html holds the title, the top-claim line, the results line and the outline without running scripts", async ({ browser, baseURL }) => {
+  const html = readFileSync(join(process.cwd(), "out/index.html"), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
+  for (const t of [text("home.title"), F.topLine, F.resultsLine, text("home.outline.title"), F.root.id]) expect(html, t).toContain(t);
+  const ctx = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(main(page).getByText(F.topLine, { exact: true })).toBeVisible();
+  await expect(main(page).locator(".drow")).toHaveCount(F.rows.length);
+  await ctx.close();
 });
