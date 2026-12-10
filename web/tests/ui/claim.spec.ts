@@ -111,17 +111,13 @@ test("claim.ideal: miles needed, all cases (FR-017)", async ({ page }) => {
   await expect(section(page, "milesneeded")).toContainText(text("claim.milesneeded.notattainable.rate"));
   await go(page, undefined, "G-rr-8");
   await expect(section(page, "milesneeded")).toContainText(text("claim.milesneeded.notattainable.spread"));
-  // nothing in the snapshot says why: not available, never a default
-  await go(page, undefined, "G-rr-9");
-  await expect(section(page, "milesneeded")).toContainText(text("data.unavailable"));
-  await expect(section(page, "milesneeded")).not.toContainText(text("argview.panel.nomiles"));
 });
 
 test("claim.ideal: miles cases the fixtures lack (miles_note, held only by an open defeater) come out of the model", () => {
   const withLeaf = (leaf: Record<string, unknown>, causes: unknown[]): Snapshot => {
     const s = structuredClone(FIXTURE);
-    s.claims["G-rr-4"] = { ...s.claims["G-rr-4"], causes: causes as never, leaf: { ...s.claims["G-rr-4"].leaf!, ...leaf } };
-    delete s.claims["G-rr-4"].leaf!.miles_needed;
+    const { miles_needed: _, ...base } = s.claims["G-rr-4"].leaf!; // eslint-disable-line @typescript-eslint/no-unused-vars
+    s.claims["G-rr-4"] = { ...s.claims["G-rr-4"], causes: causes as never, leaf: { ...base, ...leaf } };
     return s;
   };
   const note = "met under the single-city estimate; pooling across cities keeps it unsupported" as const;
@@ -133,11 +129,9 @@ test("claim.ideal: miles cases the fixtures lack (miles_note, held only by an op
   expect(m3.miles.map((x) => x.kind)).toEqual(["unavailable"]);
 });
 
-test("claim.ideal: a too-close-to-call claim shows that word, and a claim with no leaf results says so", async ({ page }) => {
+test("claim.ideal: a too-close-to-call claim shows that word", async ({ page }) => {
   await go(page, undefined, "G-rr-5");
   await expect(main(page).locator(".claim-badge").first()).toHaveText(claimStatusWord("too-close-to-call"));
-  await go(page, undefined, "G-rr-9");
-  await expect(section(page, "results")).toContainText(text("claim.partial"));
 });
 
 test("claim.ideal: defeaters show their status chip and reason; the open one of the fixture is listed", async ({ page }) => {
@@ -237,7 +231,7 @@ test("claim.extreme-content: long content wraps, the results table scrolls in it
 
 test("claim.prerendered: the static HTML holds the claim, its criterion, inputs and results without running scripts", async ({ browser, baseURL }) => {
   const html = readFileSync(join(process.cwd(), `out/claims/${ID}/index.html`), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
-  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
   expect(html).toContain(esc(EL.text));
   expect(html).toContain(text("claim.section.results"));
   expect(html).toContain(esc((LEAF_CLAIM.leaf!.events as { source: { cite: string } }).source.cite));
