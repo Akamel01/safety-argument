@@ -1,4 +1,4 @@
-"""S1 T050: the shipped case.yaml and defeaters.yaml (FR-007 to FR-010, FR-027, FR-052). Content is operator-owned (T054)."""
+"""S1 T050: the shipped case.yaml and defeaters.yaml (FR-007 to FR-010, FR-027, FR-052). Operator-owned (T054)."""
 import itertools
 import json
 import subprocess
