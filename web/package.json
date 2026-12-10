@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "build": "NEXT_PUBLIC_STATE_SWITCH=1 next build",
+    "build": "next build",
+    "build:proto": "NEXT_PUBLIC_STATE_SWITCH=1 next build",
     "lint": "eslint .",
     "tsc": "tsc --noEmit"
   },

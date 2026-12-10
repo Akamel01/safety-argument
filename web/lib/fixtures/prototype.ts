@@ -28,10 +28,11 @@ const EVENTS: Record<string, [number, number, number]> = { any: [24, 16, 8], air
 const OBS = { any: ["0.77", "0.88", "1.24"], airbag: ["0.26", "0.38", "0.31"], serious: ["0.00", "0.11", "0.00"] };
 const BEN = { any: ["2.09", "8.02", "2.37"], airbag: ["1.42", "2.31", "1.18"], serious: ["0.12", "0.46", "0.14"] };
 
+// Placeholders only: no real citation and no URL sits next to a fixture number (a screen ticket links real sources to real values).
 export const SOURCES = [
-  { id: "kusano", cite: "Kusano et al. 2025, rider-only crash and mileage counts", locator: "Table 3 and Table 4", url: "https://arxiv.org/abs/2505.01515", secondary: false },
-  { id: "scanlon", cite: "Scanlon et al. 2024, benchmark rates for human drivers", locator: "Table A4", url: "https://arxiv.org/abs/2312.13228", secondary: false },
-  { id: "ul4600", cite: "UL 4600 (3rd edition), safety case standard for autonomous products", locator: "", url: "https://users.ece.cmu.edu/~koopman/ul4600/index.html", secondary: true },
+  { id: "src-a", cite: "Fixture source A, crash and mileage counts", locator: "Table n (placeholder)", url: "", secondary: false },
+  { id: "src-b", cite: "Fixture source B, benchmark rates for human drivers", locator: "Table m (placeholder)", url: "", secondary: false },
+  { id: "src-c", cite: "Fixture standard summary, safety case standard", locator: "", url: "", secondary: true },
 ] as const;
 
 export type Claim = ReturnType<typeof makeClaim>;

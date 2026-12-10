@@ -69,7 +69,15 @@ export function Section({ id, title, children }: { id?: string; title: string; c
   );
 }
 
+/** A real link when the source has a URL; fixtures have none, so they read as placeholders, not citations. */
 export function SourceLink({ url, children }: { url: string; children: ReactNode }) {
+  if (!url) {
+    return (
+      <span>
+        {children} <span className="fx">fixture (placeholder)</span>
+      </span>
+    );
+  }
   return (
     <a href={url} className="ext">
       {children}

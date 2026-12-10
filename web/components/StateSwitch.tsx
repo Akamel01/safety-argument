@@ -2,10 +2,10 @@
 // T015: the prototype's state switch: one link per real state of this screen, plus the matrix spec of the active cell.
 import Link from "next/link";
 import type { Cell } from "@/lib/cells";
-import { SWITCH_ON } from "@/lib/state";
 
 export function StateSwitch({ screen, cells, active }: { screen: string; cells: Cell[]; active: string }) {
-  if (!SWITCH_ON) return null;
+  // the env test is written inline so the bundler folds it and drops the whole switch from a plain build
+  if (process.env.NEXT_PUBLIC_STATE_SWITCH !== "1") return null;
   const spec = cells.find((c) => c.state === active)?.spec;
   return (
     <aside className="switch-panel" aria-label="Prototype state switch">

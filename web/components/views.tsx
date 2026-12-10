@@ -13,7 +13,7 @@ import { Fx, LivingMarkStatus, Notice, Section, SourceLink, StatusBadge } from "
 export type ViewProps = { param?: string; extreme: boolean };
 
 const LONG = "Extreme-content sample: a very long city name, Santa-Clarita-del-Valle-de-las-Montanas-Grandes, 123456789 rider-only miles, https://example.org/a-very-long-source-url/".repeat(2);
-const Extreme = ({ on }: { on: boolean }) => (on ? <p className="long">{LONG}</p> : null);
+const Extreme = ({ on }: { on: boolean }) => (on ? <p className="long" data-testid="extreme">{LONG}</p> : null);
 
 export function HomeView({ extreme }: ViewProps) {
   return (
@@ -39,7 +39,7 @@ export function HomeView({ extreme }: ViewProps) {
         <p className="hint">Top claim, one strategy, four branches. Only one branch is developed.</p>
         <Tree rows defaultOpen />
         <p className="foot">
-          Per million miles. Counts and miles: <SourceLink url={SOURCES[0].url}>Kusano et al. 2025</SourceLink>. Benchmark: <SourceLink url={SOURCES[1].url}>Scanlon et al. 2024</SourceLink>. All values on this prototype are fixtures.
+          Per million miles. Counts, miles and benchmarks are fixture (placeholder) values; no real source is cited.
         </p>
       </section>
     </div>
@@ -57,7 +57,7 @@ function ViewSwitch({ current }: { current: "gsn" | "cae" }) {
   );
 }
 
-export function ArgumentView({ variant }: { variant: "gsn" | "cae" }) {
+export function ArgumentView({ variant, extreme = false }: { variant: "gsn" | "cae"; extreme?: boolean }) {
   return (
     <div className="page">
       <h1>Argument</h1>
@@ -66,11 +66,12 @@ export function ArgumentView({ variant }: { variant: "gsn" | "cae" }) {
       <section className="tree" aria-label={variant === "gsn" ? "GSN outline" : "CAE outline"}>
         <Tree variant={variant} />
       </section>
+      <Extreme on={extreme} />
     </div>
   );
 }
 
-export function ClaimView({ param }: ViewProps) {
+export function ClaimView({ param, extreme }: ViewProps) {
   const c = claimById(param ?? "") ?? CLAIMS[0];
   return (
     <div className="page">
@@ -106,6 +107,7 @@ export function ClaimView({ param }: ViewProps) {
         </ul>
         <p><Link href="/confidence/#residual-g-inservice">Residual doubts for the in-service branch</Link></p>
       </Section>
+      <Extreme on={extreme} />
       <Section title="Miles needed">
         <p>{c.milesNeeded ?? "No further miles are needed: this claim is supported."} {c.milesNeeded ? <Fx /> : null}</p>
       </Section>
@@ -113,11 +115,12 @@ export function ClaimView({ param }: ViewProps) {
   );
 }
 
-export function ConfidenceView() {
+export function ConfidenceView({ extreme }: ViewProps) {
   const unsupported = CLAIMS.filter((c) => c.status !== "supported");
   return (
     <div className="page">
       <h1>Confidence</h1>
+      <Extreme on={extreme} />
       <Section title="Baconian confidence by branch">
         <ul className="plain">
           {MN.map((b) => (
@@ -157,10 +160,11 @@ export function ConfidenceView() {
   );
 }
 
-export function MethodologyView() {
+export function MethodologyView({ extreme }: ViewProps) {
   return (
     <div className="page">
       <h1>Methodology</h1>
+      <Extreme on={extreme} />
       <Section title="Model specification"><p>A hierarchical Bayesian rate-ratio model per city and outcome. Events are Poisson in rider-only miles; the benchmark enters as a spread set.</p><pre className="code" tabIndex={0}>{"RR[c,o] = (events[c,o] / miles[c]) / benchmark[c,o]"}</pre></Section>
       <Section title="Priors"><p>Prior sd of mu and the half-normal scale of tau are set by the published run. <Fx /></p></Section>
       <Section title="Acceptance rule"><p>A claim is supported when P(RR &lt; 1) meets the threshold for every spread.</p></Section>
@@ -191,10 +195,11 @@ export function SourcesView({ extreme }: ViewProps) {
 const REL = { addresses: "Addresses", partial: "Addresses in part", gap: "Gap" } as const;
 const LVL = { p: "Primary text read", op: "Checked by the operator against a licensed copy", toc: "Table of contents only", secondary: "Secondary source: CMU summary" } as const;
 
-export function StandardsView() {
+export function StandardsView({ extreme }: ViewProps) {
   return (
     <div className="page">
       <h1>Standards</h1>
+      <Extreme on={extreme} />
       <Notice>This is an illustrative trace of the argument to standard clauses. It is not a conformance assessment. Conformance assessment is out of scope.</Notice>
       {STANDARDS.map((s) => (
         <details key={s.name} open className="std">
@@ -256,12 +261,13 @@ export function OwnerPanelView({ extreme }: ViewProps) {
   );
 }
 
-export function OwnerRunView({ param }: ViewProps) {
+export function OwnerRunView({ param, extreme }: ViewProps) {
   const id = param ?? RUN_ID;
   const [published, setPublished] = useState(false);
   return (
     <div className="page">
       <h1>Run {id}</h1>
+      <Extreme on={extreme} />
       <LivingMarkStatus mark="done" text="Run finished." />
       <p className="mute">Parameters: threshold 0.95, three spreads, seed 20260101. <Fx /></p>
       <Section title="Status in this run and in the published run">
@@ -291,10 +297,11 @@ export function OwnerRunView({ param }: ViewProps) {
   );
 }
 
-export function OwnerDraftView() {
+export function OwnerDraftView({ extreme }: ViewProps) {
   return (
     <div className="page">
       <h1>Draft against the latest release</h1>
+      <Extreme on={extreme} />
       <Section title="Claims added, removed and changed">
         <ul className="plain">{DRAFT.claims.map((c) => <li key={c.id}><span className="id">{c.id}</span> {c.change}: {c.note}</li>)}</ul>
       </Section>
@@ -319,8 +326,8 @@ export function AuthCallbackView() {
 
 export const VIEWS: Record<string, (p: ViewProps) => ReactNode> = {
   home: HomeView,
-  "argument-gsn": () => <ArgumentView variant="gsn" />,
-  "argument-cae": () => <ArgumentView variant="cae" />,
+  "argument-gsn": (p) => <ArgumentView variant="gsn" extreme={p.extreme} />,
+  "argument-cae": (p) => <ArgumentView variant="cae" extreme={p.extreme} />,
   claim: ClaimView,
   confidence: ConfidenceView,
   methodology: MethodologyView,
