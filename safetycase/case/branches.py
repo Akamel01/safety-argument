@@ -4,20 +4,21 @@ NONE = "no defeaters identified"
 
 
 def _below(elements, root):
-    """Ids of `root` and everything under it by supportedBy."""
+    """Ids of `root` and everything under it by supportedBy, plus the context, assumptions and justifications
+    (inContextOf) of each; a defeater on a branch's context element is a doubt of that branch."""
     by_id = {e["id"]: e for e in elements}
     seen, todo = set(), [root]
     while todo:
         i = todo.pop()
         if i not in seen and i in by_id:
             seen.add(i)
-            todo += by_id[i]["supportedBy"]
+            todo += by_id[i]["supportedBy"] + by_id[i]["inContextOf"]
     return seen
 
 
 def branch_ids(elements):
-    """The claims directly under the root claim's strategies: the case's branches. The root is the one claim no
-    element supports."""
+    """The claims directly under the root claim's strategies: the case's branches (a strategy is required between
+    root and branch). The root is the one claim no element supports."""
     by_id = {e["id"]: e for e in elements}
     supported = {t for e in elements for t in e["supportedBy"]}
     roots = [e for e in elements if e["type"] == "claim" and e["id"] not in supported]
@@ -27,7 +28,7 @@ def branch_ids(elements):
 
 def build(elements, ledger):
     """{branch claim id: {m, n, open, residual, coverage, warning?}}. A defeater belongs to the branch whose subtree
-    holds its target; one on the root or on context belongs to none."""
+    holds its target or the context of one of its elements; one on the root or its context belongs to none."""
     out = {}
     for b in branch_ids(elements):
         under = _below(elements, b)

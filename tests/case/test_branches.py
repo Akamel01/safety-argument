@@ -16,9 +16,10 @@ def case():
     return {"G-top": {"text": "Top.", "supportedBy": "S-top"},
             "S-top": {"text": "Split.", "x-cae-block": "decomposition", "supportedBy": ["G-a", "G-b", "G-c"]},
             "G-a": {"text": "A.", "undeveloped": True},
-            "G-b": {"text": "B.", "supportedBy": "S-b"},
+            "G-b": {"text": "B.", "supportedBy": "S-b", "inContextOf": "C-b"},
             "S-b": {"text": "Split.", "x-cae-block": "decomposition", "supportedBy": "G-b1"},
             "G-b1": {"text": "B1.", "supportedBy": "Sn-b1"}, "Sn-b1": {"text": "Ev."},
+            "C-b": {"text": "Context of B."},
             "G-c": {"text": "C.", "undeveloped": True}}
 
 
@@ -49,6 +50,11 @@ def test_no_defeaters_is_0_0_with_warning_and_na_coverage(tmp_path):
 
 def test_only_branches_are_keyed_not_root_or_inner_claims(tmp_path):
     assert set(branches(tmp_path, [])) == {"G-a", "G-b", "G-c"}
+
+
+def test_defeater_on_a_branch_context_element_counts_for_that_branch(tmp_path):
+    b = branches(tmp_path, [d("D-1", "C-b", "residual")])
+    assert b["G-b"] == {"m": 0, "n": 1, "open": [], "residual": ["D-1"], "coverage": 0.0}
 
 
 def test_defeater_on_root_is_in_no_branch(tmp_path):

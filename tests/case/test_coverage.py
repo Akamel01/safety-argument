@@ -46,20 +46,41 @@ def test_shipped_argument_coverage():
     assert c["argument"] == {"covered": 9, "total": 12, "ratio": 0.75}
 
 
-def test_shipped_odd_has_no_cells_while_dimensions_lack_values():
-    # inputs.yaml lists three cities and one road type and no values for time of day, weather or speed band
-    # (no invented bands), so there is nothing to cross: dimensions are listed, cells are empty.
+NC = "not characterised"
+
+
+def test_shipped_odd_crosses_city_and_road_type_and_lists_the_rest_as_not_characterised():
+    # inputs.yaml lists three cities and one road type; time of day, weather and speed band have no sourced values
+    # (no invented bands). Each of the nine rate-ratio evidence elements names a city and surface streets.
     odd = snapshot.assemble(ROOT / "case.yaml", TOY, ROOT / "data/inputs.yaml")["odd"]
     assert odd["dimensions"] == {"city": ["Phoenix", "San Francisco", "Los Angeles"], "road_type": ["surface streets"],
                                  "time_of_day": [], "weather": [], "speed_band": []}
-    assert odd["cells"] == []
+    assert odd["cells"] == [
+        {"at": {"city": c, "road_type": "surface streets", "time_of_day": NC, "weather": NC, "speed_band": NC},
+         "state": "covered"} for c in ("Phoenix", "San Francisco", "Los Angeles")]
+    assert set(odd["sources"]) == {"dimensions", "city", "road_type"}
 
 
-def test_odd_cells_from_a_full_matrix():
-    dims = {"city": ["Phoenix", "San Francisco"], "road_type": ["surface streets"], "time_of_day": ["day"],
-            "weather": ["clear"], "speed_band": ["low"]}
-    cells = coverage.odd_cells(dims, [{"city": "Phoenix"}, {"road type": "Surface Streets", "city": "Phoenix"}])
-    assert [(c["at"]["city"], c["state"]) for c in cells] == [("Phoenix", "covered"), ("San Francisco", "gap")]
-    assert coverage.odd_cells(dims, [])[0]["state"] == "gap"
-    # evidence naming a value the matrix lacks covers nothing
-    assert coverage.odd_cells(dims, [{"city": "Tokyo"}])[0]["state"] == "gap"
+DIMS = {"city": ["Phoenix", "San Francisco"], "road_type": ["surface streets"], "time_of_day": ["day"],
+        "weather": ["clear"], "speed_band": ["low"]}
+
+
+def states(dims, evidence):
+    return [(c["at"]["city"], c["state"]) for c in coverage.odd_cells(dims, evidence)]
+
+
+def test_cell_is_covered_only_when_evidence_names_every_dimension_value():
+    full = {"city": "Phoenix", "road type": "Surface Streets", "time of day": "day", "weather": "clear",
+            "speed band": "low"}
+    assert states(DIMS, [full]) == [("Phoenix", "covered"), ("San Francisco", "gap")]
+    assert states(DIMS, [{"city": "Phoenix"}]) == [("Phoenix", "gap"), ("San Francisco", "gap")]  # no wildcard
+    assert states(DIMS, [{"city": "Tokyo", "road type": "surface streets"}])[0][1] == "gap"
+    assert states(DIMS, []) == [("Phoenix", "gap"), ("San Francisco", "gap")]
+
+
+def test_dimension_without_values_is_not_crossed_and_marked_in_every_cell():
+    dims = {**DIMS, "weather": [], "speed_band": [], "time_of_day": []}
+    cells = coverage.odd_cells(dims, [{"city": "Phoenix", "road type": "surface streets"}])
+    assert cells[0] == {"at": {"city": "Phoenix", "road_type": "surface streets", "time_of_day": NC, "weather": NC,
+                               "speed_band": NC}, "state": "covered"}
+    assert len(cells) == 2
