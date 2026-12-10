@@ -140,11 +140,11 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** Results, ledger and coverage tables carry the numbers that interviewers probe; building them once with fixture data keeps formatting and phone reflow uniform (components.md, FR-030, FR-032).
 
-**Tasks:** T042 to T044 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 05 | **Red run:** pending | **Green run:** pending
+**Tasks:** T042 to T044 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 05 | **Red run:** commit 6666c1c, local playwright patterns-data.spec.ts chromium-desktop: 8 failed (no data components) | **Green run:** local chromium-desktop full suite 238 passed, tsc, eslint, ui gate clean; CI is the gate of record
 
-- [ ] T042 Write failing `web/tests/ui/patterns-data.spec.ts` (S3) first: DataRow stacks to a two-column list at 375; every table wider than the viewport (ResultsTable, the standards table, the run list) scrolls inside a focusable labelled region with a scroll hint; DefeaterLedger filters by branch and status with native `<select>` and sorts by status then id; CoverageMatrix shows `covered` or `gap` as word plus icon; every number is formatted from the fixture snapshot. Satisfies: FR-030, FR-032, FR-024, FR-025, FR-026, SC-003.
-- [ ] T043 [P] Create `web/components/data/DataRow.tsx` and `ResultsTable.tsx` (per spread: median, 95% interval, P(RR < 1), status; caption names the unit). Satisfies: FR-030.
-- [ ] T044 [P] Create `web/components/data/DefeaterLedger.tsx` (columns id, type, target, status chip, reason) and `CoverageMatrix.tsx` (argument coverage, defeater coverage as counts or `n/a`, ODD matrix). Satisfies: FR-032, FR-024, FR-025, FR-026.
+- [x] T042 Write failing `web/tests/ui/patterns-data.spec.ts` (S3) first: DataRow stacks to a two-column list at 375; every table wider than the viewport (ResultsTable, the standards table, the run list) scrolls inside a focusable labelled region with a scroll hint; DefeaterLedger filters by branch and status with native `<select>` and sorts by status then id; CoverageMatrix shows `covered` or `gap` as word plus icon; every number is formatted from the fixture snapshot. Satisfies: FR-030, FR-032, FR-024, FR-025, FR-026, SC-003. Note: the standards table and the run list scroll regions are covered by the tickets that own them (standards screen, T163); this ticket tests the shared ScrollRegion on ResultsTable, the ledger and the ODD matrix.
+- [x] T043 [P] Create `web/components/data/DataRow.tsx` and `ResultsTable.tsx` (per spread: median, 95% interval, P(RR < 1), status; caption names the unit). Satisfies: FR-030.
+- [x] T044 [P] Create `web/components/data/DefeaterLedger.tsx` (columns id, type, target, status chip, reason) and `CoverageMatrix.tsx` (argument coverage, defeater coverage as counts or `n/a`, ODD matrix). Satisfies: FR-032, FR-024, FR-025, FR-026. The ODD matrix is one row per cell (a cell is a combination across dimensions; a row per dimension value would lose which values were covered together).
 
 **Checkpoint**: schema merged and reviewed; shell, primitives and patterns pass `scripts/gate.sh full`.
 

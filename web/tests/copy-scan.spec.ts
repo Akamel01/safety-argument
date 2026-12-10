@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const ALLOWED = [/(19|20)\d{2}/g, /GSN v3/g, /UL 4600/g, /ISO 21448/g, /ISO 34503/g, /ISO\/TS 5083/g, /SCSC-141C/g, /2\.0/g];
+const ALLOWED = [/(19|20)\d{2}/g, /GSN v3/g, /UL 4600/g, /ISO 21448/g, /ISO 34503/g, /ISO\/TS 5083/g, /SCSC-141C/g, /2\.0/g, /P\(RR < 1\)/g];
 
 /** Lines that still hold a digit after the allowed tokens are removed. */
 function violations(text: string): string[] {
@@ -24,6 +24,13 @@ test("copy-scan: web/copy/*.ts exist", () => {
 test("copy-scan: no stray digits in web/copy/*.ts", () => {
   expect(files().length, "no copy files to scan").toBeGreaterThan(0);
   for (const f of files()) expect(violations(readFileSync(join(COPY, f), "utf8")), f).toEqual([]);
+});
+
+test("copy-scan: P(RR < 1) is an allowed token, and a copy file carries it", () => {
+  expect(violations('"P(RR < 1)"')).toEqual([]);
+  expect(violations('"P(RR < 2)"')).not.toEqual([]);
+  const all = files().map((f) => readFileSync(join(COPY, f), "utf8")).join("\n");
+  expect(all).toContain("P(RR < 1)");
 });
 
 test("copy-scan: the seeded violation fails the scan, allowed tokens pass", () => {
