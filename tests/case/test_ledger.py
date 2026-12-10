@@ -20,7 +20,8 @@ def ledger(tmp_path, defeaters):
 
 
 def test_every_defeater_emitted_with_type_target_status_reason(tmp_path):
-    ds = [D(), D(id="D-2", type="undermining", target="Sn-ev", status="eliminated", reason="Checked.", evidence=["Sn-ev"])]
+    ds = [D(), D(id="D-2", type="undermining", target="Sn-ev", status="eliminated", reason="Checked.",
+                 evidence=["Sn-ev"])]
     r, led = ledger(tmp_path, ds)
     assert r.returncode == 0, r.stderr
     assert led == ds

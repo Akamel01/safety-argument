@@ -31,8 +31,8 @@ def test_assemble_writes_minimal_snapshot(tmp_path):
     # ticket 13: claims carry statuses; the shipped case has undeveloped branches, so the top claim is unsupported
     assert snap["claims"]["G-top"] == {"status": "unsupported"}
     assert sorted(snap["claims"]) == sorted(i for i in case if i.startswith("G-"))
-    for later in ("branches", "ledger", "coverage", "odd", "standards"):
-        assert later in snap and not snap[later]
+    assert "standards" in snap and not snap["standards"]  # ticket 25 fills it
+    assert set(snap["branches"]) == {"G-arch", "G-behav", "G-inservice", "G-monitor"} and len(snap["ledger"]) == 3
 
 
 def test_assemble_missing_results_fails(tmp_path):

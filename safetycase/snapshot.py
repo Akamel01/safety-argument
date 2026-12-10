@@ -1,13 +1,13 @@
 """Snapshot assembly (T004, T070, T072, T074): case, defeaters, inputs and one run in, one snapshot out (ADR 0011).
 
-branches, ledger, coverage, odd and standards stay empty containers until their tickets land."""
+standards stays an empty container until its ticket lands."""
 import json
 import os
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
-from safetycase.case import loader
+from safetycase.case import branches, coverage, ledger, loader
 from safetycase.case import status as claim_status
 from safetycase.inputs import loader as inputs_loader
 from safetycase.inputs import sgo
@@ -152,6 +152,7 @@ def assemble(case_path, results_path, inputs_path, release=None):
     inputs = inputs_loader.load(inputs_path)  # raises, naming the path, on a value without a source (FR-012)
     add_leaves(claims, rate_ratio, inputs, results)
     section = vru(inputs)
+    led = ledger.build(defeaters, case)
     return {
         "meta": {
             "schema_version": SCHEMA_VERSION, "run_id": results["run_id"], "release": release or _release(),
@@ -162,7 +163,8 @@ def assemble(case_path, results_path, inputs_path, release=None):
         },
         "elements": elements,
         "claims": claims,
-        "branches": {}, "ledger": [], "coverage": {}, "odd": {}, "vru": section, "standards": {},
+        "branches": branches.build(elements, led), "ledger": led, "coverage": {"argument": coverage.argument(elements)},
+        "odd": coverage.odd(inputs, case), "vru": section, "standards": {},
     }
 
 
