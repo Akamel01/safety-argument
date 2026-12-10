@@ -23,7 +23,7 @@ Why does a default run (3 spreads, 9 fits) take 1100 to 1464 s against the 120 s
 | Option | Default wall | 5-spread wall | Byte-identical to baseline | Recovery |
 |---|---|---|---|---|
 | Sequential (today) | 1100 to 1464 s | 1095 s, but the run FAILS diagnostics and stops after 7 fits | n/a | 8/9 intervals, 9/9 medians |
-| (a) 9 parallel processes, `cores=1` per fit, same seed | 302 s | 546 s | Yes: default equals `a99268e7e39f`, 5-spread equals the sequential `eda8e78dad3f` (both bytes) | Unchanged (identical results) |
+| (a) 9 parallel processes, `cores=1` per fit, same seed | 302 s | 546 s | Yes: default equals `a99268e7e39f (superseded by 4cfdc2024f11 in Round 3)`, 5-spread equals the sequential `eda8e78dad3f` (both bytes) | Unchanged (identical results) |
 | (b) one graph per outcome via `pm.Data` sigma | 1380 s | 1975 s | No: spread 0 cells identical; 93 of 189 summary fields differ in the others, median differs up to 1.6%, a different set of cells retries | Spread-0 path untouched, so unchanged |
 | (c) (a) + (b) | 591 s | 500 s | No, same differences as (b) | As (b) |
 
@@ -58,3 +58,20 @@ Revised recommendation:
 2. Results change (a different compute path moves the floating point): a new baseline run and a new determinism check are needed. Recovery stays 8/9 and 9/9.
 3. Skip `cores=4` and the 0.99 start: oversubscription limits the first, and the second changes draws for a modest gain.
 4. The 5-spread run still fails diagnostics at airbag@0.1 whatever the speed. That needs an operator decision (a looser rule for a single divergence, a reparameterisation, or a narrower spread grid); the slowness was hiding it.
+
+## Round 3: g++ installed
+The operator installed g++ 13.3 on the box (decision 1, 2026-12-10). No model change, no NUMBA. The PyTensor compile cache was cleared first, and no "g++ not detected" warning appears in any run. All runs are sequential, `cores=1`, `target_accept` 0.95 with one retry at 0.99, as the code does today. Code was 19dd255 for the first two rows and 9236745 (test change only) after.
+
+| Run | Wall | Fit times | Divergences | Run id / status |
+|---|---|---|---|---|
+| Default (3 spreads), first, cold C cache, box lightly loaded | 97 s | 4 to 9 s each | 5 fits hit 1 to 2 divergences at 0.95, 0 after retry | 40c581f62510, ok |
+| 5 spreads, same session | 70 s | 5 to 11 s each | airbag@0.1 still diverges after the retry | 817c4523acb2, failed: diagnostics (expected, decision 2) |
+| Default, inside `gate.sh slow` | 123.0 s | n/a | 0 final | 4cfdc2024f11, ok |
+| 5 spreads, inside `gate.sh slow` | 128.7 s | n/a | airbag@0.1 | a8c8aadbe110, failed: diagnostics |
+| Default, alone, box busy | 152.5 s | n/a | 0 final | 4cfdc2024f11, ok |
+
+The 12x gap is gone (about 1100 s before). The box is shared: load average was 14 to 19 for the last two default runs (other jobs), and wall time moved from 97 s to 152 s on identical code and draws. The default run sits near the 120 s budget and fits only when the box is quiet; the 5-spread run (70 to 129 s) fits 300 s every time. T066 and T067 stay unticked for the operator to decide the SC-011 budget.
+
+Baseline: the new default run is NOT byte-identical to `a99268e7e39f` (the C backend moves the floating point). 171 of 297 numeric leaves differ; the largest median change is 1.87% and the largest p(RR<1) change is 0.0013. The baseline is regenerated as `data/runs/4cfdc2024f11.json` and the old file is removed. Two runs at one commit give identical bytes (determinism test passes, 11161 bytes).
+
+Slow tests (`scripts/gate.sh slow`, 742 s): determinism pass, cores=1 vs cores=4 identical claims pass, recovery pass (ci95 contains truth 8/9, median within 15% 9/9), 5-spread runtime pass (128.7 s, status failed: diagnostics as expected), 3-spread runtime FAIL (123.0 s against 120 s, box busy).
