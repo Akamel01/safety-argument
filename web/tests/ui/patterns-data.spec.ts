@@ -4,6 +4,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { dataPatternsFixture } from "../../lib/fixtures/data-patterns";
 
 const snap = JSON.parse(readFileSync(join(__dirname, "..", "..", "..", "tests", "fixtures", "snapshot.full.json"), "utf8"));
 const g = (page: Page, id: string) => page.locator(`[data-g="${id}"]`);
@@ -12,6 +13,14 @@ const box = async (l: Locator) => (await l.boundingBox())!;
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/gallery/");
+});
+
+test("patterns-data.fixture: the gallery slice matches tests/fixtures/snapshot.full.json", () => {
+  const slice = JSON.parse(JSON.stringify(dataPatternsFixture));
+  expect(slice.claims["G-rr-4"]).toEqual(snap.claims["G-rr-4"]);
+  for (const k of ["branches", "ledger", "coverage", "odd"]) expect(slice[k], k).toEqual(snap[k]);
+  expect(slice.meta.params.threshold).toBe(snap.meta.params.threshold);
+  expect(slice.elements.map((e: { id: string }) => e.id)).toEqual(snap.elements.map((e: { id: string }) => e.id));
 });
 
 test("patterns-data.DataRow: stacks to label then a two-column list at 375, one line at 1280", async ({ page }) => {
@@ -101,11 +110,11 @@ test("patterns-data.DefeaterLedger: sorted by status then id, filtered by native
   await expect(w.getByRole("columnheader")).toHaveText(["Id", "Type", "Target", "Status", "Reason"]);
   const ids = w.locator("tbody tr th");
   await expect(ids).toHaveText(["D-open", "D-res", "D-elim"]); // open, residual, eliminated
-  await expect(w.locator("tbody tr").first().locator("td").nth(2)).toContainText(snap.ledger[0].reason);
+  await expect(w.locator("tbody tr").first().locator("td").nth(3)).toContainText(snap.ledger[0].reason);
   await expect(w.locator("tbody tr").first().locator(".defeater-chip")).toHaveAttribute("data-status", "open");
 
-  const branch = w.getByLabel("Branch");
-  const status = w.getByLabel("Status", { exact: true });
+  const branch = w.locator("label", { hasText: "Branch" }).locator("select");
+  const status = w.locator("label", { hasText: "Status" }).locator("select");
   expect(await branch.evaluate((el) => el.tagName)).toBe("SELECT");
   expect(await status.evaluate((el) => el.tagName)).toBe("SELECT");
   await expect(w.getByRole("status")).toHaveText("3 of 3 defeaters shown");
