@@ -44,7 +44,6 @@ def test_unknown_id_prefix_is_a_clean_error(tmp_path):
     assert "X-bad" in r.stderr and "Traceback" not in r.stderr
 
 
-def test_run_and_diff_not_implemented():
-    for sub in ("run", "diff"):
-        r = cli(sub)
-        assert r.returncode == 2 and "not implemented" in r.stdout
+def test_diff_not_implemented():
+    r = cli("diff")
+    assert r.returncode == 2 and "not implemented" in r.stdout
