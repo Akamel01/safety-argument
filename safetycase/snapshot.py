@@ -1,12 +1,13 @@
 """Snapshot assembly (T004, T070, T072, T074): case, defeaters, inputs and one run in, one snapshot out (ADR 0011).
 
-standards stays an empty container until its ticket lands."""
+the standards section is built by safetycase.standards (T110)."""
 import json
 import os
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+from safetycase import standards
 from safetycase.case import branches, coverage, ledger, loader
 from safetycase.case import status as claim_status
 from safetycase.inputs import loader as inputs_loader
@@ -144,6 +145,7 @@ def assemble(case_path, results_path, inputs_path, release=None):
             "supportedBy": as_list(e.get("supportedBy")),
             "inContextOf": as_list(e.get("inContextOf")),
             **({"x-cae-block": e["x-cae-block"]} if "x-cae-block" in e else {}),
+            **({"x-std": e["x-std"]} if "x-std" in e else {}),
         }
         for i, e in case.items()
     ]
@@ -164,7 +166,8 @@ def assemble(case_path, results_path, inputs_path, release=None):
         "elements": elements,
         "claims": claims,
         "branches": branches.build(elements, led), "ledger": led, "coverage": {"argument": coverage.argument(elements)},
-        "odd": coverage.odd(inputs, case), "vru": section, "standards": {},
+        "odd": coverage.odd(inputs, case), "vru": section,
+        "standards": standards.section(case, defeaters),
     }
 
 

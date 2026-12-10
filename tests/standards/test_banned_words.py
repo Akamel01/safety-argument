@@ -1,4 +1,4 @@
-"""S1 T108: no conformance wording where a visitor can read it, and the catalogue holds no clause text (FR-049, FR-050)."""
+"""S1 T108: no conformance wording a visitor can read, and the catalogue holds no clause text (FR-049, FR-050)."""
 import re
 import subprocess
 from pathlib import Path

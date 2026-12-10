@@ -66,7 +66,7 @@ def test_matrices_are_computed_from_refs_only(std):
     want = {}
     for ref in std["refs"]:
         s, _, clause = ref["key"].partition(":")
-        want.setdefault((s, clause), {"addresses": [], "partial": [], "gap": []})[ref["relation"]].append(ref["element"])
+        want.setdefault((s, clause), {k: [] for k in EMPTY})[ref["relation"]].append(ref["element"])
     seen = set()
     for s, m in std["matrices"].items():
         for row in m["rows"]:
