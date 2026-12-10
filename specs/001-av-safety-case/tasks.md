@@ -129,12 +129,12 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The argument tree and claim detail are the core reading surface for J-1 and J-4 (ADR 0020, ADR 0019 direction C outline-first); keyboard order is an SC-003 criterion.
 
-**Tasks:** T038 to T041 (4 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 05 | **Red run:** pending | **Green run:** pending
+**Tasks:** T038 to T041 (4 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 05 | **Red run:** commit bc45626, local chromium-desktop `patterns-argument.spec.ts`: 12 failed, 0 passed | **Green run:** local chromium-desktop: patterns-argument 13 passed; full desktop suite 258 passed, 453 skipped (UI gate off); tsc, eslint clean; CI gate full green on PR 63
 
-- [ ] T038 Write failing `web/tests/ui/patterns-argument.spec.ts` (S3) first: tab order is view switch, every claim node in the tree, every link and control in the detail panel, each with a visible focus indicator; selected claim has `aria-current="true"` and scrolls into view; undeveloped branches collapsed and visibly marked; node text clamps at 6 lines at 375 with Show more; selecting a claim or switching view announces the claim id and status (or the view name) through the polite `role="status"` live region; reading order is the nested-list document order in both GSN and CAE views. Satisfies: FR-029, FR-033, SC-003.
-- [ ] T039 [P] Create `web/components/argument/ArgumentTree.tsx`, `ArgumentNode.tsx`, `DisclosureToggle.tsx` (nested `<ul>`, static HTML, ids never truncate). Satisfies: FR-029.
-- [ ] T040 [P] Create `web/components/argument/DetailPanel.tsx` (sections in order: criterion, evidence, results, defeaters, miles needed, context, assumptions, justifications; each defeater a separate assertion) and `web/lib/selection.ts` (selected claim kept in the query string). Satisfies: FR-029, FR-030.
-- [ ] T041 [P] Create `web/components/argument/ViewSwitch.tsx` (two links `/argument` and `/argument/cae`, selection preserved in the query string). Satisfies: FR-033.
+- [x] T038 Write failing `web/tests/ui/patterns-argument.spec.ts` (S3) first: tab order is view switch, every claim node in the tree, every link and control in the detail panel, each with a visible focus indicator; selected claim has `aria-current="true"` and scrolls into view; undeveloped branches collapsed and visibly marked; node text clamps at 6 lines at 375 with Show more; selecting a claim or switching view announces the claim id and status (or the view name) through the polite `role="status"` live region; reading order is the nested-list document order in both GSN and CAE views. Satisfies: FR-029, FR-033, SC-003.
+- [x] T039 [P] Create `web/components/argument/ArgumentTree.tsx`, `ArgumentNode.tsx`, `DisclosureToggle.tsx` (nested `<ul>`, static HTML, ids never truncate). Satisfies: FR-029.
+- [x] T040 [P] Create `web/components/argument/DetailPanel.tsx` (sections in order: criterion, evidence, results, defeaters, miles needed, context, assumptions, justifications; each defeater a separate assertion) and `web/lib/selection.ts` (selected claim kept in the query string). Satisfies: FR-029, FR-030.
+- [x] T041 [P] Create `web/components/argument/ViewSwitch.tsx` (two links `/argument` and `/argument/cae`, selection preserved in the query string). Satisfies: FR-033.
 
 ### Ticket 07: UI patterns: data rows, results table, ledger, coverage
 
