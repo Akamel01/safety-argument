@@ -26,3 +26,5 @@ Consequences: Tailwind is a build dependency; its theme reads the CSS variables 
 Status: accepted by the orchestrator, 2026-12-09 (technical, not taste). To roll back, re-point the component imports in ticket 05.
 
 Living-mark dependency: papyrus-home#37 and #42 (the Crown state library) are still open. Until #42 ships, the status component renders the static Crown (`public/brand/mark.svg`) with the state name as text, and no animation; the component API takes the state name so the library can be dropped in later.
+
+Addendum (2026-12-10, orchestrator, operator absent): the ticket 05 primitives (Button, Link, Card, Notice, EmptyState, ErrorState, OfflineBanner, status badges) are plain React with native roles (`status`, `alert`) and Lucide icons. They need no Radix, and nothing uses Tailwind yet. Radix parts are added only when a component needs behaviour that native HTML lacks, such as a dialog, popover or tabs. Roll back by restoring "shadcn/Radix for all primitives" and porting the ticket 05 components.
