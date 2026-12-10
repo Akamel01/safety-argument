@@ -1,3 +1,5 @@
+import { copy } from "@/copy";
+
 // Copy for the non-ideal states, from docs/ui/02-ia/microcopy.csv (plus short stand-ins where the csv has none).
 // Keyed "<screen>.<state>" first, then "<state>". A state with no entry renders the ideal page.
 export type Spec = {
@@ -9,7 +11,7 @@ export type Spec = {
   keep?: boolean; // show the ideal page under it
 };
 
-export const DISCLAIMER = "This is an illustrative case on public data. It is not any company's safety case.";
+export const DISCLAIMER = copy["common.disclaimer"].text;
 const SIGNEDOUT = "You are being sent to Papyrus sign-in. Nothing has changed.";
 const DENIED = "This account is not the owner. Only the owner can use the control panel. Sign out and sign in with the owner account.";
 const NETWORK = (what: string) => ({ kind: "error", text: `The ${what} could not load. Check your connection and reload.`, action: "Reload" }) as const;

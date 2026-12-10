@@ -1,0 +1,30 @@
+{
+  "ci": {
+    "collect": {
+      "numberOfRuns": 3,
+      "startServerCommand": "python3 -m http.server 3200 --directory web/out",
+      "startServerReadyPattern": "Serving HTTP",
+      "settings": { "formFactor": "mobile" },
+      "url": [
+        "http://localhost:3200/",
+        "http://localhost:3200/argument/",
+        "http://localhost:3200/argument/cae/",
+        "http://localhost:3200/claims/G-phx-any/",
+        "http://localhost:3200/confidence/",
+        "http://localhost:3200/methodology/",
+        "http://localhost:3200/sources/",
+        "http://localhost:3200/standards/"
+      ]
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2000 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 200 }]
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": "docs/ui/08-gates/lighthouse" }
+  }
+}
