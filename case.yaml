@@ -34,7 +34,7 @@ G-inservice:
 C-criterion:
   text: >-
     Acceptance criterion: for each city and outcome, the posterior probability that the fleet's crash rate is
-    below the human benchmark rate (rate ratio below 1) is at least the acceptance threshold, allowing two Monte
+    below the human benchmark rate (rate ratio below one) is at least the acceptance threshold, allowing two Monte
     Carlo standard errors, at every benchmark spread in the sensitivity set. The threshold and the spreads are
     run parameters, shown with each run.
 S-inservice:
@@ -52,9 +52,9 @@ S-monitor:
 C-spi-lagging:
   text: >-
     Lagging SPI: the injury crash rate against the human benchmark. Threshold: the in-service acceptance
-    criterion (rate ratio below 1 at the acceptance threshold).
+    criterion (rate ratio below one at the acceptance threshold).
   x-spi: lagging
-  x-note: "current value: see the in-service branch, G-inservice"
+  x-note: "current value: see the in-service branch evidence, Sn-phx-any, Sn-phx-airbag, Sn-phx-serious, Sn-sf-any, Sn-sf-airbag, Sn-sf-serious, Sn-la-any, Sn-la-airbag, Sn-la-serious"
 C-spi-leading:
   text: >-
     Leading SPI: the surrogate-conflict rate. Threshold: not set yet; to be set when the road digital twin

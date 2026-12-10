@@ -1,6 +1,7 @@
 """S1 T050: the shipped case.yaml and defeaters.yaml (FR-007 to FR-010, FR-027, FR-052). Operator-owned (T054)."""
 import itertools
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -65,7 +66,8 @@ def test_monitoring_branch_is_undeveloped_with_spis_as_context():  # FR-010
     assert spis["leading"][1]["x-note"] == "pending: road-digital-twin"
     lag_id, lag = spis["lagging"]
     assert lag_id.startswith("C-") and not support(lag_id)  # a Context element, not an evidenced claim
-    assert any(t in lag["x-note"] for t in below("G-inservice") | {"G-inservice"})  # links to the collision branch
+    evidence = {i for i in below("G-inservice") if i.startswith("Sn-")}
+    assert evidence & set(re.findall(r"Sn-[a-z]+-[a-z]+", lag["x-note"]))  # links to collision-branch evidence (FR-010)
 
 
 def test_named_defeaters():  # FR-027
@@ -101,3 +103,7 @@ def test_check_and_assemble_with_toy_results(tmp_path):
     assert claims["G-top"]["status"] == "unsupported"  # three undeveloped branches (ADR 0009)
     assert claims["G-inservice"]["status"] == "supported"  # toy results clear every cell; no defeater is open there
     assert all(claims[i]["status"] == "supported" for i in rate_ratio())
+
+
+def test_criterion_text_holds_no_digits():  # FR-062: numbers render from meta.params, never from case text
+    assert not re.search(r"\d", CASE["C-criterion"]["text"])
