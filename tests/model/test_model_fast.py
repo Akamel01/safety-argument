@@ -94,6 +94,7 @@ def test_summary_when_every_draw_is_below_one():
     assert (s["p_lt1"], s["p_gt1"], s["n_lt1"], s["mcse"]) == (1.0, 0.0, 10000, 0.0) and s["ess_i"] > 0
 
 
+@pytest.mark.skipif(not os.environ.get("CI"), reason="samples: the Mac runs no models, CI only")
 def test_tiny_sampler_run_writes_results_and_prints_run_id(tmp_path):
     pf = tmp_path / "p.json"
     pf.write_text(json.dumps({"spreads": [0, 0.2], "seed": 7}))
