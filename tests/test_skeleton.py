@@ -26,7 +26,9 @@ def test_assemble_writes_minimal_snapshot(tmp_path):
     assert snap["meta"]["run_id"] == "toy-0001"
     # case.yaml holds 4 elements (T003); T001 text says 3, the contract says "every case element"
     assert sorted(e["id"] for e in snap["elements"]) == ["C-scope", "G-top", "G-undeveloped", "S-argue"]
-    for later in ("claims", "branches", "ledger", "coverage", "odd", "vru", "standards"):
+    # ticket 13: claims now carry statuses; the hello case has an undeveloped branch, so both claims are unsupported
+    assert snap["claims"] == {"G-top": {"status": "unsupported"}, "G-undeveloped": {"status": "unsupported"}}
+    for later in ("branches", "ledger", "coverage", "odd", "vru", "standards"):
         assert later in snap and not snap[later]
 
 

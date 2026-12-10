@@ -1,20 +1,14 @@
-"""Stub snapshot assembly (T004). Tickets 13-15 add statuses, miles needed and the remaining sections."""
+"""Snapshot assembly (T004, T070). Claim statuses and causes are in; tickets 14-15 add miles needed and the rest."""
 import json
 from pathlib import Path
 
-import yaml
+from safetycase.case import loader
+from safetycase.case import status as claim_status
 
 # gsn2x prefix order matters: CG and CSn before G and C, Sn before S (research/09)
 TYPES = (("CG", "counter-goal"), ("CSn", "counter-solution"), ("G", "claim"), ("Sn", "evidence"),
          ("S", "strategy"), ("C", "context"), ("A", "assumption"), ("J", "justification"))
 SCHEMA_VERSION = "1"  # schema/snapshot.schema.json (ticket 02)
-
-
-def load_case(path):
-    case = yaml.safe_load(Path(path).read_text())
-    if not isinstance(case, dict):
-        raise ValueError(f"{path}: not a YAML map of elements")
-    return case
 
 
 def element_type(eid):
@@ -29,7 +23,7 @@ def as_list(v):  # case.yaml allows a bare id or a list; the schema wants a list
 
 
 def assemble(case_path, results_path):
-    case = load_case(case_path)
+    case, defeaters = loader.load(case_path)
     results = json.loads(Path(results_path).read_text())
     if (status := results.get("status", "ok")) != "ok":  # FR-059: nothing is derived from a failed run
         raise ValueError(f"{results_path}: run {results.get('run_id')} is '{status}'; refusing to assemble")
@@ -45,10 +39,12 @@ def assemble(case_path, results_path):
         }
         for i, e in case.items()
     ]
+    rate_ratio = {i: e["x-rate-ratio"] for i, e in case.items() if "x-rate-ratio" in e}
     return {
         "meta": {"schema_version": SCHEMA_VERSION, "run_id": results["run_id"], "params": results.get("params", {})},
         "elements": elements,
-        "claims": {}, "branches": {}, "ledger": [], "coverage": {}, "odd": {}, "vru": {}, "standards": {},
+        "claims": claim_status.compute(elements, rate_ratio, defeaters, results),
+        "branches": {}, "ledger": [], "coverage": {}, "odd": {}, "vru": {}, "standards": {},
     }
 
 
