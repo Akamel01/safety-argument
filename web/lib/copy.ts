@@ -1,6 +1,8 @@
 import { copy } from "@/copy";
+import { fill } from "./fill";
 
-// Copy for the non-ideal states, from docs/ui/02-ia/microcopy.csv (plus short stand-ins where the csv has none).
+// Copy for the non-ideal states. Every sentence comes from docs/ui/02-ia/microcopy.csv through web/copy (build-copy.mjs);
+// this file only picks a key per "<screen>.<state>" and adds the href and the placeholder values the prototype uses.
 // Keyed "<screen>.<state>" first, then "<state>". A state with no entry renders the ideal page.
 export type Spec = {
   kind: "status" | "error" | "empty" | "notice";
@@ -12,69 +14,78 @@ export type Spec = {
 };
 
 export const DISCLAIMER = copy["common.disclaimer"].text;
-const SIGNEDOUT = "You are being sent to Papyrus sign-in. Nothing has changed.";
-const DENIED = "This account is not the owner. Only the owner can use the control panel. Sign out and sign in with the owner account.";
-const NETWORK = (what: string) => ({ kind: "error", text: `The ${what} could not load. Check your connection and reload.`, action: "Reload" }) as const;
-const OPEN_ARG = { action: "Open the argument", href: "/argument/" };
+
+
+type Key = keyof typeof copy;
+type More = Partial<Spec> & { vars?: Record<string, string> };
+// the csv row's text (and its action, unless `action: undefined` is passed) plus the prototype's extras
+const e = (kind: Spec["kind"], key: Key, { vars, ...more }: More = {}): Spec => {
+  const { text, action } = copy[key] as { text: string; action?: string };
+  return { kind, text: fill(text, vars), ...(action ? { action } : {}), ...more };
+};
+
+const OPEN_ARG = { href: "/argument/" };
+const HOME = { href: "/" };
+const OWNER = { href: "/owner/" };
 
 export const STATE_COPY: Record<string, Spec> = {
-  loading: { kind: "status", text: "Loading the safety case." },
-  "error-network": { kind: "error", text: "The page could not load. Check your connection and reload.", action: "Reload" },
-  offline: { kind: "notice", text: "You are offline. Showing what was loaded last.", mark: "waiting", keep: true },
-  "permission-denied-guest": { kind: "notice", text: SIGNEDOUT, mark: "loading" },
-  "permission-denied-user": { kind: "error", text: DENIED, action: "Sign out" },
+  loading: e("status", "common.loading"),
+  "error-network": e("error", "common.error.network"),
+  offline: e("notice", "common.offline", { mark: "waiting", keep: true }),
+  "permission-denied-guest": e("notice", "owner.signedout", { mark: "loading" }),
+  "permission-denied-user": e("error", "owner.denied"),
 
-  "home.empty": { kind: "empty", text: "No published run is available yet. The case structure is shown without results. Open the Argument page.", ...OPEN_ARG },
-  "home.partial": { kind: "notice", text: "One claim has no results in the published run. Its row reads Not available in this run.", keep: true },
-  "argument-gsn.empty": { kind: "empty", text: "No claim is selected. Select a claim in the tree to see its details.", keep: true },
-  "argument-gsn.partial": { kind: "notice", text: "No run is published. Claim statuses read Undeveloped or Unsupported by rule, with no results.", keep: true },
-  "argument-cae.empty": { kind: "empty", text: "No claim is selected. Select a claim in the tree to see its details.", keep: true },
-  "argument-cae.partial": { kind: "notice", text: "Block type: not set for one strategy.", keep: true },
-  "claim.empty": { kind: "empty", text: "This claim cites no evidence. It is Unsupported. See why under Defeaters or open the Argument page.", ...OPEN_ARG },
-  "claim.loading": { kind: "status", text: "Loading the safety case.", mark: "reading" },
-  "claim.partial": { kind: "notice", text: "Results for this claim are not available in the published run. Evidence and defeaters are shown. Try the Confidence page.", keep: true },
-  "claim.error-validation": { kind: "error", text: "No claim with this id exists in the published case. Open the Argument page and select a claim.", ...OPEN_ARG },
-  "confidence.empty": { kind: "empty", text: "The defeater ledger is empty because no published run is available. Reload later or open the Argument page.", action: "Reload" },
-  "confidence.error-network": NETWORK("ledger"),
-  "confidence.partial": { kind: "notice", text: "Coverage and miles needed: not available in this run.", keep: true },
-  "methodology.error-network": NETWORK("methodology"),
-  "methodology.partial": { kind: "notice", text: "Priors and spread set: set by the published run. No run is published.", keep: true },
-  "sources.empty": { kind: "empty", text: "No sources are listed because the inputs file did not load. Reload the page.", action: "Reload" },
-  "sources.error-network": NETWORK("source list"),
-  "sources.partial": { kind: "notice", text: "A source lacks a locator: its locator cell reads Not given.", keep: true },
-  "standards.empty": { kind: "empty", text: "No standards trace is available because the snapshot has no references. Open the Argument page.", ...OPEN_ARG },
-  "standards.error-network": NETWORK("standards trace"),
-  "standards.partial": { kind: "notice", text: "Rows marked table of contents only or secondary source have not been checked against the standard itself.", keep: true },
+  "home.empty": e("empty", "home.empty", OPEN_ARG),
+  "home.partial": e("notice", "state.home.partial", { keep: true }),
+  "argument-gsn.empty": e("empty", "argument.empty.selection", { keep: true }),
+  "argument-gsn.partial": e("notice", "state.argument-gsn.partial", { keep: true }),
+  "argument-cae.empty": e("empty", "argument.empty.selection", { keep: true }),
+  "argument-cae.partial": e("notice", "state.argument-cae.partial", { keep: true }),
+  "claim.empty": e("empty", "claim.empty.evidence", { vars: { status_word: "Unsupported" }, ...OPEN_ARG }),
+  "claim.loading": e("status", "common.loading", { mark: "reading" }),
+  "claim.partial": e("notice", "claim.partial", { action: undefined, keep: true }),
+  "claim.error-validation": e("error", "claim.error.notfound", OPEN_ARG),
+  "confidence.empty": e("empty", "confidence.ledger.empty"),
+  "confidence.error-network": e("error", "confidence.error.network"),
+  "confidence.partial": e("notice", "state.confidence.partial", { keep: true }),
+  "methodology.error-network": e("error", "methodology.error.network"),
+  "methodology.partial": e("notice", "state.methodology.partial", { keep: true }),
+  "sources.empty": e("empty", "sources.empty"),
+  "sources.error-network": e("error", "sources.error.network"),
+  "sources.partial": e("notice", "state.sources.partial", { keep: true }),
+  "standards.empty": e("empty", "standards.empty", OPEN_ARG),
+  "standards.error-network": e("error", "standards.error.network"),
+  "standards.partial": e("notice", "standards.notice.unchecked", { keep: true }),
 
-  "owner-panel.empty": { kind: "empty", text: "No runs yet. Set parameters and start a run.", action: "Start run" },
-  "owner-panel.loading": { kind: "status", text: "Loading runs.", mark: "loading" },
-  "owner-panel.error-network": { kind: "error", text: "The control panel could not reach the API. Check your connection and try again. The public site is not affected.", action: "Try again" },
-  "owner-panel.signed-out": { kind: "notice", text: SIGNEDOUT, mark: "loading" },
-  "owner-panel.partial": { kind: "error", text: "The run list could not load. The form still works.", action: "Try again", keep: true },
-  "owner-panel.error-validation": { kind: "error", text: "Acceptance threshold is outside the allowed range 0.50 to 0.999. Enter a value in range and start the run again.", keep: true },
-  "owner-panel.error-busy": { kind: "notice", text: "A run is already in progress. Wait for it to finish, then start yours.", mark: "waiting", keep: true },
-  "owner-run.empty": { kind: "empty", text: "No run is published yet, so there is nothing to compare. Publish this run to set the baseline.", action: "Publish run" },
-  "owner-run.loading": { kind: "status", text: "Run in progress. This page updates when it finishes.", mark: "developing" },
-  "owner-run.error-network": NETWORK("run"),
-  "owner-run.signed-out": { kind: "notice", text: SIGNEDOUT, mark: "loading" },
-  "owner-run.partial": { kind: "notice", text: "Comparison not available for this run. Parameters and statuses of this run are shown.", keep: true },
-  "owner-run.error-validation": { kind: "error", text: "This run was not made on the latest release, so it cannot be published. Start a new run on the release.", action: "Back to control panel", href: "/owner/" },
-  "owner-run.error-failed": { kind: "error", text: "The run failed: the sampler did not converge. Check the parameters and start a new run.", action: "Back to control panel", href: "/owner/" },
-  "owner-run.error-notfound": { kind: "error", text: "No run with this id exists. Open the control panel and choose a run from the list.", action: "Back to control panel", href: "/owner/" },
-  "owner-run.publishing": { kind: "status", text: "Publishing. The public site updates within minutes.", mark: "waiting" },
-  "owner-run.published": { kind: "status", text: "Published. Guests now see this run.", mark: "done" },
-  "owner-draft.empty": { kind: "empty", text: "The draft has no changes since the latest release. Edit the case in git to see a diff." },
-  "owner-draft.no-release-tag": { kind: "empty", text: "No release yet, so there is nothing to compare against." },
-  "owner-draft.loading": { kind: "status", text: "Computing the diff.", mark: "loading" },
-  "owner-draft.error-network": NETWORK("draft"),
-  "owner-draft.signed-out": { kind: "notice", text: SIGNEDOUT, mark: "loading" },
-  "owner-draft.partial": { kind: "notice", text: "Coverage change: not available.", keep: true },
-  "auth-callback.empty": { kind: "error", text: "Sign-in did not finish. Return to Home and choose Owner sign-in to try again.", action: "Go to Home", href: "/" },
-  "auth-callback.loading": { kind: "status", text: "Finishing sign-in.", mark: "loading" },
-  "auth-callback.error-network": { kind: "error", text: "Sign-in did not finish. Return to Home and choose Owner sign-in to try again.", action: "Go to Home", href: "/" },
-  "auth-callback.signed-out": { kind: "error", text: "Sign-in did not finish. Return to Home and choose Owner sign-in to try again.", action: "Go to Home", href: "/" },
-  "auth-callback.permission-denied-user": { kind: "error", text: "Sign-in worked, but this account is not the owner. Sign out, or return to Home.", action: "Go to Home", href: "/" },
-  "auth-callback.offline": { kind: "error", text: "Sign-in did not finish while offline. Go to Home works once the link is back.", action: "Go to Home", href: "/" },
+  "owner-panel.empty": e("empty", "owner.run.empty"),
+  "owner-panel.loading": e("status", "state.owner-panel.loading", { mark: "loading" }),
+  "owner-panel.error-network": e("error", "owner.error.network"),
+  "owner-panel.signed-out": e("notice", "owner.signedout", { mark: "loading" }),
+  "owner-panel.partial": e("error", "state.owner-panel.partial", { keep: true }),
+  "owner-panel.error-validation": e("error", "owner.error.validation", { vars: { field: "Acceptance threshold", range: "0.50 to 0.999" }, keep: true }),
+  "owner-panel.error-busy": e("notice", "owner.run.busy", { mark: "waiting", keep: true }),
+  "owner-run.empty": e("empty", "run.compare.nopublished"),
+  "owner-run.loading": e("status", "run.state.running", { mark: "developing" }),
+  "owner-run.error-network": e("error", "run.error.network"),
+  "owner-run.signed-out": e("notice", "owner.signedout", { mark: "loading" }),
+  "owner-run.partial": e("notice", "state.owner-run.partial", { keep: true }),
+  "owner-run.error-validation": e("error", "run.error.notrelease", OWNER),
+  "owner-run.error-failed": e("error", "run.state.failed", { vars: { reason: "the sampler did not converge" }, ...OWNER }),
+  "owner-run.error-notfound": e("error", "run.error.notfound", OWNER),
+  "owner-run.publishing": e("status", "run.publish.pending", { mark: "waiting" }),
+  "owner-run.published": e("status", "state.owner-run.published", { mark: "done" }),
+  "owner-draft.empty": e("empty", "draft.empty"),
+  "owner-draft.no-release-tag": e("empty", "draft.norelease"),
+  "owner-draft.loading": e("status", "state.owner-draft.loading", { mark: "loading" }),
+  "owner-draft.error-network": e("error", "draft.error.network"),
+  "owner-draft.signed-out": e("notice", "owner.signedout", { mark: "loading" }),
+  "owner-draft.partial": e("notice", "state.owner-draft.partial", { keep: true }),
+  "auth-callback.empty": e("error", "auth.callback.error", HOME),
+  "auth-callback.loading": e("status", "auth.callback.working", { mark: "loading" }),
+  "auth-callback.error-network": e("error", "auth.callback.error", HOME),
+  "auth-callback.signed-out": e("error", "auth.callback.error", HOME),
+  "auth-callback.permission-denied-user": e("error", "auth.callback.denied", HOME),
+  "auth-callback.offline": e("error", "state.auth-callback.offline", HOME),
 };
 
 // owner pages share the denied and redirect copy

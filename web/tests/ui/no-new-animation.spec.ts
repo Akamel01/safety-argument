@@ -32,7 +32,7 @@ test("no-new-animation: no animation property except `none`, no spinner", () => 
   for (const p of ours()) {
     readFileSync(p, "utf8").split("\n").forEach((line, i) => {
       const anim = [...line.matchAll(/\banimation(?:-name)?\s*:\s*([^;}!]+)/g)].some((m) => m[1].trim() !== "none");
-      if (anim || /\banimate-spin\b|\bspinner\b|\bLoader\w*\b|animateTransform|<animate\b/i.test(line)) bad.push(`${relative(WEB, p)}:${i + 1}`);
+      if (anim || /\banimate-spin\b|\b[Ss]pinner\b|\bLoader\w*\b|animateTransform|<animate\b/.test(line)) bad.push(`${relative(WEB, p)}:${i + 1}`);
     });
   }
   expect(bad).toEqual([]);

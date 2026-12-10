@@ -9,4 +9,5 @@ export const confidence = {
   "confidence.residual.none": { text: "No open or residual defeaters on this branch." },
   "confidence.coverage.title": { text: "Coverage" },
   "confidence.error.network": { text: "The ledger could not load. Check your connection and reload.", action: "Reload" },
+  "confidence.mn.zero": { text: "Baconian confidence {m}|{n}: no defeaters identified" },
 } as const;

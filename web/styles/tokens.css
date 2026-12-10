@@ -13,9 +13,18 @@
   font-display: swap;
   src: url("/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+}
 
 :root {
   --blur-glass: 18px;
+  --border-width: 1px;
+  --border-width-thick: 2px;
   --breakpoint-desktop: 1280px;
   --breakpoint-max-content: 1280px;
   --breakpoint-min-supported: 320px;
@@ -66,6 +75,13 @@
   --font-family-mono: "Geist Mono", ui-monospace, Menlo, monospace;
   --font-line-normal: 1.5;
   --font-line-tight: 1.15;
+  --font-scale-id: 0.875em;
+  --font-size-11: 11px;
+  --font-size-13: 13px;
+  --font-size-15: 15px;
+  --font-size-18: 18px;
+  --font-size-24: 24px;
+  --font-size-32: 32px;
   --font-size-base: 16px;
   --font-size-lead: 17px;
   --font-size-lg: 28px;
@@ -89,21 +105,34 @@
   --radius-pill: 999px;
   --radius-xs: 3px;
   --shadow-card: 0px 24px 48px -24px #000000b3;
+  --size-crown: 34px;
+  --size-form: 416px;
+  --size-icon-baseline: -3px;
   --size-measure: 720px;
   --size-nav-bottom: 56px;
+  --size-node-tag: 54px;
+  --size-page-narrow: 896px;
+  --size-skip-hidden: -60px;
   --size-target-min: 24px;
   --size-target-phone: 44px;
   --space-0: 0px;
+  --space-0-75: 3px;
   --space-1: 4px;
+  --space-1-25: 5px;
+  --space-1-5: 6px;
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-20: 80px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-6-5: 26px;
+  --space-7: 28px;
   --space-8: 32px;
   --space-gutter-desktop: 32px;
   --space-gutter-phone: 16px;

@@ -4,4 +4,5 @@ export const sources = {
   "sources.note.secondary": { text: "Marked secondary: the standard is paywalled and was not read in full." },
   "sources.empty": { text: "No sources are listed because the inputs file did not load. Reload the page.", action: "Reload" },
   "sources.error.network": { text: "The source list could not load. Check your connection and reload.", action: "Reload" },
+  "sources.tag.secondary": { text: "secondary" },
 } as const;
