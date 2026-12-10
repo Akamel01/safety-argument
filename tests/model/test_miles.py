@@ -210,3 +210,13 @@ def test_threshold_near_one_terminates_with_one_answer(tmp_path):
 def test_huge_miles_terminates_with_one_answer(tmp_path):
     leaf_ = leaf(tmp_path, k=400000, m=1000000, b=1.0, spreads=(0.3,), threshold=0.999)
     only_one(leaf_)
+
+
+def test_zero_miles_carries_the_note(tmp_path):
+    leaf_ = leaf(tmp_path, k=10, m=10, b=2.0)
+    assert leaf_["miles_needed"]["value"] == 0
+    assert leaf_["miles_note"] == "met under the single-city estimate; pooling across cities keeps it unsupported"
+
+
+def test_positive_miles_carry_no_note(tmp_path):
+    assert "miles_note" not in leaf(tmp_path, k=2, m=1, b=3.5)

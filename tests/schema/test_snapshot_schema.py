@@ -197,3 +197,14 @@ def test_empty_params_only_without_run():
     s = load("empty")
     s["meta"]["run_id"] = "x-1"
     assert errors(s)
+
+
+NOTE = "met under the single-city estimate; pooling across cities keeps it unsupported"
+
+
+def test_miles_note_accepts_only_the_one_string():
+    s = load("full")
+    first_leaf(s)["leaf"]["miles_note"] = NOTE
+    assert errors(s) == []
+    first_leaf(s)["leaf"]["miles_note"] = "something else"
+    assert errors(s) != []
