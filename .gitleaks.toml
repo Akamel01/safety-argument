@@ -1,0 +1,17 @@
+# gate full runs: gitleaks dir . --config .gitleaks.toml   and   gitleaks dir web/out --config .gitleaks.toml
+# Default rules, plus: skip installed dependencies and build caches (not our code). web/out is scanned on purpose.
+title = "safety-argument"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "dependencies and caches"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.next/''',
+  '''(^|/)\.git/''',
+  '''(^|/)\.wrangler/''',
+  '''(^|/)test-results/''',
+]

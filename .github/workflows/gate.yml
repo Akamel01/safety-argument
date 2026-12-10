@@ -1,0 +1,40 @@
+# The gate in CI: runs `scripts/gate.sh full` on pull requests and on pushes to main.
+# Public repo, so Actions minutes are free. If Actions is refused or billing-blocked, the box runs the same
+# command (`scripts/gate.sh full`, see docs/i2p/FACTORY.md). No secrets are used or needed.
+name: gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install pinned tools
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          B=$HOME/.local/bin
+          curl -fsSL -o "$B/gsn2x" https://github.com/jonasthewolf/gsn2x/releases/download/v4.3.1/gsn2x-Linux
+          curl -fsSL -o "$B/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz -C "$B" gitleaks
+          chmod +x "$B/gsn2x" "$B/osv-scanner" "$B/gitleaks"
+          echo "$B" >> "$GITHUB_PATH"
+      - run: uv sync --locked
+      - run: npm --prefix web ci
+      - run: npx --prefix web playwright install --with-deps chromium webkit firefox
+      - run: scripts/gate.sh full
