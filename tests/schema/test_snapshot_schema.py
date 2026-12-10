@@ -169,7 +169,8 @@ def compliant_upper(s):
     s["standards"]["notice"] = "COMPLIANT WITH ISO 26262."
 
 
-INVALID = [partial_params, no_ess, no_n_lt1, zero_ess, coverage_odd, conforms_caps, compliant_upper, add_prob, add_score, add_conf, leaf_claim_level_prob, no_source, no_run_id, no_cae, bad_cae,
+INVALID = [partial_params, no_ess, no_n_lt1, zero_ess, coverage_odd, conforms_caps, compliant_upper,
+           add_prob, add_score, add_conf, leaf_claim_level_prob, no_source, no_run_id, no_cae, bad_cae,
            ref_no_level, refs_no_level, secondary_null_source, clause_text, row_clause_text, conforms, compliant,
            branch_no_warning, no_params, no_vru, bad_defeater_status, empty_reason, bad_relation]
 
