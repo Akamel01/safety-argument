@@ -1,0 +1,12 @@
+G-top:
+  text: Toy top claim for the walking skeleton. Not part of the shipped case.
+  supportedBy: S-argue
+  inContextOf: C-scope
+S-argue:
+  text: Argue over the toy sub-claim.
+  supportedBy: G-undeveloped
+G-undeveloped:
+  text: Toy sub-claim, deliberately undeveloped.
+  undeveloped: true
+C-scope:
+  text: Toy scope. Illustrative case on public data.

@@ -1,0 +1,2 @@
+# osv-scanner config. No ignored vulnerabilities. Add an [[IgnoredVulns]] entry only with an id, a reason and an
+# ignoreUntil date. The HIGH/CRITICAL filter lives in scripts/osv_gate.py (osv-scanner has no severity flag).

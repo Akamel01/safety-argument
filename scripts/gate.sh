@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# The one gate (Constitution V). Usage: scripts/gate.sh fast|full|slow
+#   fast  ruff, pytest (not slow), tsc, eslint
+#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), gsn2x, assemble, next build, Playwright, deploy stub
+#   slow  pytest -m slow; first needs >= 10 GB free on / (box only)
+# The Lighthouse step is a placeholder: it prints "SKIPPED (placeholder, ticket 28)" and passes until ticket 28.
+# gsn2x check command (research/09, pinned release v4.3.1, exit 1 on errors, warnings pass):
+#   gsn2x -c case.yaml
+# Install: pre-built binary from github.com/jonasthewolf/gsn2x/releases/tag/v4.3.1 (CI does this in gate.yml).
+# GATE_SKIP="step1 step2" skips named steps loudly (local use only, e.g. a tool not installed); CI never sets it.
+# Every step prints its name and exit code; the script exits non-zero if any step failed.
+# `set -u` only, no `-e`: every step runs and reports, and the failures are collected and returned at the end.
+set -u
+if [ -n "${CI:-}" ] && [ -n "${GATE_SKIP:-}" ]; then
+  echo "gate: GATE_SKIP is not allowed when CI is set" >&2
+  exit 2
+fi
+cd "$(dirname "$0")/.."
+mode=${1:-}
+failed=()
+
+step() { # step <name> <command...>
+  local name=$1; shift
+  if [[ " ${GATE_SKIP:-} " == *" $name "* ]]; then echo "== $name: SKIPPED (GATE_SKIP)"; return; fi
+  echo "== $name"
+  "$@"
+  local rc=$?
+  echo "-- $name: exit $rc"
+  [ $rc -eq 0 ] || failed+=("$name")
+}
+
+fast() {
+  step ruff uv run ruff check .
+  step pytest uv run pytest -q
+  step tsc npm --prefix web run tsc
+  step eslint npm --prefix web run lint
+}
+
+full() {
+  fast
+  step gitleaks-repo gitleaks dir . --config .gitleaks.toml --no-banner
+  step gitleaks-history gitleaks git . --config .gitleaks.toml --no-banner
+  step osv python3 -I scripts/osv_gate.py
+  step gsn2x gsn2x -c case.yaml
+  step assemble uv run safetycase assemble --results tests/fixtures/toy-results.json --out web/data/snapshot.json
+  step snapshot-public bash -c 'mkdir -p web/public && cp web/data/snapshot.json web/public/snapshot.json'
+  step next-build npm --prefix web run build
+  step gitleaks-out gitleaks dir web/out --config .gitleaks.toml --no-banner
+  step playwright bash -c 'cd web && npx playwright test'
+  step deploy-stub deploy/stub-deploy.sh web/out
+  step lighthouse echo "SKIPPED (placeholder, ticket 28)"
+}
+
+slow() {
+  step disk bash -c 'df -Pk / | awk "NR==2 { exit (\$4 / 1048576 < 10) }"'
+  # exit 5 = no slow tests collected yet
+  step pytest-slow bash -c 'uv run pytest -q -m slow -o addopts=; rc=$?; [ $rc -eq 5 ] && rc=0; exit $rc'
+}
+
+case $mode in
+  fast) fast ;;
+  full) full ;;
+  slow) slow ;;
+  *) echo "usage: $0 fast|full|slow" >&2; exit 2 ;;
+esac
+
+if [ ${#failed[@]} -gt 0 ]; then echo "GATE $mode FAILED: ${failed[*]}"; exit 1; fi
+echo "GATE $mode OK"

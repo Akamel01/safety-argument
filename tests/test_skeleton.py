@@ -1,0 +1,50 @@
+"""S1 walking skeleton: check and assemble on the toy case (T001)."""
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "tests/fixtures/toy-results.json"
+
+
+def cli(*args):
+    return subprocess.run(
+        ["uv", "run", "--quiet", "safetycase", *args],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+
+
+def test_check_toy_case_exits_zero():
+    assert cli("check", "case.yaml").returncode == 0
+
+
+def test_assemble_writes_minimal_snapshot(tmp_path):
+    out = tmp_path / "snapshot.json"
+    r = cli("assemble", "--results", str(RESULTS), "--out", str(out))
+    assert r.returncode == 0, r.stderr
+    snap = json.loads(out.read_text())
+    assert snap["meta"]["run_id"] == "toy-0001"
+    # case.yaml holds 4 elements (T003); T001 text says 3, the contract says "every case element"
+    assert sorted(e["id"] for e in snap["elements"]) == ["C-scope", "G-top", "G-undeveloped", "S-argue"]
+    for later in ("claims", "branches", "ledger", "coverage", "odd", "vru", "standards"):
+        assert later in snap and not snap[later]
+
+
+def test_assemble_missing_results_fails(tmp_path):
+    r = cli("assemble", "--results", str(tmp_path / "nope.json"), "--out", str(tmp_path / "s.json"))
+    assert r.returncode != 0
+    assert not (tmp_path / "s.json").exists()
+
+
+def test_unknown_id_prefix_is_a_clean_error(tmp_path):
+    case = tmp_path / "case.yaml"
+    case.write_text("X-bad:\n  text: no GSN prefix\n")
+    r = cli("assemble", "--case", str(case), "--results", str(RESULTS), "--out", str(tmp_path / "s.json"))
+    assert r.returncode == 1
+    assert "X-bad" in r.stderr and "Traceback" not in r.stderr
+
+
+def test_run_and_diff_not_implemented():
+    for sub in ("run", "diff"):
+        r = cli(sub)
+        assert r.returncode == 2 and "not implemented" in r.stdout

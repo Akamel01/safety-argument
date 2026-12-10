@@ -1,0 +1,50 @@
+# The gate in CI: runs `scripts/gate.sh full` on pull requests and on pushes to main.
+# Public repo, so Actions minutes are free. If Actions is refused or billing-blocked, the box runs the same
+# command (`scripts/gate.sh full`, see docs/i2p/FACTORY.md). No secrets are used or needed.
+name: gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          version: "0.13.7"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install pinned tools (sha256 verified)
+        # gitleaks and osv-scanner hashes come from each release's published checksums file; gsn2x
+        # publishes none, so its hash is the asset digest GitHub records at upload (releases API, v4.3.1).
+        run: |
+          B=$HOME/.local/bin
+          mkdir -p "$B" /tmp/dl && cd /tmp/dl
+          curl -fsSL -o gsn2x https://github.com/jonasthewolf/gsn2x/releases/download/v4.3.1/gsn2x-Linux
+          curl -fsSL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          curl -fsSL -O https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          sha256sum -c - <<'SUMS'
+          bc2c8fc1c48e81b792f726c63240fbfd94aca9809428ea32f68ddf4a32347608  gsn2x
+          fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  osv-scanner
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks_8.30.1_linux_x64.tar.gz
+          SUMS
+          tar -xzf gitleaks_8.30.1_linux_x64.tar.gz gitleaks
+          install -m 755 gsn2x osv-scanner gitleaks "$B"
+          echo "$B" >> "$GITHUB_PATH"
+      - run: uv sync --locked
+      - run: npm --prefix web ci
+      - run: npx --prefix web playwright install --with-deps chromium webkit firefox
+      - run: scripts/gate.sh full
