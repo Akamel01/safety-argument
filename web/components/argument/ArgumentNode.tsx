@@ -17,7 +17,8 @@ function NodeText({ id, href, selected, children }: { id?: string; href?: string
   useEffect(() => {
     const el = text.current!;
     const measure = () => {
-      if (el.dataset.expanded === undefined) setMore(el.scrollHeight > el.clientHeight + 1);
+      // only where the clamp applies (phone widths); an inline span has no clientHeight, so it must not be measured
+      if (el.dataset.expanded === undefined) setMore(getComputedStyle(el).getPropertyValue("-webkit-line-clamp") !== "none" && el.scrollHeight > el.clientHeight + 1);
     };
     measure();
     const ro = new ResizeObserver(measure);
