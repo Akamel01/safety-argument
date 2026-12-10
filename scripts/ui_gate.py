@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: E501  (vendored from the idea-to-production UI gate template; long lines kept as shipped)
 """Deterministic UI gates (U8 a, h, j, k and the U5 matrix). Stdlib only.
 
 Usage: python3 -I scripts/ui_gate.py [--root DIR] [--scale S|M|L] [--papyrus] CHECK [CHECK ...]
