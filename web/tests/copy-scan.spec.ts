@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const ALLOWED = [/(19|20)\d{2}/g, /GSN v3/g, /UL 4600/g, /ISO 21448/g, /ISO 34503/g, /ISO\/TS 5083/g, /SCSC-141C/g, /2\.0/g];
+const ALLOWED = [/(19|20)\d{2}/g, /GSN v3/g, /UL 4600/g, /ISO 21448/g, /ISO 34503/g, /ISO\/TS 5083/g, /SCSC-141C/g, /2\.0/g, /P\(RR < 1\)/g];
 
 /** Lines that still hold a digit after the allowed tokens are removed. */
 function violations(text: string): string[] {

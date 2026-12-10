@@ -9,25 +9,51 @@ export const dataPatternsFixture = {
   "elements": [
     {
       "id": "G-top",
+      "type": "claim",
+      "text": "Fixture top claim.",
+      "undeveloped": false,
       "supportedBy": [
         "S-top"
+      ],
+      "inContextOf": [
+        "C-scope"
       ]
     },
     {
       "id": "S-top",
+      "type": "strategy",
+      "text": "Argue over branches.",
+      "undeveloped": false,
       "supportedBy": [
         "G-collision",
         "G-monitor"
+      ],
+      "x-cae-block": "decomposition",
+      "x-std": [
+        {
+          "standard": "ul4600",
+          "clause": "16.2",
+          "title": "Metric definition",
+          "relation": "partial",
+          "level": "TOC"
+        }
       ]
     },
     {
       "id": "G-collision",
+      "type": "claim",
+      "text": "Collision-rate branch.",
+      "undeveloped": false,
       "supportedBy": [
         "S-cells"
       ]
     },
     {
       "id": "S-cells",
+      "type": "strategy",
+      "text": "Argue per city and outcome.",
+      "undeveloped": false,
+      "x-cae-block": "calculation",
       "supportedBy": [
         "G-rr-1",
         "G-rr-2",
@@ -41,40 +67,125 @@ export const dataPatternsFixture = {
       ]
     },
     {
-      "id": "G-monitor"
+      "id": "G-monitor",
+      "type": "claim",
+      "text": "Monitoring branch, undeveloped.",
+      "undeveloped": true,
+      "x-std": [
+        {
+          "standard": "ul4600",
+          "clause": "16.2",
+          "title": "Metric definition",
+          "relation": "gap",
+          "level": "TOC"
+        }
+      ]
     },
     {
-      "id": "C-scope"
+      "id": "C-scope",
+      "type": "context",
+      "text": "Illustrative fixture scope.",
+      "undeveloped": false,
+      "x-spi": "lagging"
     },
     {
-      "id": "Sn-ev"
+      "id": "Sn-ev",
+      "type": "evidence",
+      "text": "Fixture evidence.",
+      "undeveloped": false,
+      "x-odd": {
+        "city": "Phoenix"
+      }
     },
     {
-      "id": "G-rr-1"
+      "id": "G-rr-1",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "any-injury"
+      }
     },
     {
-      "id": "G-rr-2"
+      "id": "G-rr-2",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "airbag deployment"
+      }
     },
     {
-      "id": "G-rr-3"
+      "id": "G-rr-3",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, serious injury or worse.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "serious injury or worse"
+      }
     },
     {
-      "id": "G-rr-4"
+      "id": "G-rr-4",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "any-injury"
+      }
     },
     {
-      "id": "G-rr-5"
+      "id": "G-rr-5",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "airbag deployment"
+      }
     },
     {
-      "id": "G-rr-6"
+      "id": "G-rr-6",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, serious injury or worse.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "serious injury or worse"
+      }
     },
     {
-      "id": "G-rr-7"
+      "id": "G-rr-7",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "any-injury"
+      }
     },
     {
-      "id": "G-rr-8"
+      "id": "G-rr-8",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "airbag deployment"
+      }
     },
     {
-      "id": "G-rr-9"
+      "id": "G-rr-9",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, serious injury or worse.",
+      "undeveloped": true,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "serious injury or worse"
+      }
     }
   ],
   "claims": {
@@ -273,3 +384,6 @@ export const dataPatternsFixture = {
     ]
   }
 };
+
+// Hand-set per-spread status for G-rr-4: in the product the build (Python) supplies it. Mixed on purpose to show every status word.
+export const dataPatternsStatus: Record<string, "supported" | "unsupported" | "defeated" | "too-close-to-call"> = { "0": "unsupported", "0.2": "too-close-to-call", "0.4": "defeated" };

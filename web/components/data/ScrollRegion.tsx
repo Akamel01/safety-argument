@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { copy } from "@/copy";
 import "./data.css";
-import { labels } from "./labels";
 
 // A table wider than its box scrolls inside this labelled, focusable region; the hint shows only while it overflows.
 export function ScrollRegion({ label, children }: { label: string; children: ReactNode }) {
@@ -24,7 +24,7 @@ export function ScrollRegion({ label, children }: { label: string; children: Rea
         {children}
       </div>
       <p id={hint} className="scroll-hint" hidden={!over}>
-        {labels.scrollHint}
+        {copy["data.scroll.hint"].text}
       </p>
     </div>
   );

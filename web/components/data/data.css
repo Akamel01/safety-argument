@@ -26,3 +26,4 @@
  .drow-cells{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-1) var(--space-4)}
  .drow-cells>div{display:contents}
 }
+.ph{display:inline-block;width:var(--space-12);height:var(--font-size-15);border-radius:var(--radius-xs);background:var(--color-border-default)}

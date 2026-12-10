@@ -6,22 +6,21 @@ import { copy } from "@/copy";
 import type { Leaf } from "@/lib/snapshot.types";
 import "./data.css";
 import { fmt } from "./format";
-import { labels } from "./labels";
 import { ScrollRegion } from "./ScrollRegion";
 
 export type ResultRow = { spread: string; median: number; interval: readonly number[]; pLt1: number; status: ClaimStatus };
 
-/** Rows from a claim's leaf results, spreads in numeric order; a spread is supported when P(RR < 1) reaches the threshold. */
-export function resultRows(results: NonNullable<Leaf["results"]>, threshold: number): ResultRow[] {
+/** Rows from a claim's leaf results, spreads in numeric order. The status of each spread is an input: the build decides it, the UI never does. */
+export function resultRows(results: NonNullable<Leaf["results"]>, status: Record<string, ClaimStatus>): ResultRow[] {
   return Object.entries(results)
     .sort(([a], [b]) => Number(a) - Number(b))
-    .map(([spread, r]) => ({ spread, median: r.median, interval: r.interval, pLt1: r.p_lt1, status: r.p_lt1 >= threshold ? "supported" : "unsupported" }));
+    .map(([spread, r]) => ({ spread, median: r.median, interval: r.interval, pLt1: r.p_lt1, status: status[spread] ?? "error" }));
 }
 
-// Per benchmark spread: median, 95% interval, P(RR < 1), status. The caption names the unit.
+// Per benchmark spread: median, interval, P(RR < 1), status. The caption names the unit.
 export function ResultsTable({ rows, state = "default" }: { rows: ResultRow[]; state?: "default" | "loading" | "error" }) {
   if (state === "loading") return <LivingMarkStatus state="loading" />;
-  if (state === "error") return <Notice variant="error">{labels.unavailable}</Notice>;
+  if (state === "error") return <Notice variant="error">{copy["data.unavailable"].text}</Notice>;
   if (rows.length === 0)
     return (
       <Notice variant="caution" action={<Button href="/confidence/">{copy["claim.partial"].action}</Button>}>
@@ -31,14 +30,14 @@ export function ResultsTable({ rows, state = "default" }: { rows: ResultRow[]; s
   return (
     <ScrollRegion label={copy["claim.section.results"].text}>
       <table className="dtable">
-        <caption>{labels.resultsCaption}</caption>
+        <caption>{copy["data.results.caption"].text}</caption>
         <thead>
           <tr>
-            <th scope="col">{labels.spread}</th>
-            <th scope="col">{labels.median}</th>
-            <th scope="col">{labels.interval}</th>
-            <th scope="col">{labels.pLt1}</th>
-            <th scope="col">{labels.status}</th>
+            <th scope="col">{copy["data.col.spread"].text}</th>
+            <th scope="col">{copy["data.col.median"].text}</th>
+            <th scope="col">{copy["data.col.interval"].text}</th>
+            <th scope="col">{copy["data.col.prob"].text}</th>
+            <th scope="col">{copy["data.col.status"].text}</th>
           </tr>
         </thead>
         <tbody>
