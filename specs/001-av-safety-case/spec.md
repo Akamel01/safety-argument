@@ -313,7 +313,7 @@ The non-goals (a) to (g) in `docs/i2p/j001-av-safety-case/decision.md`: no gener
 - **SC-008**: Stage-11 recruiter judge at 375x667, timed: states what the site is and its conclusion within 30 s. (V-2)
 - **SC-009**: Operator mock interview, 30 minutes, run by Claude with the probe list: the operator passes when the holdout judge scores each probe at least 4 of 5. (V-3)
 - **SC-010**: Lab budgets on public pages (Lighthouse mobile preset, median of 3 runs per page): LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1. Field p75 is read from Cloudflare Web Analytics after launch, not gated.
-- **SC-011**: On the box, a run with the default parameters (3 spreads) finishes in <= 120 s and a run with 5 spreads in <= 300 s; the worker kills any run at 600 s (ADR 0024).
+- **SC-011**: On the box, a run with the default parameters (3 spreads) finishes in <= 180 s (operator, 2026-12-10; was 120 s) and a run with 5 spreads in <= 300 s; the worker kills any run at 600 s (ADR 0024).
 - **SC-012**: Guest pages set no cookies and store nothing (FR-034; e2e asserts no Set-Cookie); the only personal datum kept anywhere is the owner's account id.
 - **SC-013**: The site works on the latest Chrome, Safari (including iOS) and Firefox, from 320 to 1440 px with no horizontal page scroll (WCAG 2.2 reflow); locale en only. Layout screenshots and e2e journeys run at 375 and 1280.
 - **SC-014**: The owner API and auth meet OWASP ASVS 5.0 Level 1 in chapters V2 (authentication), V4 (access control) and V5 (validation). Guest pages are static and carry no server-side input; they are covered by SC-005, SC-012 and FR-054.
