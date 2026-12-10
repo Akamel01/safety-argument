@@ -653,6 +653,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pymc" },
     { name = "pyyaml" },
+    { name = "scipy" },
 ]
 
 [package.dev-dependencies]
@@ -668,6 +669,7 @@ requires-dist = [
     { name = "numpy", specifier = "<2.4" },
     { name = "pymc", specifier = "==5.28.5" },
     { name = "pyyaml", specifier = ">=6" },
+    { name = "scipy", specifier = "==1.18.1" },
 ]
 
 [package.metadata.requires-dev]

@@ -286,7 +286,11 @@
         },
         "miles_needed": {"$ref": "#/$defs/sourcedValue"},
         "not_attainable": {"enum": ["not attainable at the current rate",
-                                    "not attainable: benchmark uncertainty dominates"]}
+                                    "not attainable: benchmark uncertainty dominates"]},
+        "miles_note": {
+          "description": "Set when the closed form needs no extra miles but the hierarchical run fails the criterion (ADR 0013, operator decision on PR #56).",
+          "enum": ["met under the single-city estimate; pooling across cities keeps it unsupported"]
+        }
       }
     },
     "branch": {

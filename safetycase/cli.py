@@ -23,7 +23,7 @@ def check(args):
 
 def assemble(args):
     try:
-        snapshot.write(args.case, args.results, args.out)
+        snapshot.write(args.case, args.results, args.out, args.inputs)
     except (OSError, ValueError) as e:
         print(f"assemble: {e}", file=sys.stderr)
         return 1
@@ -67,6 +67,7 @@ def main(argv=None):
     a.add_argument("--results", required=True)
     a.add_argument("--case", default="case.yaml")
     a.add_argument("--out", default="web/data/snapshot.json")
+    a.add_argument("--inputs")  # data/inputs.yaml: needed for miles needed; ticket 15 makes it the default
     a.set_defaults(fn=assemble)
     i = sub.add_parser("inputs")
     i.add_argument("path", nargs="?", default="data/inputs.yaml")

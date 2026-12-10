@@ -59,3 +59,5 @@ Reruns are byte-identical only on the same host with the same lockfile. Across m
 
 ## Miles needed
 See ADR 0013. It is closed-form and per claim, and it ignores pooling, so it is labelled as a planning approximation.
+
+When the closed form needs 0 extra miles but the hierarchical run leaves the claim unsupported, the leaf carries `miles_note` ("met under the single-city estimate; pooling across cities keeps it unsupported") next to `miles_needed = 0` (decided by operator 2026-12-10 on PR #56).
