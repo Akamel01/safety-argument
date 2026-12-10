@@ -13,7 +13,7 @@ import { copy } from "@/copy";
 import type { Cell } from "@/lib/cells";
 import { parseState, SWITCH_ON } from "@/lib/state";
 import { ArgumentTree } from "./ArgumentTree";
-import { DetailPanel } from "./DetailPanel";
+import { DetailPanel, PanelJump } from "./DetailPanel";
 import type { ArgumentData } from "./model";
 import { ViewSwitch } from "./ViewSwitch";
 
@@ -27,6 +27,7 @@ function Body({ state, cells, models }: { state: string; cells: Cell[]; models: 
       <ViewSwitch current="gsn" />
       <p className="legend">{copy["argument.legend.undeveloped"].text}</p>
       <Extreme on={state === "extreme-content"} />
+      <PanelJump data={data} />
       <div className="arg-layout">
         <ArgumentTree data={data} view="gsn" />
         <DetailPanel data={data} />

@@ -6,7 +6,7 @@ import type { Snapshot } from "@/lib/snapshot.types";
 import { SWITCH_ON } from "@/lib/state";
 
 // Only what the argument patterns read, so the client gets no more of the snapshot than it shows.
-const argumentData = (s: Snapshot): ArgumentData => ({ elements: s.elements, claims: s.claims, ledger: s.ledger, meta: { params: s.meta.params, sources: s.meta.sources } });
+const argumentData = (s: Snapshot): ArgumentData => ({ elements: s.elements, claims: s.claims, ledger: s.ledger, meta: { params: s.meta.params, sources: s.meta.sources, run_id: s.meta.run_id }, branches: s.branches });
 
 // Static: the snapshot is read and checked against schema/snapshot.schema.json at build; a bad snapshot fails the build.
 // The partial cell shows the empty fixture (a snapshot with no run), loaded only when the build has the ?state= switch.

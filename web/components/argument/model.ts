@@ -2,7 +2,10 @@ import type { Element, Snapshot } from "@/lib/snapshot.types";
 import type { ClaimStatus } from "./ClaimStatusBadge";
 
 // What the argument patterns read from the snapshot (schema/snapshot.schema.json via snapshot.types.ts).
-export type ArgumentData = Pick<Snapshot, "elements" | "claims" | "ledger"> & { meta: Pick<Snapshot["meta"], "params" | "sources"> };
+export type ArgumentData = Pick<Snapshot, "elements" | "claims" | "ledger"> & {
+  meta: Pick<Snapshot["meta"], "params" | "sources"> & { run_id?: string | null }; // run_id null: no published run (the gallery fixture has none to give)
+  branches?: Snapshot["branches"];
+};
 export type View = "gsn" | "cae";
 
 export const claimIds = (els: Element[]) => els.filter((e) => e.type === "claim").map((e) => e.id);
@@ -20,10 +23,12 @@ export function isUndeveloped(el: Element, elements: Element[]): boolean {
   return walk(el);
 }
 
-// a missing result is "Status unavailable", never a guess
-export function statusOf(el: Element, claims: ArgumentData["claims"], elements: Element[]): ClaimStatus {
+// No published run (meta.run_id null): "no-run" for every developed claim, the one rule home also uses.
+// With a run, a missing result is "Status unavailable", never a guess.
+export function statusOf(el: Element, claims: ArgumentData["claims"], elements: Element[], runId?: string | null): ClaimStatus {
   if (isUndeveloped(el, elements)) return "undeveloped";
+  if (runId === null) return "no-run";
   const c = claims[el.id];
-  if (!c) return Object.keys(claims).length === 0 ? "no-run" : "error"; // no claim has a status at all: the snapshot has no run
+  if (!c) return "error";
   return c.label ? "too-close-to-call" : c.status;
 }

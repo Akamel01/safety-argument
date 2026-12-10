@@ -61,7 +61,7 @@ export function ArgumentNode({ el, view, status, href, selected, toggle }: { el:
       {toggle}
       <NodeText id={claim ? el.id : undefined} href={claim ? href : undefined} selected={selected}>{el.text}</NodeText>
       {view === "cae" && el["x-cae-block"] ? <span className="tag">{fill(copy["argument.cae.blocktype"].text, { block_type: el["x-cae-block"] })}</span> : null}
-      {status ? <ClaimStatusBadge status={status} /> : null}
+      {status ? <ClaimStatusBadge status={status} /> : el.undeveloped ? <ClaimStatusBadge status="undeveloped" /> : null /* flagged undeveloped, not a claim: word and icon, never colour alone */}
     </div>
   );
 }

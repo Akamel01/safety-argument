@@ -189,3 +189,9 @@ tr.chg td,tr.chg th{background:color-mix(in srgb,var(--color-status-unsupported)
 /* indent cap: the sixth nested list and deeper keep the connector line but stop indenting (argument-gsn.md, extreme-content) */
 .tree ul ul ul ul ul ul ul{margin-left:calc(-1 * var(--tree-connector-width));padding-left:0}
 .tree ul ul ul ul ul ul ul>li::before{width:0}
+.jump{display:none;margin:var(--space-2) 0}
+@media (max-width:1023px){.jump{display:inline-block}}
+.mn-line{margin:var(--space-1) 0 0;font-size:var(--font-size-sm)}
+.jump{display:none;margin:var(--space-2) 0}
+@media (max-width:1023px){.jump{display:inline-block}}
+.mn-line{margin:var(--space-1) 0 0;font-size:var(--font-size-sm)}

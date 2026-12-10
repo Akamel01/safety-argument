@@ -4,9 +4,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { isUndeveloped, statusOf } from "../../components/argument/model";
 import { copy } from "../../copy";
 
-type El = { id: string; type: string; undeveloped: boolean; supportedBy?: string[]; inContextOf?: string[] };
+type El = { id: string; type: string; text: string; undeveloped: boolean; supportedBy?: string[]; inContextOf?: string[] };
 type Snap = { meta: { run_id: string | null }; elements: El[]; claims: Record<string, { status: string }> };
 const read = (p: string): Snap => JSON.parse(readFileSync(join(process.cwd(), p), "utf8"));
 const IDEAL = read("data/snapshot.json");
@@ -161,4 +162,92 @@ test("argument-gsn.prerendered: the static HTML holds the title, legend, every c
   await expect(main(page).locator(".tree a[data-claim-id]")).toHaveCount(CLAIMS.length);
   await expect(prompt(page)).toBeVisible();
   await ctx.close();
+});
+
+// ---- the detail panel reads the snapshot and nothing else ----
+const PARTIAL = read("../tests/fixtures/snapshot.partial.json");
+const TOP = CLAIMS[0];
+type Full = { meta: { params: { threshold: number } }; claims: Record<string, { leaf?: Record<string, { source?: { url: string } }> }> };
+const THRESHOLD = (IDEAL as unknown as Full).meta.params.threshold;
+const SOURCE_URLS = [...new Set(Object.values((IDEAL as unknown as Full).claims).flatMap((c) => ["events", "miles", "benchmark"].map((k) => c.leaf?.[k]?.source?.url).filter(Boolean)))] as string[];
+const panel = (page: Page) => main(page).locator("[data-panel]");
+
+test("argument-gsn.ideal: a leaf claim's panel has its criterion, source links, results and miles", async ({ page }) => {
+  expect(SOURCE_URLS.length).toBeGreaterThan(0);
+  await go(page, `?claim=${DEV.id}`);
+  await expect(panel(page).locator('[data-section="criterion"]')).toContainText(String(THRESHOLD));
+  const links = panel(page).locator('[data-section="evidence"] a');
+  await expect(links.first()).toBeVisible();
+  for (const u of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) expect(SOURCE_URLS).toContain(u);
+  await expect(panel(page).locator('[data-section="results"] tbody tr')).not.toHaveCount(0);
+  await expect(panel(page).locator('[data-section="miles"]')).toBeVisible();
+});
+
+test("argument-gsn.ideal: a claim that is not a leaf lists its supporting claims, shows no criterion, results or miles, and never says it is supported", async ({ page }) => {
+  await go(page, `?claim=${TOP.id}`);
+  const p = panel(page);
+  await expect(p.locator('[data-section="supports"] li')).not.toHaveCount(0);
+  for (const s of ["criterion", "evidence", "results", "miles"]) await expect(p.locator(`[data-section="${s}"]`)).toHaveCount(0);
+  await expect(p.getByText(text("argview.panel.nomiles"))).toHaveCount(0);
+});
+
+test("argument-gsn.ideal: Back to the tree and Escape return focus to the selected node; the jump link shows below 1024 only once a claim is selected", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await go(page);
+  await expect(main(page).getByRole("link", { name: text("argview.jump") })).toHaveCount(0);
+  await link(page, DEV.id).click();
+  await expect(main(page).getByRole("link", { name: text("argview.jump") })).toBeVisible();
+  await panel(page).getByRole("button", { name: text("argview.back") }).click();
+  await expect(link(page, DEV.id)).toBeFocused();
+  await panel(page).getByRole("heading", { level: 2 }).focus();
+  await page.keyboard.press("Escape");
+  await expect(link(page, DEV.id)).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(main(page).getByRole("link", { name: text("argview.jump") })).toBeHidden();
+});
+
+test("argument-gsn.ideal: every element flagged undeveloped, strategies included, carries the word; branch claims carry m|n", async ({ page }) => {
+  await go(page);
+  for (const e of IDEAL.elements.filter((x) => x.undeveloped)) {
+    await expect(main(page).locator(".tree .node").filter({ hasText: e.text }).first().locator(".claim-badge").filter({ hasText: text("common.status.undeveloped") }), e.id).toHaveCount(1);
+  }
+  await expect(main(page).locator(".tree .mn").first()).toBeVisible();
+});
+
+test("argument-gsn.partial: with no run every developed claim reads No run yet, and the panel shows no verdict and no numbers", async ({ page }) => {
+  await go(page, "?state=partial");
+  const root = cell(page, "partial");
+  const developed = claims(EMPTY).filter((c) => !isUndeveloped(c as never, EMPTY.elements as never));
+  expect(developed.length).toBeGreaterThan(1);
+  for (const c of developed) {
+    await expect(root.locator(`.tree a[data-claim-id="${c.id}"]`).locator("xpath=ancestor::div[contains(@class,'node')][1]").locator(".claim-badge")).toHaveText(new RegExp(text("common.status.norun")));
+  }
+  for (const c of developed.slice(0, 3)) {
+    await go(page, `?state=partial&claim=${c.id}`); // a claim link drops ?state=, so each claim is opened by URL
+    const p = root.locator("[data-panel]");
+    await expect(p.getByRole("heading", { level: 2 })).toContainText(c.id);
+    await expect(p.getByText(/is supported/)).toHaveCount(0);
+    await expect(p.locator('[data-section="criterion"], [data-section="miles"]')).toHaveCount(0);
+    // no digit outside the ids
+    const digits = await p.evaluate((el) => {
+      const c = el.cloneNode(true) as HTMLElement;
+      c.querySelectorAll(".id").forEach((n) => n.remove());
+      return /\d\d|\d[.,]\d/.test(c.innerText); // a figure; the claim text itself may carry a lone digit ("RR below 1")
+    });
+    expect(digits, c.id).toBe(false);
+  }
+});
+
+// statusOf, the one rule for both screens: run_id null is no run; with a run, a claim the snapshot lacks is "Status unavailable"
+test("argument-gsn.status-rule: no run reads no-run for developed claims; a claim missing from a run reads error; undeveloped stays undeveloped", () => {
+  const els = (s: Snap) => s.elements as never;
+  for (const c of claims(EMPTY)) {
+    const want = isUndeveloped(c as never, els(EMPTY)) ? "undeveloped" : "no-run";
+    expect(statusOf(c as never, EMPTY.claims as never, els(EMPTY), EMPTY.meta.run_id), c.id).toBe(want);
+  }
+  // a developed claim the run has no entry for (made by dropping one from the partial fixture)
+  const [lost, ...kept] = claims(PARTIAL).filter((c) => c.id in PARTIAL.claims && !isUndeveloped(c as never, els(PARTIAL)));
+  const without = Object.fromEntries(Object.entries(PARTIAL.claims).filter(([id]) => id !== lost.id));
+  expect(statusOf(lost as never, without as never, els(PARTIAL), PARTIAL.meta.run_id), lost.id).toBe("error");
+  for (const c of kept) expect(statusOf(c as never, PARTIAL.claims as never, els(PARTIAL), PARTIAL.meta.run_id), c.id).not.toMatch(/^(no-run|error)$/);
 });

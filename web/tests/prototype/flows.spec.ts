@@ -1,6 +1,8 @@
 // T012 (S3, SC-016): J-1, J-2, J-3, J-4 and J-8 by clicks only, within each journey's optimal step count.
 // Runs in every project, so at 1280x800 and 375x667 (and the three engines).
 // Budget = optimal steps minus the journey's read steps; gotos and clicks are counted for real (helpers.ts).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { DISCLAIMER, isPhone, journey, nav } from "./helpers";
 
@@ -9,9 +11,10 @@ test("J-1 follow the argument to a claim (6 steps, 1 is a read)", async ({ page 
   await j.goto("/"); // J-1.1
   await nav(page, "Argument"); // J-1.2
   await expect(page.getByRole("heading", { level: 1, name: "Argument" })).toBeVisible();
-  // the argument page opens the developed branch (the snapshot's tree is open by default), so J-1.3 needs no click
+  // the argument tree opens every branch by default (ArgumentTree), so J-1.3 (open the developed branch) needs no click;
+  // J-1.4 is then two clicks: select the claim, then Open claim page (docs/ui/01-discovery/flows.md)
   await expect(page.getByRole("button", { name: /Supporting elements of G-inservice/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByText("Undeveloped").first()).toBeVisible(); // undeveloped branches are marked
+  await expect(page.locator(".tree .claim-badge").filter({ hasText: "Undeveloped" }).first()).toBeVisible(); // undeveloped branches are marked
   await page.getByRole("link", { name: /G-phx-any/ }).click(); // J-1.3: select the claim, the panel fills
   await page.getByRole("link", { name: "Open claim page" }).click(); // J-1.4
   await expect(page.getByRole("heading", { level: 1 })).toContainText("G-phx-any");
@@ -68,7 +71,10 @@ test("J-3 confidence and what would change my mind (4 steps, 2 are reads)", asyn
 test("J-4 same argument in CAE (2 steps)", async ({ page }) => {
   const j = await journey(page, 2);
   await j.goto("/argument/?claim=G-phx-serious");
-  const ids = () => page.locator("[data-claim-id]").evaluateAll((els) => els.map((e) => e.getAttribute("data-claim-id")!).filter((id) => id.startsWith("G-")).sort()); // claims only: the CAE prototype also tags its strategies
+  // claims only (element type from the snapshot, not an id prefix): the CAE prototype also tags its strategies
+  // TODO(ticket 24): /argument/cae still reads fixtures that mirror case.yaml; once it reads the snapshot, compare the full id sets
+  const claimIds: string[] = (JSON.parse(readFileSync(join(process.cwd(), "data/snapshot.json"), "utf8")).elements as { id: string; type: string }[]).filter((e) => e.type === "claim").map((e) => e.id);
+  const ids = () => page.locator("[data-claim-id]").evaluateAll((els, known) => els.map((e) => e.getAttribute("data-claim-id")!).filter((id) => known.includes(id)).sort(), claimIds);
   await expect(page.locator("[data-claim-id='G-top']")).toBeAttached(); // wait for hydration before reading ids
   const gsn = await ids();
   await page.getByRole("link", { name: "CAE view" }).click();
