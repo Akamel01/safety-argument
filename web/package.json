@@ -3,11 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
+    "prebuild": "node scripts/build-tokens.mjs && node scripts/build-copy.mjs",
     "build": "next build",
+    "prebuild:proto": "node scripts/build-tokens.mjs && node scripts/build-copy.mjs",
     "build:proto": "NEXT_PUBLIC_STATE_SWITCH=1 next build",
     "lint": "eslint .",
     "tsc": "tsc --noEmit",
-    "gen-types": "node scripts/gen-types.mjs"
+    "gen-types": "node scripts/gen-types.mjs",
+    "gen": "node scripts/build-tokens.mjs && node scripts/build-copy.mjs"
   },
   "dependencies": {
     "ajv": "^8.20.0",
