@@ -20,8 +20,10 @@ export function SourcesPage({ model }: { model: SourcesModel }) {
         <>
           {model.anyNoLocator ? <Notice>{copy["state.sources.partial"].text}</Notice> : null}
           {model.anySecondary ? <Notice>{copy["sources.note.secondary"].text}</Notice> : null}
-          <table className="stable sources" role="table">
-            <caption>{copy["sources.caption"].text}</caption>
+          <p id="sources-cap" className="cap">
+            {copy["sources.caption"].text}
+          </p>
+          <table className="stable sources" role="table" aria-labelledby="sources-cap">
             <thead>
               <tr role="row">
                 {COLS.map((k) => (

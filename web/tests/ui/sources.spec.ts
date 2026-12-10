@@ -78,7 +78,8 @@ test("sources.ideal: at 375 each source is a group of labelled lines, not a scro
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll at 375").toBe(true);
   await expect(main(page).locator(".scroll")).toHaveCount(0);
   // the caption is a line or two across the page, not one letter per line (it once collapsed to the width of one cell)
-  const cap = main(page).locator("caption");
+  const cap = main(page).locator("#sources-cap");
+  await expect(cap).toBeVisible();
   const box = (await cap.boundingBox())!;
   const line = await cap.evaluate((c) => parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize) * 1.5);
   expect(box.height, "caption height").toBeLessThan(line * 3);
