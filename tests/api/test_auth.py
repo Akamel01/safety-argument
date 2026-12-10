@@ -26,6 +26,9 @@ def bad_tokens(mint, forge, other_key):
         "missing_client_id": mint(drop=("client_id",)),
         "nbf_in_future": mint(nbf=int(time.time()) + 600),
         "unknown_kid": mint(kid="rotated-away"),
+        "client_id_list": mint(client_id=["test-client-id"]),
+        "client_id_dict": mint(client_id={"a": 1}),
+        "sub_list": mint(sub=["x"]),
         "alg_none": forge("none"),
         "alg_hs256": forge("HS256"),
         "garbage": "not.a.jwt",
@@ -51,7 +54,8 @@ def test_malformed_authorization_header_401(client, effects, mint, method, path)
 @pytest.mark.parametrize(
     "case",
     ["expired", "bad_signature", "wrong_iss", "wrong_aud", "missing_sub", "missing_exp", "wrong_client_id",
-     "missing_client_id", "nbf_in_future", "unknown_kid", "alg_none", "alg_hs256", "garbage"],
+     "missing_client_id", "nbf_in_future", "unknown_kid", "client_id_list", "client_id_dict", "sub_list",
+     "alg_none", "alg_hs256", "garbage"],
 )
 def test_bad_token_401_identical_body(client, effects, mint, forge, other_key, bearer, method, path, case):
     token = bad_tokens(mint, forge, other_key)[case]
@@ -78,7 +82,8 @@ def test_non_owner_403(client, effects, mint, bearer, method, path):
 def test_owner_sub_unset_fails_closed(client, effects, mint, bearer, monkeypatch):
     monkeypatch.delenv("OWNER_SUB")
     r = client.get("/v1/probe", headers=bearer(mint()))
-    assert r.status_code in (403, 503)
+    assert r.status_code == 503
+    assert r.json()["error"]["code"] == "auth_unavailable"
     assert effects == []
 
 
@@ -90,6 +95,18 @@ def test_healthz_public(client):
 def test_expiry_leeway_60s(client, mint, bearer):
     assert client.get("/v1/probe", headers=bearer(mint(exp_in=-30))).status_code == 200
     assert client.get("/v1/probe", headers=bearer(mint(exp_in=-90))).status_code == 401
+
+
+def test_nbf_leeway_60s(client, mint, bearer):
+    now = int(time.time())
+    assert client.get("/v1/probe", headers=bearer(mint(nbf=now + 30))).status_code == 200
+    assert client.get("/v1/probe", headers=bearer(mint(nbf=now + 90))).status_code == 401
+
+
+def test_405_keeps_allow_header(client):
+    r = client.post("/v1/healthz")
+    assert r.status_code == 405
+    assert "GET" in r.headers["allow"]
 
 
 def test_error_shape(client, mint, bearer):
@@ -112,3 +129,4 @@ def test_logs_contain_no_token(client, mint, forge, other_key, bearer, caplog):
             if len(part) > 8:  # header, payload and signature segments must not appear either
                 assert part not in caplog.text
     assert "Bearer" not in caplog.text
+    assert "alg_or_kid" in caplog.text  # the reason is logged, the token is not

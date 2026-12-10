@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import APIRouter, Request
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 
 from safetycase.api.app import create_app
 from safetycase.api.auth import owner_router
@@ -27,9 +28,12 @@ def _b64(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
 
 
-def _public_jwk(key, kid: str) -> dict:
+def _public_jwk(key, kid: str | None, **extra) -> dict:
     jwk = json.loads(jwt.algorithms.ECAlgorithm.to_jwk(key.public_key()))
-    return {**jwk, "kid": kid, "use": "sig", "alg": "ES256"}
+    jwk = {**jwk, "use": "sig", "alg": "ES256", **extra}
+    if kid is not None:
+        jwk["kid"] = kid
+    return jwk
 
 
 @pytest.fixture(autouse=True)
@@ -54,7 +58,7 @@ class Jwks:
     """Stand-in JWKS endpoint: counts fetches, can be taken down or made to return garbage."""
 
     def __init__(self, keys: dict):
-        self.keys, self.calls, self.down, self.garbage = keys, 0, False, False
+        self.keys, self.calls, self.down, self.garbage, self.extra = keys, 0, False, False, []
 
     def __call__(self) -> dict:
         self.calls += 1
@@ -62,7 +66,7 @@ class Jwks:
             raise ConnectionError("jwks unreachable")
         if self.garbage:
             return {"keys": "not a list"}
-        return {"keys": [_public_jwk(k, kid) for kid, k in self.keys.items()]}
+        return {"keys": [_public_jwk(k, kid) for kid, k in self.keys.items()] + self.extra}
 
 
 class Clock:
@@ -105,6 +109,19 @@ def app(jwks, clock, effects):
     @router.post("/probe")
     async def post_probe(request: Request):
         effects.append("post")
+        return {"size": len(await request.body())}
+
+    class Item(BaseModel):
+        name: str
+
+    @router.post("/items")
+    def post_item(item: Item):  # a real body model, like POST /runs: FastAPI parses the body before the handler
+        effects.append("item")
+        return {"name": item.name}
+
+    @router.put("/probe")
+    async def put_probe(request: Request):
+        effects.append("put")
         return {"size": len(await request.body())}
 
     @router.get("/probe/{n}")
@@ -156,6 +173,11 @@ def forge(signing_key):
         return f"{head}.{body}.{sig}"
 
     return _forge
+
+
+@pytest.fixture
+def jwk():
+    return _public_jwk
 
 
 @pytest.fixture
