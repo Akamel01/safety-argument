@@ -1,0 +1,34 @@
+# Good case with structured x- values (T199: gsn2x must accept; T046: our check exits 0). Illustrative, not the shipped case.
+G-top:
+  text: Toy top claim.
+  supportedBy: S-split
+  inContextOf: [C-scope, A-assume, J-why]
+  x-std:
+    - {standard: ul4600, clause: "16.2", title: Metric definition, relation: partial, level: TOC}
+S-split:
+  text: Argue over two sub-claims.
+  x-cae-block: decomposition
+  supportedBy: [G-a, G-b]
+  x-std:
+    - {standard: gsn3, clause: all, title: GSN Community Standard, relation: addresses, level: P}
+G-a:
+  text: Rate-ratio claim.
+  supportedBy: G-nope
+  x-rate-ratio: {city: phoenix, outcome: injury}
+G-b:
+  text: Monitoring branch, undeveloped.
+  undeveloped: true
+  inContextOf: C-spi
+Sn-ev:
+  text: Evidence naming an ODD cell.
+  x-odd: {city: phoenix, road type: surface, time of day: night, weather: clear, speed band: 25-35}
+C-scope:
+  text: Toy scope.
+A-assume:
+  text: Toy assumption.
+J-why:
+  text: Toy justification.
+C-spi:
+  text: Leading SPI.
+  x-spi: leading
+  x-note: "pending: road-digital-twin"

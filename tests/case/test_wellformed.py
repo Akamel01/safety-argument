@@ -37,10 +37,28 @@ def test_shipped_case_directory_exits_zero():
     ("bad-two-roots.yaml", ["roots", "G-top", "G-second"]),  # FR-005
     ("bad-defeater-target.yaml", ["D-toy", "target", "G-nope"]),  # FR-021
     ("bad-defeater-reason.yaml", ["D-toy", "reason"]),  # FR-021
+    ("bad-duplicate-id.yaml", ["duplicate id G-a"]),
+    ("bad-duplicate-defeater.yaml", ["duplicate id D-toy"]),
+    ("bad-xstd.yaml", ["G-top", "x-std", "sorta"]),  # ADR 0022 shape
+    ("bad-xstd-missing.yaml", ["G-top", "level"]),
+    ("bad-xodd.yaml", ["Sn-ev", "x-odd", "weather"]),
+    ("bad-xrr.yaml", ["G-a", "x-rate-ratio", "outcome"]),
+    ("bad-missing-link.yaml", ["S-split", "G-nope", "does not exist"]),
+    ("bad-empty.yaml", ["is empty"]),
+    ("bad-selfloop.yaml", ["cycle", "G-a -> G-a"]),
+    ("bad-unsupported-strategy.yaml", ["S-split", "unsupported"]),
+    ("bad-prefix-dash.yaml", ["Gb", "prefix"]),
+    ("bad-link-unknown-prefix.yaml", ["X-thing", "prefix"]),
 ])
 def test_bad_fixture_exits_nonzero_and_names_element_and_rule(name, needles):
     rc, out = check(FIX / name)
     assert rc != 0, out
     assert "Traceback" not in out
+    assert "Unevaluated" not in out  # one bad x- value must not drag in noise about its neighbours
     for n in needles:
         assert n in out, f"{n!r} missing from: {out}"
+
+
+def test_link_to_unknown_prefix_is_not_reported_missing():
+    _, out = check(FIX / "bad-link-unknown-prefix.yaml")
+    assert "does not exist" not in out
