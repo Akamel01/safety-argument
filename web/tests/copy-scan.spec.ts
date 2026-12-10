@@ -26,6 +26,13 @@ test("copy-scan: no stray digits in web/copy/*.ts", () => {
   for (const f of files()) expect(violations(readFileSync(join(COPY, f), "utf8")), f).toEqual([]);
 });
 
+test("copy-scan: P(RR < 1) is an allowed token, and a copy file carries it", () => {
+  expect(violations('"P(RR < 1)"')).toEqual([]);
+  expect(violations('"P(RR < 2)"')).not.toEqual([]);
+  const all = files().map((f) => readFileSync(join(COPY, f), "utf8")).join("\n");
+  expect(all).toContain("P(RR < 1)");
+});
+
 test("copy-scan: the seeded violation fails the scan, allowed tokens pass", () => {
   const bad = violations(readFileSync(join(__dirname, "fixtures", "copy-bad.ts"), "utf8"));
   expect(bad.join("\n")).toContain("26262");

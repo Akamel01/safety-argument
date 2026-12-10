@@ -2,10 +2,13 @@
 // snapshot. Needs a build with NEXT_PUBLIC_GALLERY=1 (npm run build:proto). Expected text is computed here from the
 // fixture file, not from the component's helper, so a formatting slip in the helper shows.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { dataPatternsFixture } from "../../lib/fixtures/data-patterns";
+import AxeBuilder from "@axe-core/playwright";
+import { dataPatternsFixture, dataPatternsStatus } from "../../lib/fixtures/data-patterns";
 
+type Defeater = { id: string; status: string; target: string; reason: string };
+const STATUS_WORD: Record<string, string> = { supported: "Supported", unsupported: "Unsupported", defeated: "Defeated", "too-close-to-call": "Too close to call" };
 const snap = JSON.parse(readFileSync(join(__dirname, "..", "..", "..", "tests", "fixtures", "snapshot.full.json"), "utf8"));
 const g = (page: Page, id: string) => page.locator(`[data-g="${id}"]`);
 const size = (page: Page, width: number) => page.setViewportSize({ width, height: 800 });
@@ -20,7 +23,49 @@ test("patterns-data.fixture: the gallery slice matches tests/fixtures/snapshot.f
   expect(slice.claims["G-rr-4"]).toEqual(snap.claims["G-rr-4"]);
   for (const k of ["branches", "ledger", "coverage", "odd"]) expect(slice[k], k).toEqual(snap[k]);
   expect(slice.meta.params.threshold).toBe(snap.meta.params.threshold);
-  expect(slice.elements.map((e: { id: string }) => e.id)).toEqual(snap.elements.map((e: { id: string }) => e.id));
+  expect(slice.elements).toEqual(snap.elements); // whole elements, not ids
+});
+
+test("patterns-data.copy: labels live in the generated copy, labels.ts is gone", () => {
+  const dir = join(__dirname, "..", "..");
+  expect(existsSync(join(dir, "components", "data", "labels.ts"))).toBe(false);
+  const csv = readFileSync(join(dir, "..", "docs", "ui", "02-ia", "microcopy.csv"), "utf8");
+  expect(csv).toContain("data.col.plt1");
+  const comps = ["CoverageMatrix", "DataRow", "DefeaterLedger", "ResultsTable", "ScrollRegion"].map((c) => readFileSync(join(dir, "components", "data", `${c}.tsx`), "utf8")).join("\n");
+  expect(comps).not.toMatch(/from "\.\/labels"/);
+});
+
+test("patterns-data.DataRow.loading: placeholder cells and the loading mark", async ({ page }) => {
+  const row = g(page, "DataRow.loading").locator("li.drow");
+  await expect(row.locator(".ph").first()).toBeVisible();
+  await expect(row.getByRole("status")).toHaveAttribute("data-mark", "loading");
+  await expect(row.getByText("Not available in this run")).toHaveCount(0);
+});
+
+test("patterns-data.DefeaterLedger.loading and error", async ({ page }) => {
+  await expect(g(page, "DefeaterLedger.loading").getByRole("status")).toHaveAttribute("data-mark", "loading");
+  const e = g(page, "DefeaterLedger.error");
+  await expect(e.getByRole("alert")).toContainText("The ledger could not load");
+  await expect(e.getByRole("button", { name: "Reload" })).toBeVisible();
+});
+
+test("patterns-data.CoverageMatrix.loading, error and empty", async ({ page }) => {
+  await expect(g(page, "CoverageMatrix.loading").getByRole("status")).toHaveAttribute("data-mark", "loading");
+  await expect(g(page, "CoverageMatrix.error").getByRole("alert")).toContainText("Not available in this run");
+  const empty = g(page, "CoverageMatrix.empty");
+  await expect(empty.getByRole("status")).toContainText("not available in this run");
+  await expect(empty.locator("table")).toHaveCount(0);
+});
+
+test("patterns-data.axe: the data section has no WCAG A or AA violations at 375 and 1280", async ({ page }) => {
+  const ids = ["DataRow.default", "DataRow.loading", "DataRow.error", "ResultsTable.default", "ResultsTable.empty", "DefeaterLedger.default", "DefeaterLedger.empty", "DefeaterLedger.loading", "DefeaterLedger.error", "CoverageMatrix.default", "CoverageMatrix.loading", "CoverageMatrix.error", "CoverageMatrix.empty"];
+  for (const width of [375, 1280]) {
+    await size(page, width);
+    let b = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+    for (const id of ids) b = b.include(`[data-g="${id}"]`);
+    const r = await b.analyze();
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), `at ${width}`).toEqual([]);
+  }
 });
 
 test("patterns-data.DataRow: stacks to label then a two-column list at 375, one line at 1280", async ({ page }) => {
@@ -56,7 +101,7 @@ test("patterns-data.DataRow.error: an absent value says so", async ({ page }) =>
 test("patterns-data.ResultsTable: per spread median, interval, P(RR < 1), status; caption names the unit", async ({ page }) => {
   const w = g(page, "ResultsTable.default");
   await expect(w.locator("caption")).toContainText("Rate ratio");
-  await expect(w.getByRole("columnheader")).toHaveText(["Benchmark spread", "Posterior median", "95% interval", "P(RR < 1)", "Status"]);
+  await expect(w.getByRole("columnheader")).toHaveText(["Benchmark spread", "Posterior median", "Ninety-five percent interval", "P(RR < 1)", "Status"]);
   const res = snap.claims["G-rr-4"].leaf.results;
   const spreads = Object.keys(res).sort((a, b) => Number(a) - Number(b));
   const rows = w.locator("tbody tr");
@@ -68,8 +113,15 @@ test("patterns-data.ResultsTable: per spread median, interval, P(RR < 1), status
     await expect(cells.nth(1)).toHaveText(r.median.toFixed(2));
     await expect(cells.nth(2)).toHaveText(`${r.interval[0].toFixed(2)} to ${r.interval[1].toFixed(2)}`);
     await expect(cells.nth(3)).toHaveText(r.p_lt1.toFixed(3));
-    await expect(cells.nth(4)).toHaveText("Unsupported");
+    // status is an input (Python decides it); the gallery fixture supplies one per spread, mixed on purpose
+    await expect(cells.nth(4)).toHaveText(STATUS_WORD[dataPatternsStatus[s]]);
   }
+  expect(new Set(Object.values(dataPatternsStatus)).size).toBeGreaterThan(1);
+  expect(Object.values(dataPatternsStatus)).toEqual(expect.arrayContaining(["defeated", "too-close-to-call"]));
+});
+
+test("patterns-data.ResultsTable: derives no status of its own", () => {
+  expect(readFileSync(join(__dirname, "..", "..", "components", "data", "ResultsTable.tsx"), "utf8")).not.toMatch(/p_?[lL]t1\s*>=|threshold/);
 });
 
 test("patterns-data.ResultsTable.empty: a partial notice, no table", async ({ page }) => {
@@ -108,27 +160,37 @@ test("patterns-data.regions: every table scrolls inside a labelled, focusable re
 test("patterns-data.DefeaterLedger: sorted by status then id, filtered by native selects", async ({ page }) => {
   const w = g(page, "DefeaterLedger.default");
   await expect(w.getByRole("columnheader")).toHaveText(["Id", "Type", "Target", "Status", "Reason"]);
+  // expected from the fixture: status order open, residual, eliminated, then id
+  const order = ["open", "residual", "eliminated"];
+  const all = [...snap.ledger].sort((a: Defeater, b: Defeater) => order.indexOf(a.status) - order.indexOf(b.status) || a.id.localeCompare(b.id));
+  const total = all.length;
   const ids = w.locator("tbody tr th");
-  await expect(ids).toHaveText(["D-open", "D-res", "D-elim"]); // open, residual, eliminated
-  await expect(w.locator("tbody tr").first().locator("td").nth(3)).toContainText(snap.ledger[0].reason);
-  await expect(w.locator("tbody tr").first().locator(".defeater-chip")).toHaveAttribute("data-status", "open");
+  await expect(ids).toHaveText(all.map((d: Defeater) => d.id));
+  await expect(w.locator("tbody tr").first().locator("td").nth(3)).toContainText(all[0].reason);
+  await expect(w.locator("tbody tr").first().locator(".defeater-chip")).toHaveAttribute("data-status", all[0].status);
 
   const branch = w.locator("label", { hasText: "Branch" }).locator("select");
   const status = w.locator("label", { hasText: "Status" }).locator("select");
   expect(await branch.evaluate((el) => el.tagName)).toBe("SELECT");
   expect(await status.evaluate((el) => el.tagName)).toBe("SELECT");
-  await expect(w.getByRole("status")).toHaveText("3 of 3 defeaters shown");
+  await expect(w.getByRole("status")).toHaveText(`${total} of ${total} defeaters shown`);
 
+  const residual = all.filter((d: Defeater) => d.status === "residual");
   await status.selectOption({ label: "Residual" });
-  await expect(ids).toHaveText(["D-res"]);
-  await expect(w.getByRole("status")).toHaveText("1 of 3 defeaters shown");
+  await expect(ids).toHaveText(residual.map((d: Defeater) => d.id));
+  await expect(w.getByRole("status")).toHaveText(`${residual.length} of ${total} defeaters shown`);
 
+  // the branch of a defeater is the branch whose subtree holds its target
+  const byId = new Map<string, { supportedBy?: string[] }>(snap.elements.map((e: { id: string; supportedBy?: string[] }) => [e.id, e]));
+  const inBranch = (b: string, id: string): boolean => b === id || (byId.get(b)?.supportedBy ?? []).some((c) => inBranch(c, id));
   await status.selectOption({ label: "All" });
-  await branch.selectOption("G-collision");
-  await expect(ids).toHaveText(["D-open", "D-res", "D-elim"]);
-  await branch.selectOption("G-monitor");
-  await expect(w.getByText("No defeater matches these filters.")).toBeVisible();
-  await expect(w.getByRole("status")).toHaveText("0 of 3 defeaters shown");
+  for (const b of Object.keys(snap.branches)) {
+    const want = all.filter((d: Defeater) => inBranch(b, d.target));
+    await branch.selectOption(b);
+    await expect(w.getByRole("status")).toHaveText(`${want.length} of ${total} defeaters shown`);
+    if (want.length) await expect(ids).toHaveText(want.map((d: Defeater) => d.id));
+    else await expect(w.getByText("No defeater matches these filters.")).toBeVisible();
+  }
 });
 
 test("patterns-data.DefeaterLedger.empty: says what to do", async ({ page }) => {
