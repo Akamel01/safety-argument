@@ -7,12 +7,12 @@
   "minProperties": 1,
   "additionalProperties": false,
   "patternProperties": {
-    "^(CG|G)": {"$ref": "#/$defs/claim"},
-    "^S(?!n)": {"$ref": "#/$defs/strategy"},
-    "^(CSn|Sn)": {"$ref": "#/$defs/evidence"},
-    "^C(?!G|Sn)": {"$ref": "#/$defs/context"},
-    "^A": {"$ref": "#/$defs/plain"},
-    "^J": {"$ref": "#/$defs/plain"}
+    "^(CG|G)-": {"$ref": "#/$defs/claim"},
+    "^S-": {"$ref": "#/$defs/strategy"},
+    "^(CSn|Sn)-": {"$ref": "#/$defs/evidence"},
+    "^C-": {"$ref": "#/$defs/context"},
+    "^A-": {"$ref": "#/$defs/plain"},
+    "^J-": {"$ref": "#/$defs/plain"}
   },
   "$defs": {
     "idOrList": {

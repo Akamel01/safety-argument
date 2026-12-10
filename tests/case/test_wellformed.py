@@ -43,7 +43,7 @@ def test_shipped_case_directory_exits_zero():
     ("bad-xstd-missing.yaml", ["G-top", "level"]),
     ("bad-xodd.yaml", ["Sn-ev", "x-odd", "weather"]),
     ("bad-xrr.yaml", ["G-a", "x-rate-ratio", "outcome"]),
-    ("bad-missing-link.yaml", ["S-split", "G-nope", "does not exist"]),
+    ("bad-missing-link.yaml", ["G-a", "G-nope", "does not exist"]),
     ("bad-empty.yaml", ["is empty"]),
     ("bad-selfloop.yaml", ["cycle", "G-a -> G-a"]),
     ("bad-unsupported-strategy.yaml", ["S-split", "unsupported"]),

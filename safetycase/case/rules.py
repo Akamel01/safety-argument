@@ -22,7 +22,7 @@ LEAF = {"evidence", "context", "assumption", "justification"}  # must be linked 
 
 def kind(eid):
     for pre, t in TYPES:
-        if eid.startswith(pre):
+        if eid.startswith(pre + "-"):
             return KIND.get(t, t)
     return None
 
@@ -33,7 +33,12 @@ def _where(error):
 
 def _schema(case, defeaters):
     out = []
-    for e in sorted(CASE_V.iter_errors(case), key=lambda e: list(map(str, e.absolute_path))):
+    errs = sorted(CASE_V.iter_errors(case), key=lambda e: list(map(str, e.absolute_path)))
+    bad = {e.absolute_path[0] for e in errs if e.validator != "unevaluatedProperties" and e.absolute_path}
+    # one bad x- value makes its siblings "unevaluated"; report the real error, not that noise
+    errs = [e for e in errs
+            if not (e.validator == "unevaluatedProperties" and e.absolute_path and e.absolute_path[0] in bad)]
+    for e in errs:
         eid = str(e.absolute_path[0]) if e.absolute_path else "case"
         where = _where(e)
         out.append((eid, f"schema: {where + ': ' if where else ''}{e.message}"))
@@ -68,7 +73,7 @@ def _cycle(edges):
 
 def check(case, defeaters):
     """All violations of the rules, as (id, rule) pairs; empty means well-formed."""
-    out = [(i, "id prefix: no GSN prefix (G, S, Sn, C, A, J, CG, CSn)") for i in case if kind(i) is None]
+    out = [(i, "id prefix: must start with G-, S-, Sn-, C-, A-, J-, CG- or CSn-") for i in case if kind(i) is None]
     typed = {i: e for i, e in case.items() if kind(i)}
     out += _schema({i: e for i, e in case.items() if i not in {b for b, _ in out}}, defeaters)
     if any(not isinstance(e, dict) for e in typed.values()):  # schema has said so; the graph rules need maps
@@ -80,8 +85,10 @@ def check(case, defeaters):
             for t in as_list(e.get(field)):
                 if not isinstance(t, str):
                     continue
-                if t not in typed:
+                if t not in case:
                     out.append((i, f"link: {field} {t} does not exist"))
+                    continue
+                if t not in typed:  # exists with a bad prefix; that is reported on t itself
                     continue
                 tk = kind(t)
                 if tk not in ALLOWED[field].get(k, ()):
@@ -100,10 +107,13 @@ def check(case, defeaters):
         out.append((cyc[0], "cycle: " + " -> ".join(cyc)))
     else:
         supported = {t for ts in edges.values() for t in ts}
-        roots = [i for i in typed if i.startswith("G") and i not in supported]  # counter-goals head their own trees
+        roots = [i for i in typed if i.startswith("G-") and i not in supported]  # counter-goals head their own trees
         if len(roots) != 1:
             out.append((", ".join(roots) or "case", f"roots: expected exactly one root claim, found {len(roots)}"))
-    for d in defeaters if isinstance(defeaters, list) else []:
-        if isinstance(d, dict) and isinstance(d.get("target"), str) and d["target"] not in case:
+    dl = [d for d in defeaters if isinstance(d, dict)] if isinstance(defeaters, list) else []
+    ids = [d["id"] for d in dl if isinstance(d.get("id"), str)]
+    out += [(i, f"duplicate id {i}") for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for d in dl:
+        if isinstance(d.get("target"), str) and d["target"] not in case:
             out.append((d.get("id", "defeater"), f"target: {d['target']} is not an element of the case"))
     return out

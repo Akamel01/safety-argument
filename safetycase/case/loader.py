@@ -9,9 +9,22 @@ from pathlib import Path
 import yaml
 
 
+class _Loader(yaml.SafeLoader):
+    """SafeLoader that refuses a repeated key (PyYAML silently keeps the last one)."""
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for k, _ in node.value:
+            key = self.construct_object(k, deep=True)
+            if key in seen:
+                raise ValueError(f"duplicate id {key}")
+            seen.add(key)
+        return super().construct_mapping(node, deep)
+
+
 def _read(path):
     try:
-        return yaml.safe_load(Path(path).read_text())
+        return yaml.load(Path(path).read_text(), _Loader)
     except yaml.YAMLError as e:
         raise ValueError(f"{path}: not valid YAML: {e}") from e
 
@@ -26,6 +39,8 @@ def load(path):
     else:
         case_path, def_path = p, p.with_name(f"{p.stem}.defeaters.yaml")
     case = _read(case_path)
+    if case is None:
+        raise ValueError(f"{case_path}: file is empty")
     if not isinstance(case, dict):
         raise ValueError(f"{case_path}: not a YAML map of elements")
     defeaters = _read(def_path) if def_path.exists() else []
