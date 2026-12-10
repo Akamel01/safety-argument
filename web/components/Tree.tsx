@@ -76,8 +76,9 @@ export function Tree({ variant = "gsn", rows = false, defaultOpen = false }: { v
   const known = selected && CLAIMS.some((c) => c.id === selected) ? selected : null; // unknown ?claim= is ignored
   const [open, setOpen] = useState(defaultOpen || variant === "cae" || known !== null);
   useEffect(() => {
-    document.querySelector("[data-claim-id][aria-current=true]")?.scrollIntoView({ block: "center" }); // instant, no animation
-  }, []);
+    // CAE only: keep the selected claim in view after the switch. The GSN page stays at the top so the ViewSwitch is reachable.
+    if (variant === "cae") document.querySelector("[data-claim-id][aria-current=true]")?.scrollIntoView({ block: "center" }); // instant, no animation
+  }, [variant]);
   const strategy = variant === "gsn" ? "Strategy" : "Argument";
   return (
     <ul>

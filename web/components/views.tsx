@@ -51,8 +51,8 @@ function ViewSwitch({ current }: { current: "gsn" | "cae" }) {
   const q = claim ? `?claim=${encodeURIComponent(claim)}` : "";
   return (
     <nav className="switch" aria-label="Argument view">
-      <Link href={`/argument/${q}`} aria-current={current === "gsn" ? "page" : undefined}>GSN view</Link>
-      <Link href={`/argument/cae/${q}`} aria-current={current === "cae" ? "page" : undefined}>CAE view</Link>
+      <Link scroll={false} href={`/argument/${q}`} aria-current={current === "gsn" ? "page" : undefined}>GSN view</Link>
+      <Link scroll={false} href={`/argument/cae/${q}`} aria-current={current === "cae" ? "page" : undefined}>CAE view</Link>
     </nav>
   );
 }

@@ -79,10 +79,12 @@ test("J-4 same argument in CAE (2 steps)", async ({ page }) => {
   await page.goto("/argument/?claim=G-phx-serious");
   b.step();
   const ids = () => page.locator("[data-claim-id]").evaluateAll((els) => els.map((e) => e.getAttribute("data-claim-id")).sort());
+  await expect(page.locator("[data-claim-id='G-top']")).toBeAttached(); // wait for hydration before reading ids
   const gsn = await ids();
   await page.getByRole("link", { name: "CAE view" }).click();
   b.step();
-  await expect(page.getByRole("heading", { level: 1, name: "Argument" })).toBeVisible();
+  await expect(page).toHaveURL(/\/argument\/cae\//);
+  await expect(page.getByText(/Block type: \w+/).first()).toBeAttached(); // CAE content has rendered
   const cae = await ids();
   expect(cae).toEqual(gsn);
   expect(cae.length).toBeGreaterThanOrEqual(9);
