@@ -1,0 +1,45 @@
+"""Stub snapshot assembly (T004). Tickets 13-15 add statuses, miles needed and the remaining sections."""
+import json
+from pathlib import Path
+
+import yaml
+
+# gsn2x prefix order matters: CG and CSn before G and C, Sn before S (research/09)
+TYPES = (("CG", "counter-goal"), ("CSn", "counter-solution"), ("G", "claim"), ("Sn", "evidence"),
+         ("S", "strategy"), ("C", "context"), ("A", "assumption"), ("J", "justification"))
+SCHEMA_VERSION = "0"  # ticket 02 freezes the real schema
+
+
+def load_case(path):
+    case = yaml.safe_load(Path(path).read_text())
+    if not isinstance(case, dict):
+        raise ValueError(f"{path}: not a YAML map of elements")
+    return case
+
+
+def assemble(case_path, results_path):
+    case = load_case(case_path)
+    results = json.loads(Path(results_path).read_text())
+    elements = [
+        {
+            "id": i,
+            "type": next(t for pre, t in TYPES if i.startswith(pre)),
+            "text": e.get("text", ""),
+            "undeveloped": bool(e.get("undeveloped", False)),
+            "supportedBy": e.get("supportedBy", []),
+            "inContextOf": e.get("inContextOf", []),
+        }
+        for i, e in case.items()
+    ]
+    return {
+        "meta": {"schema_version": SCHEMA_VERSION, "run_id": results["run_id"], "params": results.get("params", {})},
+        "elements": elements,
+        "claims": {}, "branches": {}, "ledger": [], "coverage": {}, "odd": {}, "vru": {}, "standards": {},
+    }
+
+
+def write(case_path, results_path, out_path):
+    snap = assemble(case_path, results_path)  # raises before any write
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(snap, indent=2, sort_keys=True) + "\n")
