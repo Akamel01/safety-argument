@@ -127,7 +127,7 @@ tr.chg td,tr.chg th{background:color-mix(in srgb,var(--color-status-unsupported)
  .nav-bot .more{border-bottom:var(--border-width) solid var(--color-border-default)}
  .nav-bot .more a{justify-content:flex-start;padding:0 var(--space-4);font-size:var(--font-size-15)}
 }
-/* ui primitives (ticket 05): components/ui, components/argument. Tokens only; hover and active use motion.hover, never transition: all. */
+/* ui primitives (ticket 05): components/ui, components/argument. Tokens only; hover and active use motion.hover and name the property they transition. */
 .btn{transition:filter var(--motion-hover) var(--motion-ease)}
 .btn:active{filter:brightness(.94)}
 .btn-secondary{background:var(--color-bg-glass);color:var(--color-text-primary);border:var(--border-width) solid var(--color-border-strong)}
