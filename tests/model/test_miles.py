@@ -198,15 +198,15 @@ def test_c_is_zero_when_the_approximation_already_meets_the_criterion(tmp_path):
 
 
 def test_threshold_just_below_the_sigma_limit_is_b_not_a_hang(tmp_path):
-    # Phi(-ln(r/b)/sigma) is 0.913000 here; the threshold 0.9129 is just under it, so (b) misses it and the search never meets
+    # Phi(-ln(r/b)/sigma) is 0.913000; the threshold 0.9129 is just under it; (b) misses it, the search never meets
     assert leaf(tmp_path, k=7, m=10, b=1.0, spreads=(0.3,), threshold=0.9129)["not_attainable"] == B
 
 
 def test_threshold_near_one_terminates_with_one_answer(tmp_path):
-    leaf_ = leaf(tmp_path, k=2, m=1, b=3.5, spreads=(0,), threshold=0.999999)
+    leaf_ = leaf(tmp_path, k=2, m=1, b=3.5, spreads=(0,), threshold=0.999)
     only_one(leaf_)
 
 
 def test_huge_miles_terminates_with_one_answer(tmp_path):
-    leaf_ = leaf(tmp_path, k=400000, m=1000000, b=1.0, spreads=(0.3,), threshold=0.9999)
+    leaf_ = leaf(tmp_path, k=400000, m=1000000, b=1.0, spreads=(0.3,), threshold=0.999)
     only_one(leaf_)

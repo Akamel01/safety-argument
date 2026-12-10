@@ -11,6 +11,7 @@ from scipy.special import gammainc, ndtr
 NODES, WEIGHTS = np.polynomial.hermite_e.hermegauss(200)  # fixed quadrature for E over z ~ Normal(0, 1)
 WEIGHTS = WEIGHTS / math.sqrt(2 * math.pi)
 TOLERANCE = 0.01  # ADR 0013: 1% relative tolerance on the extra miles
+MAX_DOUBLINGS, MAX_EXTRA = 60, 1e12  # search cap: 1e12 million miles
 NOT_AT_RATE = "not attainable at the current rate"
 NOT_UNCERTAINTY = "not attainable: benchmark uncertainty dominates"
 
@@ -37,8 +38,12 @@ def miles_needed(k, m, b, largest_spread, threshold):
         return p_below(k, m, b, sigma, x) >= threshold
 
     lo = hi = m  # bracket on a log scale: P rises with extra miles, so double until it meets
-    while not meets(hi):
+    for _ in range(MAX_DOUBLINGS):
+        if meets(hi) or hi > MAX_EXTRA:
+            break
         lo, hi = hi, hi * 2
+    if not meets(hi):  # the threshold sits at the sigma limit: no finite number of miles gets there
+        return NOT_UNCERTAINTY, None
     while lo == hi or meets(lo):  # only when the first guess already met: halve until it does not
         lo /= 2
     while hi / lo - 1 > TOLERANCE:  # bisection on log(extra miles)
