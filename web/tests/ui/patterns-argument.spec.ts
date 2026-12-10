@@ -149,8 +149,8 @@ for (const [name, path] of [["gsn", GSN], ["cae", CAE]] as const) {
 
 test("patterns-argument.indent-cap: five levels indent, deeper levels keep the connector line and stop indenting", async ({ page }) => {
   await page.goto("/gallery/argument/deep/");
-  const x: number[] = [];
-  for (let n = 1; n <= 8; n++) x.push((await page.locator(`.tree a[data-claim-id="G-d${n}"]`).locator("xpath=ancestor::div[contains(@class,'node')]").boundingBox())!.x);
+  await expect(page.locator('.tree a[data-claim-id="G-d8"]')).toBeVisible();
+  const x = await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => document.querySelector(`.tree a[data-claim-id="G-d${n}"]`)!.closest(".node")!.getBoundingClientRect().x));
   for (let n = 1; n <= 5; n++) expect(x[n], `level ${n + 1} is indented`).toBeGreaterThan(x[n - 1]);
   expect(x[6]).toBeCloseTo(x[5], 0);
   expect(x[7]).toBeCloseTo(x[5], 0);
