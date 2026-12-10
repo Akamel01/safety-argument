@@ -4,7 +4,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--color-bg-page);color:var(--color-text-primary);font-family:var(--font-family-body);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 h1,h2,h3{font-family:var(--font-family-display);font-weight:500;margin:0}
 p{margin:0}a{color:inherit}
-a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:var(--focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--focus-ring-offset);border-radius:var(--radius-xs)}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:var(--focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--focus-ring-offset)}
 .skip{position:absolute;left:var(--space-2);top:var(--size-skip-hidden);background:var(--color-bg-page);color:var(--color-text-primary);padding:var(--space-3) var(--space-4);border:var(--border-width-thick) solid var(--color-accent-default);z-index:var(--z-skip)}
 .skip:focus{top:var(--space-2)}
 ul{list-style:none;margin:0;padding:0}
@@ -137,6 +137,7 @@ tr.chg td,tr.chg th{background:color-mix(in srgb,var(--color-status-unsupported)
 .btn-reason{color:var(--color-text-secondary);font-size:var(--font-size-sm)}
 .lnk{color:var(--color-accent-default);text-decoration:underline;text-decoration-thickness:var(--border-width);text-underline-offset:var(--space-0-75);transition:text-decoration-thickness var(--motion-hover) var(--motion-ease)}
 .lnk:hover{text-decoration-thickness:var(--border-width-thick)}
+.lnk:active{color:color-mix(in srgb,var(--color-accent-default) 70%,var(--color-text-primary))}
 .lnk .ic{margin-inline-start:var(--space-1)}
 .card{display:block;background:var(--color-card-bg);color:var(--color-text-primary);border:var(--border-width) solid var(--color-card-border);border-radius:var(--card-radius);padding:var(--card-padding)}
 .card-results{border-color:var(--color-border-strong)}

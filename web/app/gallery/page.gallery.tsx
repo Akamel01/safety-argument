@@ -73,6 +73,7 @@ export default function Gallery() {
 
       <S title="ErrorState">
         <G id="ErrorState.network"><ErrorState variant="network" /></G>
+        <G id="ErrorState.retrying"><ErrorState variant="network" retrying /></G>
         <G id="ErrorState.notfound"><ErrorState variant="notfound" /></G>
         <G id="ErrorState.failed"><ErrorState variant="failed" reason="the sampler did not converge" /></G>
         <G id="ErrorState.denied"><ErrorState variant="denied" /></G>

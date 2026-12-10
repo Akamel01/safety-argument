@@ -128,6 +128,39 @@ test("primitives.Notice.action", async ({ page }) => {
   expect(await height(b)).toBeGreaterThanOrEqual(44);
 });
 
+test("primitives.Notice.action.hover", async ({ page }) => {
+  const b = g(page, "Notice.caution").getByRole("button");
+  await b.hover();
+  await expect.poll(() => css(b, "filter")).not.toBe("none");
+});
+test("primitives.Notice.action.active", async ({ page }) => {
+  const b = g(page, "Notice.caution").getByRole("button");
+  await b.scrollIntoViewIfNeeded();
+  const before = (await b.boundingBox())!;
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await page.mouse.down();
+  await expect.poll(() => css(b, "filter")).toContain("0.94");
+  expect(await b.boundingBox()).toEqual(before);
+  await page.mouse.up();
+});
+test("primitives.Link.active", async ({ page }) => {
+  const a = g(page, "Link.external").getByRole("link");
+  await a.scrollIntoViewIfNeeded();
+  const before = await css(a, "color");
+  const box = (await a.boundingBox())!;
+  await page.mouse.move(box.x + 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect.poll(() => css(a, "color")).not.toBe(before);
+  await page.mouse.up();
+});
+test("primitives.ErrorState.loading", async ({ page }) => {
+  const e = g(page, "ErrorState.retrying").getByRole("alert");
+  await expect(e.getByRole("button")).toHaveAttribute("aria-busy", "true");
+  await expect(e.getByRole("button")).toHaveAttribute("aria-disabled", "true");
+  await expect(e.locator("[role=status][data-mark=waiting]")).toBeVisible();
+  await expect(e.getByRole("button")).toHaveText("Reload");
+});
+
 test("primitives.EmptyState.default", async ({ page }) => {
   const e = g(page, "EmptyState");
   await expect(e).toContainText(/\S{3,}/);

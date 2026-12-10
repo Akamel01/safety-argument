@@ -11,13 +11,13 @@ function files(dir: string, out: string[] = []): string[] {
   for (const f of readdirSync(dir)) {
     const p = join(dir, f);
     if (statSync(p).isDirectory()) files(p, out);
-    else if (/\.(css|tsx?|svg)$/.test(f)) out.push(p);
+    else if (/\.(css|tsx?|mjs|svg)$/.test(f)) out.push(p);
   }
   return out;
 }
 // public/brand is the brand library (allowed); everything else in the web app is ours
 const ours = () =>
-  ["app", "components", "lib", "styles", "copy", "public"]
+  ["app", "components", "lib", "styles", "copy", "scripts", "public"]
     .map((d) => join(WEB, d))
     .filter(existsSync)
     .flatMap((d) => files(d))
@@ -32,7 +32,7 @@ test("no-new-animation: no animation property except `none`, no spinner", () => 
   for (const p of ours()) {
     readFileSync(p, "utf8").split("\n").forEach((line, i) => {
       const anim = [...line.matchAll(/\banimation(?:-name)?\s*:\s*([^;}!]+)/g)].some((m) => m[1].trim() !== "none");
-      if (anim || /\banimate-spin\b|\b[Ss]pinner\b|\bLoader\w*\b|animateTransform|<animate\b/.test(line)) bad.push(`${relative(WEB, p)}:${i + 1}`);
+      if (anim || /\btransition\s*:\s*all\b/.test(line) || /\banimate-spin\b|\b[Ss]pinner\b|\bLoader\w*\b|animateTransform|<animate\b/.test(line)) bad.push(`${relative(WEB, p)}:${i + 1}`);
     });
   }
   expect(bad).toEqual([]);

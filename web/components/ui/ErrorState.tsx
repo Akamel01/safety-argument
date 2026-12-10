@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { copy } from "@/copy";
 import { fill } from "@/lib/fill";
 import { Button } from "./Button";
@@ -11,13 +12,19 @@ const V = {
 } as const;
 
 // Says what happened and what to do. network reloads the page; denied calls `onAction` (sign out); the others link.
-export function ErrorState({ variant, reason, onAction }: { variant: keyof typeof V; reason?: string; onAction?: () => void }) {
+// While retrying (network click, or `retrying`) the button shows the `waiting` mark and goes inert.
+export function ErrorState({ variant, reason, onAction, retrying }: { variant: keyof typeof V; reason?: string; onAction?: () => void; retrying?: boolean }) {
+  const [busy, setBusy] = useState(false);
   const { key, href } = V[variant];
   const { text, action } = copy[key] as { text: string; action: string };
+  const reload = () => {
+    setBusy(true);
+    window.location.reload();
+  };
   return (
     <div className="errorstate" role="alert">
       <p>{fill(text, { reason: reason ?? "" })}</p>
-      <Button href={href} onClick={variant === "network" ? () => window.location.reload() : onAction}>
+      <Button href={href} loading={retrying || busy ? "waiting" : undefined} onClick={variant === "network" ? reload : onAction}>
         {action}
       </Button>
     </div>

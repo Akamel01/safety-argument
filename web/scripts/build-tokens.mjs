@@ -45,8 +45,10 @@ function css(tok, mode) {
   }
 }
 const name = (p) => `--${p.replace(/\./g, "-")}`;
+// font sizes come out in rem (px / 16) so text follows the browser's default font size (WCAG 1.4.4); spacing stays px
+const rem = (p, v) => (p.startsWith("font.size.") ? v.replace(/^(-?[\d.]+)px$/, (_, n) => `${+n / 16}rem`) : v);
 const lines = (tokens, mode, indent) =>
-  Object.keys(tokens).sort().map((p) => `${indent}${name(p)}: ${css(tokens[p], mode)};`).join("\n");
+  Object.keys(tokens).sort().map((p) => `${indent}${name(p)}: ${rem(p, css(tokens[p], mode))};`).join("\n");
 
 const FONTS = [
   ["Source Serif 4", "source-serif-4-latin-wght-normal.woff2"],
