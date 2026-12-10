@@ -37,4 +37,5 @@ export const common = {
   "common.mark.waiting": { text: "Waiting" },
   "common.mark.developing": { text: "Developing" },
   "common.mark.done": { text: "Done" },
+  "common.status.norun": { text: "No run yet" },
 } as const;

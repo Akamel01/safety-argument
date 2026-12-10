@@ -2,7 +2,7 @@ import { CircleAlert, CircleCheck, CircleDashed, CircleEllipsis, CircleHelp, Cir
 import { copy } from "@/copy";
 
 // Word, icon and colour together; the word is always visible. Five claim statuses plus the two non-statuses
-// (loading, error: owner screens only). `too-close-to-call` is for rate-ratio claims only.
+// (loading, error: owner screens only), and `no-run` (home with no published run). `too-close-to-call` is for rate-ratio claims only.
 const V = {
   supported: { Icon: CircleCheck, word: copy["common.status.supported"].text },
   unsupported: { Icon: CircleAlert, word: copy["common.status.unsupported"].text },
@@ -11,6 +11,7 @@ const V = {
   undeveloped: { Icon: CircleDashed, word: copy["common.status.undeveloped"].text },
   loading: { Icon: CircleDashed, word: copy["common.status.loading"].text },
   error: { Icon: CircleHelp, word: copy["common.status.unavailable"].text },
+  "no-run": { Icon: CircleDashed, word: copy["common.status.norun"].text },
 } as const;
 export type ClaimStatus = keyof typeof V;
 export const claimStatusWord = (status: ClaimStatus) => V[status].word;

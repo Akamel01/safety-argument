@@ -1,0 +1,17 @@
+.hero-card{margin-top:var(--space-6)}
+.hero-card .card{display:grid;gap:var(--space-2)}
+.hero-card p{margin:0;font-size:var(--font-size-lead)}
+.cta-row{margin-top:var(--space-5)}
+.cta-row .btn{min-height:var(--button-height-desktop)}
+.tree .drows{margin:var(--space-3) 0 0;padding:0;border:0}
+.tree .drows>li{margin:0}
+.tree .drows>li::before{display:none}
+.tree .drow-label{overflow-wrap:anywhere}
+.tree .drow-cells dd{overflow-wrap:break-word;word-break:normal}
+.tree .unit{margin-top:var(--space-3);color:var(--color-text-secondary);font-size:var(--font-size-13)}
+@media (max-width:719px){
+ .hero-card{margin-top:var(--space-3)}
+ .hero-card p{font-size:var(--font-size-base)}
+ .cta-row{margin-top:var(--space-3)}
+ .cta-row .btn{width:100%;min-height:var(--button-height-phone)}
+}

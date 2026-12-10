@@ -38,16 +38,17 @@ test("J-2 headline on a phone: first screen needs no scrolling (2 steps, 1 is a 
   for (const el of [
     main.getByRole("heading", { level: 1, name: /Safety argument for an illustrative robotaxi fleet/ }),
     main.getByText(/machine-readable safety case in GSN v3/),
-    main.getByText(/Top claim: Unsupported\. 3 of 4 branches are deliberately undeveloped\./),
-    main.getByText(/Developed branch: 6 of 9 claims supported; 3 unsupported; 0 defeated\./),
+    main.getByText(/Top claim: Unsupported\. \d+ of \d+ branches are deliberately undeveloped\./),
+    main.getByText(/Developed branch: \d+ of \d+ claims supported; \d+ unsupported; \d+ defeated\./),
     main.getByText(DISCLAIMER),
     main.getByRole("link", { name: "Open the argument" }),
   ]) {
+    await expect(el).toBeVisible(); // boundingBox does not wait, and hydration may swap the prerendered nodes
     const box = await el.boundingBox();
     expect(box, "element on first screen").not.toBeNull();
     expect(box!.y + box!.height).toBeLessThanOrEqual(usable);
   }
-  await expect(page.locator(".fx").first()).toHaveText("fixture"); // numbers are marked as fixtures
+  await expect(page.locator(".fx")).toHaveCount(0); // home reads the snapshot: no fixture marker
   j.done();
 });
 

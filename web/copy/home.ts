@@ -7,4 +7,6 @@ export const home = {
   "home.cta": { text: "Open the argument", action: "Open the argument" },
   "home.runid": { text: "Published run {run_id}" },
   "home.empty": { text: "No published run is available yet. The case structure is shown without results. Open the Argument page.", action: "Open the argument" },
+  "home.outline.title": { text: "Argument outline" },
+  "home.outline.unit": { text: "Rates are events per million rider-only miles." },
 } as const;
