@@ -58,7 +58,7 @@ CLAIMS.forEach((c, i) => {
         c.results.map((r, k) => {
           const p = Number(r.p);
           const [lo, hi] = r.interval.split(" to ").map(Number);
-          return [SPREADS[k], { median: Number(r.median), interval: [lo, hi], p_lt1: p, p_gt1: 1 - p, mcse: 0.01, ess_i: 4000, n_lt1: Math.round(p * 4000), run_id: RUN_ID }];
+          return [SPREADS[k], { median: Number(r.median), interval: [lo, hi], p_lt1: p, p_gt1: 1 - p, mcse: 0.01, ess_i: 4000, n_lt1: Math.round(p * 4000), status: p - 0.02 >= 0.95 ? ("supported" as const) : ("unsupported" as const), run_id: RUN_ID }];
         }),
       ),
       ...(c.status === "supported"

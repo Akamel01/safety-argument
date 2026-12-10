@@ -2,6 +2,7 @@
 
 branches, ledger, coverage, odd and standards stay empty containers until their tickets land."""
 import json
+import os
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -75,8 +76,8 @@ def add_leaves(claims, rate_ratio, inputs, results):
 
 
 def vru(inputs):
-    """FR-018, FR-062: per-city fleet VRU share from the SGO fixture; the hub's all-locations VRU counts, summed over
-    pedestrians, cyclists and motorcyclists (disjoint groups on one hub page, so one source)."""
+    """FR-018, FR-062: per-city fleet VRU share from the SGO fixture; the hub's all-locations VRU counts per group,
+    each as the hub page shows it, plus their total with a locator that states the sum (the page shows no total)."""
     section = sgo.vru_section(inputs, inputs["sgo_fixture"]["value"]["path"])
     cities = {}
     for name, c in section["per_city"].items():
@@ -84,24 +85,30 @@ def vru(inputs):
         cities[name] = {"fleet_vru_share": {"value": c["share"], "source": src},
                         "vru_crashes": {"value": c["vru"], "source": src},
                         "all_crashes": {"value": c["incidents"], "source": src}}
-    hub = {}
-    for key, field in (("human_benchmark", "benchmark"), ("fleet", "fleet")):
-        nodes = [v[field] for v in section["all_locations"].values()]
-        if any(n["source"] != nodes[0]["source"] for n in nodes):
-            raise ValueError(f"vru_hub.*.{field}: the groups cite different sources; cannot sum them under one")
-        hub[key] = {"value": sum(n["value"] for n in nodes), "source": _src(nodes[0]["source"])}
+    groups = {g: {"human_benchmark": _sourced(v["benchmark"]), "fleet": _sourced(v["fleet"])}
+              for g, v in section["all_locations"].items()}
+    hub = {"groups": groups}
+    names = [g.capitalize() for g in groups]
+    rows = f"{', '.join(names[:-1])} and {names[-1]}"
+    for key in ("human_benchmark", "fleet"):  # the hub page shows no total, so the locator says how this one is made
+        srcs = [v[key]["source"] for v in groups.values()]
+        if any(x != srcs[0] for x in srcs):
+            raise ValueError(f"vru_hub.*: the {key} groups cite different sources; cannot total them under one")
+        hub[key] = {"value": sum(v[key]["value"] for v in groups.values()),
+                    "source": {**srcs[0], "locator": f"sum of the {rows} rows, {srcs[0]['locator']}"}}
     return {"cities": cities, "hub": hub}
 
 
 def sources_of(node):
-    """Every distinct {cite, locator, url} under `node`, in first-seen order. `secondary` is for paywalled standards
-    not read in full; no input source is one."""
+    """Every distinct {cite, locator, url} under `node`, in first-seen order: the leaf and VRU sources, and also the
+    priors, parameters and ODD (FR-031). `secondary` is for paywalled standards not read in full; no input is one."""
     seen = {}
 
     def walk(n):
         if isinstance(n, dict):
-            if set(n) == {"cite", "locator", "url"}:
-                seen.setdefault(tuple(n.values()), {**n, "secondary": False})
+            if {"cite", "locator", "url"} <= set(n):  # a source may carry a `note`; it is not part of the contract
+                src = _src(n)
+                seen.setdefault(tuple(src.values()), {**src, "secondary": False})
             else:
                 for v in n.values():
                     walk(v)
@@ -124,8 +131,8 @@ def _release():
 def assemble(case_path, results_path, inputs_path, release=None):
     case, defeaters = loader.load(case_path)
     results = json.loads(Path(results_path).read_text())
-    if (status := results.get("status", "ok")) != "ok":  # FR-059: nothing is derived from a failed run
-        raise ValueError(f"{results_path}: run {results.get('run_id')} is '{status}'; refusing to assemble")
+    if (status := results.get("status")) != "ok":  # FR-059: nothing is derived from a failed or unmarked run
+        raise ValueError(f"{results_path}: run {results.get('run_id')} has status {status!r}, not 'ok'; refusing")
     if not isinstance(results.get("run_id"), str) or not results["run_id"]:  # FR-012: every output carries a run_id
         raise ValueError(f"{results_path}: results have no run_id")
     elements = [
@@ -150,7 +157,7 @@ def assemble(case_path, results_path, inputs_path, release=None):
             "schema_version": SCHEMA_VERSION, "run_id": results["run_id"], "release": release or _release(),
             **({"commit_sha": results["commit_sha"]} if "commit_sha" in results else {}),
             "built_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "sources": sources_of([claims, section]),
+            "sources": sources_of([inputs, claims, section]),
             "params": results.get("params", {}),
         },
         "elements": elements,
@@ -163,4 +170,6 @@ def write(case_path, results_path, out_path, inputs_path, release=None):
     snap = assemble(case_path, results_path, inputs_path, release)  # raises before any write
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(snap, indent=2, sort_keys=True) + "\n")
+    tmp = out.with_name(out.name + ".tmp")  # replace, so an interrupted write never leaves a truncated snapshot
+    tmp.write_text(json.dumps(snap, indent=2, sort_keys=True) + "\n")
+    os.replace(tmp, out)

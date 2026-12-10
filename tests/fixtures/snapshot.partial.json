@@ -286,6 +286,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3960,
+            "status": "supported",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -299,6 +300,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3960,
+            "status": "supported",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -312,6 +314,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3960,
+            "status": "supported",
             "run_id": "fixture-0001"
           }
         }
@@ -405,6 +408,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3880,
+            "status": "supported",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -418,6 +422,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3880,
+            "status": "supported",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -431,6 +436,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3880,
+            "status": "supported",
             "run_id": "fixture-0001"
           }
         }
@@ -485,6 +491,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -498,6 +505,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -511,6 +519,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           }
         },
@@ -577,6 +586,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3804,
+            "status": "too close to call",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -590,6 +600,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3804,
+            "status": "too close to call",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -603,6 +614,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 3804,
+            "status": "too close to call",
             "run_id": "fixture-0001"
           }
         }
@@ -663,6 +675,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 80,
+            "status": "defeated",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -676,6 +689,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 80,
+            "status": "defeated",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -689,6 +703,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 80,
+            "status": "defeated",
             "run_id": "fixture-0001"
           }
         }
@@ -743,6 +758,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 2400,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -756,6 +772,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 2400,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -769,6 +786,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 2400,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           }
         },
@@ -824,6 +842,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 2200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.2": {
@@ -837,6 +856,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 2200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           },
           "0.4": {
@@ -850,6 +870,7 @@
             "mcse": 0.004,
             "ess_i": 4000,
             "n_lt1": 2200,
+            "status": "unsupported",
             "run_id": "fixture-0001"
           }
         },

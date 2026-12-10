@@ -86,7 +86,7 @@ export type Leaf = {
   "mcse": number;
   "ess_i": number;
   "n_lt1": number;
-  "status"?: "supported" | "unsupported" | "defeated" | "too close to call";
+  "status": "supported" | "unsupported" | "defeated" | "too close to call";
   "run_id": string;
 };
 };
@@ -183,6 +183,12 @@ export type Snapshot = {
   "hub"?: {
   "human_benchmark"?: SourcedValue;
   "fleet"?: SourcedValue;
+  "groups"?: {
+  [key: string]: {
+  "human_benchmark": SourcedValue;
+  "fleet": SourcedValue;
+};
+};
 };
 };
   "standards": {

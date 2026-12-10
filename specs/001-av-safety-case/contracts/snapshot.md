@@ -12,7 +12,7 @@ One JSON document, validated by `schema/snapshot.schema.json` (own ticket; revie
 | `ledger` | Every defeater: id, type, target, status, reason, evidence ids | FR-021 |
 | `coverage` | `argument`: leaf claims with evidence / all leaves | FR-024 |
 | `odd` | Matrix over city, road type, time of day, weather, speed band; each cell `covered` or `gap` | FR-025 |
-| `vru` | Per city: fleet VRU-involved crash share from the SGO fixture; all-locations hub counts (human benchmark versus fleet); each value with its source | FR-018, FR-062 |
+| `vru` | Per city: fleet VRU-involved crash share from the SGO fixture; all-locations hub counts per group (pedestrian, cyclist, motorcycle; human benchmark versus fleet) as the hub shows them, plus their total whose source locator states the sum; each value with its source | FR-018, FR-062 |
 | `standards` | See below | FR-045 to FR-053 |
 
 ## `standards` section
