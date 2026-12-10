@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { STATE_COPY } from "../../lib/copy";
 
 function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -60,11 +61,27 @@ test("matrix has 130 rows, 17 of them N/A", () => {
 for (const [screen, state, spec] of rows) {
   test(`prototype.${screen}.${state}`, async ({ page }) => {
     await page.goto(`${ROUTES[screen]}?state=${state}`);
+    const root = page.locator(`[data-cell="${screen}.${state}"]`);
     if (spec.startsWith("N/A")) {
       await expect(page.locator(`[data-cell="${screen}.ideal"]`)).toBeVisible();
-      await expect(page.locator(`[data-cell="${screen}.${state}"]`)).toHaveCount(0);
+      await expect(root).toHaveCount(0);
+      return;
+    }
+    await expect(root).toBeVisible();
+    const copy = STATE_COPY[`${screen}.${state}`] ?? STATE_COPY[state];
+    if (state === "extreme-content") {
+      // the long content is really rendered and does not make the page scroll sideways
+      await expect(root.getByTestId("extreme")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    } else if (copy) {
+      // the state shows its own copy, with the status or alert role where it has one
+      await expect(root.getByText(copy.text, { exact: true }).first()).toBeVisible();
+      if (copy.kind === "status") await expect(root.getByRole("status").filter({ hasText: copy.text })).toBeVisible();
+      if (copy.kind === "error") await expect(root.getByRole("alert").filter({ hasText: copy.text })).toBeVisible();
     } else {
-      await expect(page.locator(`[data-cell="${screen}.${state}"]`)).toBeVisible();
+      // no copy of its own (ideal, or a state the screen ignores): the page is the normal one, with no alert
+      await expect(root.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(root.getByRole("alert")).toHaveCount(0);
     }
   });
 }

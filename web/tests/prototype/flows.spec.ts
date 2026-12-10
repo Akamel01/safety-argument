@@ -1,41 +1,37 @@
 // T012 (S3, SC-016): J-1, J-2, J-3, J-4 and J-8 by clicks only, within each journey's optimal step count.
 // Runs in every project, so at 1280x800 and 375x667 (and the three engines).
+// Budget = optimal steps minus the journey's read steps; gotos and clicks are counted for real (helpers.ts).
 import { expect, test } from "@playwright/test";
-import { budget, DISCLAIMER, nav } from "./helpers";
+import { DISCLAIMER, isPhone, journey, nav } from "./helpers";
 
-test("J-1 follow the argument to a claim (6 steps)", async ({ page }) => {
-  const b = budget(6);
-  await page.goto("/");
-  b.step(); // J-1.1 home
-  await nav(page, "Argument");
-  b.step(); // J-1.2
+test("J-1 follow the argument to a claim (6 steps, 1 is a read)", async ({ page }) => {
+  const j = await journey(page, 6, { reads: 1 });
+  await j.goto("/"); // J-1.1
+  await nav(page, "Argument"); // J-1.2
   await expect(page.getByRole("heading", { level: 1, name: "Argument" })).toBeVisible();
   const branch = page.getByRole("button", { name: /In-service/ });
   await expect(branch).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByText("Undeveloped").first()).toBeVisible(); // undeveloped branches are marked
-  await branch.click();
-  b.step(); // J-1.3
+  await branch.click(); // J-1.3
   await expect(branch).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("link", { name: /G-phx-any/ }).click();
-  b.step(); // J-1.4
+  await page.getByRole("link", { name: /G-phx-any/ }).click(); // J-1.4
   await expect(page.getByRole("heading", { level: 1 })).toContainText("G-phx-any");
+  // J-1.5 read: criterion, evidence (placeholder sources, no links to real ones), results per spread
   for (const h of ["Acceptance criterion", "Evidence", "Results per benchmark spread", "Defeaters"]) {
     await expect(page.getByRole("heading", { name: h })).toBeVisible();
   }
-  await expect(page.locator("a[href^='https://']").first()).toBeVisible(); // source link
+  await expect(page.getByRole("region", { name: "Evidence" }).getByText("fixture (placeholder)").first()).toBeVisible();
+  await expect(page.locator("a[href^='https://']")).toHaveCount(0);
   await expect(page.getByRole("table", { name: "Results per benchmark spread" }).getByRole("row")).toHaveCount(4); // head + 3 spreads
-  b.step(); // J-1.5 read
-  await page.getByRole("link", { name: /residual doubts/i }).click();
-  b.step(); // J-1.6
+  await page.getByRole("link", { name: /residual doubts/i }).click(); // J-1.6
   await expect(page).toHaveURL(/\/confidence\/#/);
   await expect(page.getByRole("heading", { name: /Residual doubts/ }).first()).toBeVisible();
-  b.done();
+  j.done();
 });
 
-test("J-2 headline on a phone: first screen needs no scrolling (2 steps)", async ({ page }) => {
-  const b = budget(2);
-  await page.goto("/");
-  b.step();
+test("J-2 headline on a phone: first screen needs no scrolling (2 steps, 1 is a read)", async ({ page }) => {
+  const j = await journey(page, 2, { reads: 1 });
+  await j.goto("/");
   const bottomNav = page.getByRole("navigation", { name: "Main (phone)", exact: true });
   const usable = (page.viewportSize()?.height ?? 0) - ((await bottomNav.isVisible()) ? ((await bottomNav.boundingBox())?.height ?? 0) : 0);
   const main = page.locator("main");
@@ -51,59 +47,49 @@ test("J-2 headline on a phone: first screen needs no scrolling (2 steps)", async
     expect(box, "element on first screen").not.toBeNull();
     expect(box!.y + box!.height).toBeLessThanOrEqual(usable);
   }
-  b.step();
   await expect(page.locator(".fx").first()).toHaveText("fixture"); // numbers are marked as fixtures
-  b.done();
+  j.done();
 });
 
-test("J-3 confidence and what would change my mind (4 steps)", async ({ page }) => {
-  const b = budget(4);
-  await page.goto("/");
-  b.step();
+test("J-3 confidence and what would change my mind (4 steps, 2 are reads)", async ({ page }) => {
+  const j = await journey(page, 4, { reads: 2 });
+  await j.goto("/");
   await nav(page, "Confidence");
-  b.step();
   await expect(page.getByRole("heading", { level: 1, name: "Confidence" })).toBeVisible();
   await expect(page.getByText(/Baconian confidence \d+\|\d+: \d+ eliminated out of \d+ identified defeaters/)).toHaveCount(4);
   await expect(page.getByRole("heading", { name: "Defeater ledger" })).toBeVisible();
-  b.step();
   const miles = page.getByRole("region", { name: "Miles needed" });
   await expect(miles.getByText("G-phx-serious")).toBeVisible();
   await expect(miles.getByText(/About .* more rider-only miles|Not attainable/).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: /Residual doubts/ }).first()).toBeVisible();
-  b.step();
-  b.done();
+  j.done();
 });
 
 test("J-4 same argument in CAE (2 steps)", async ({ page }) => {
-  const b = budget(2);
-  await page.goto("/argument/?claim=G-phx-serious");
-  b.step();
+  const j = await journey(page, 2);
+  await j.goto("/argument/?claim=G-phx-serious");
   const ids = () => page.locator("[data-claim-id]").evaluateAll((els) => els.map((e) => e.getAttribute("data-claim-id")).sort());
   await expect(page.locator("[data-claim-id='G-top']")).toBeAttached(); // wait for hydration before reading ids
   const gsn = await ids();
   await page.getByRole("link", { name: "CAE view" }).click();
-  b.step();
   await expect(page).toHaveURL(/\/argument\/cae\//);
   await expect(page.getByText(/Block type: \w+/).first()).toBeAttached(); // CAE content has rendered
   const cae = await ids();
   expect(cae).toEqual(gsn);
   expect(cae.length).toBeGreaterThanOrEqual(9);
-  await expect(page.getByText(/Block type: \w+/).first()).toBeVisible();
   await expect(page.locator("[data-claim-id='G-phx-serious'][aria-current='true']")).toBeInViewport();
-  b.done();
+  j.done();
 });
 
-test("J-8 trace the argument to standards (2 steps)", async ({ page }) => {
-  const b = budget(2);
-  await page.goto("/");
-  b.step();
+test("J-8 trace the argument to standards (2 steps; the phone needs one more tap, for More)", async ({ page }) => {
+  const j = await journey(page, 2, { extra: isPhone(page) ? 1 : 0 });
+  await j.goto("/");
   await nav(page, "Standards");
-  b.step();
   await expect(page.getByRole("heading", { level: 1, name: "Standards" })).toBeVisible();
   await expect(page.getByText(/illustrative trace of the argument to standard clauses\. It is not a conformance assessment/)).toBeVisible();
   for (const std of ["UL 4600", "ISO 21448"]) await expect(page.getByRole("heading", { name: std })).toBeVisible();
   const row = page.getByRole("table").first().getByRole("row").nth(1);
   await expect(row).toContainText(/Addresses|Gap/);
   await expect(row).toContainText(/Primary text read|Table of contents only|Secondary source/);
-  b.done();
+  j.done();
 });
