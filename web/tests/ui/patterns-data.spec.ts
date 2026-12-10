@@ -26,11 +26,15 @@ test("patterns-data.fixture: the gallery slice matches tests/fixtures/snapshot.f
   expect(slice.elements).toEqual(snap.elements); // whole elements, not ids
 });
 
-test("patterns-data.copy: labels live in the generated copy, labels.ts is gone", () => {
+test("patterns-data.copy: labels live in web/copy/data.ts, labels.ts is gone", () => {
   const dir = join(__dirname, "..", "..");
   expect(existsSync(join(dir, "components", "data", "labels.ts"))).toBe(false);
-  const csv = readFileSync(join(dir, "..", "docs", "ui", "02-ia", "microcopy.csv"), "utf8");
-  expect(csv).toContain("data.col.plt1");
+  // hand-written, inside web/copy so the FR-013 scan covers it, and build-copy keeps it
+  const data = readFileSync(join(dir, "copy", "data.ts"), "utf8");
+  expect(data).toContain("hand-written until the operator approves adding data.* rows to microcopy.csv");
+  expect(data).toContain('"data.col.plt1"');
+  expect(readFileSync(join(dir, "scripts", "build-copy.mjs"), "utf8")).toContain("data.ts");
+  expect(readFileSync(join(dir, "copy", "index.ts"), "utf8")).toContain('from "./data"');
   const comps = ["CoverageMatrix", "DataRow", "DefeaterLedger", "ResultsTable", "ScrollRegion"].map((c) => readFileSync(join(dir, "components", "data", `${c}.tsx`), "utf8")).join("\n");
   expect(comps).not.toMatch(/from "\.\/labels"/);
 });
