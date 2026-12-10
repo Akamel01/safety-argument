@@ -1,4 +1,4 @@
-"""S1 T046: `safetycase check` well-formedness rules, one failing fixture per rule (FR-001 to FR-005, FR-011, FR-021)."""
+"""S1 T046: `safetycase check` well-formedness rules, one failing fixture per rule (FR-001 to FR-005, FR-021)."""
 import subprocess
 from pathlib import Path
 
