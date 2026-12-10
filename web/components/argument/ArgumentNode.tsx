@@ -6,7 +6,6 @@ import { fill } from "@/lib/fill";
 import { PANEL_HEADING_ID } from "@/lib/selection";
 import type { Element } from "@/lib/snapshot.types";
 import { ClaimStatusBadge, type ClaimStatus } from "./ClaimStatusBadge";
-import { labels } from "./labels";
 import type { View } from "./model";
 
 // Claim id (never truncated) then the text. On a phone the text clamps at six lines with a Show more button.
@@ -48,7 +47,7 @@ function NodeText({ id, href, selected, children }: { id?: string; href?: string
         <span className="tx">{body}</span>
       )}
       <button type="button" className="more" data-more hidden={!more} aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? labels.showLess : labels.showMore}
+        {open ? copy["argview.less"].text : copy["argview.more"].text}
       </button>
     </>
   );
@@ -58,7 +57,7 @@ export function ArgumentNode({ el, view, status, href, selected, toggle }: { el:
   const claim = el.type === "claim";
   return (
     <div className={`node${el.undeveloped ? " und" : ""}`}>
-      <span className="t">{labels.type[view][el.type]}</span>
+      <span className="t">{copy[`argview.type.${view}.${el.type}`].text}</span>
       {toggle}
       <NodeText id={claim ? el.id : undefined} href={claim ? href : undefined} selected={selected}>{el.text}</NodeText>
       {view === "cae" && el["x-cae-block"] ? <span className="tag">{fill(copy["argument.cae.blocktype"].text, { block_type: el["x-cae-block"] })}</span> : null}

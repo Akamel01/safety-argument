@@ -83,3 +83,18 @@ export const ARGUMENT: ArgumentData = {
     { id: "D-22-1", type: "undermining", target: "G-la-serious", status: "open", reason: "Too few events to separate the fleet rate from the benchmark" },
   ],
 };
+
+// Eight claims nested one inside the next, to show the indent cap (argument-gsn.md, extreme-content).
+const NAMES = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
+export const DEEP: ArgumentData = {
+  meta: { params: { threshold: 0.95, spreads: SPREADS } },
+  ledger: [],
+  claims: Object.fromEntries(NAMES.map((_, i) => [`G-d${i + 1}`, { status: "unsupported" as const }])),
+  elements: NAMES.map((n, i): Element => ({
+    id: `G-d${i + 1}`,
+    type: "claim",
+    text: `Claim at nesting level ${n}`,
+    undeveloped: false,
+    ...(i < 7 ? { supportedBy: [`G-d${i + 2}`] } : {}),
+  })),
+};

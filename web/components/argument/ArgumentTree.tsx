@@ -7,7 +7,6 @@ import { useSelectedClaim, withClaim } from "@/lib/selection";
 import { ArgumentNode } from "./ArgumentNode";
 import { claimStatusWord } from "./ClaimStatusBadge";
 import { DisclosureToggle } from "./DisclosureToggle";
-import { labels } from "./labels";
 import { claimIds, rootId, statusOf, type ArgumentData, type View } from "./model";
 
 type Ctx = { els: Map<string, ArgumentData["elements"][number]>; data: ArgumentData; view: View; selected: string | null; base: string };
@@ -28,11 +27,11 @@ function Item({ id, ctx }: { id: string; ctx: Ctx }) {
         status={claim ? statusOf(el, ctx.data.claims) : undefined}
         href={claim ? withClaim(ctx.base, id) : undefined}
         selected={ctx.selected === id}
-        toggle={kids ? <DisclosureToggle open={open} onToggle={() => setOpen(!open)} controls={`sub-${id}`} label={`${labels.supports} ${id}`} /> : null}
+        toggle={kids ? <DisclosureToggle open={open} onToggle={() => setOpen(!open)} controls={`sub-${id}`} label={`${copy["argview.supports"].text} ${id}`} /> : null}
       />
       {kids ? (
         <div id={`sub-${id}`} hidden={!open}>
-          {context.length ? <ul aria-label={labels.inContext}>{context.map((c) => <Item key={c} id={c} ctx={ctx} />)}</ul> : null}
+          {context.length ? <ul aria-label={copy["argview.incontext"].text}>{context.map((c) => <Item key={c} id={c} ctx={ctx} />)}</ul> : null}
           {support.length ? <ul>{support.map((c) => <Item key={c} id={c} ctx={ctx} />)}</ul> : null}
         </div>
       ) : null}
@@ -43,7 +42,7 @@ function Item({ id, ctx }: { id: string; ctx: Ctx }) {
 function TreeView({ data, view, selected, base, said }: Props & { selected: string | null; base: string; said: string }) {
   const ctx: Ctx = { els: new Map(data.elements.map((e) => [e.id, e])), data, view, selected, base };
   return (
-    <section className="tree" aria-label={labels.outline[view]}>
+    <section className="tree" aria-label={copy[`argview.outline.${view}`].text}>
       <p role="status" aria-live="polite" className="vh">{said}</p>
       <ul>
         <Item id={rootId(data.elements)} ctx={ctx} />
