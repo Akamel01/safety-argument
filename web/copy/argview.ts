@@ -14,6 +14,8 @@ export const argview = {
   "argview.panel.assumptions": { text: "Assumptions" },
   "argview.panel.justifications": { text: "Justifications" },
   "argview.panel.nomiles": { text: "No further miles are needed: this claim is supported." },
+  "argview.jump": { text: "Go to claim details" },
+  "argview.back": { text: "Back to the tree" },
   "argview.type.gsn.claim": { text: "Claim" },
   "argview.type.gsn.strategy": { text: "Strategy" },
   "argview.type.gsn.evidence": { text: "Evidence" },

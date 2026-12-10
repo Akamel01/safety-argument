@@ -5,6 +5,9 @@ import type { Element } from "@/lib/snapshot.types";
 import { BRANCHES, CITIES, CLAIMS, OUTCOMES, RUN_ID, SOURCES } from "./prototype";
 
 const run = (value: number) => ({ value, run_id: RUN_ID });
+// the two placeholder sources, in the shape the real snapshot gives a leaf's inputs
+const src = SOURCES.slice(0, 2).map((x) => ({ cite: x.cite, locator: x.locator, url: `https://example.org/fixture/${x.id}` }));
+const sourced = (value: number, i: number) => ({ value, source: src[i] });
 const SPREADS = [0, 0.2, 0.4];
 const LONG =
   "Rate ratio below one for rider-only service in Los Angeles, serious injury or worse, judged against every benchmark spread in the set with the benchmark's own uncertainty carried through, so that a thin observed record cannot pass on the strength of the central benchmark alone.";
@@ -48,12 +51,11 @@ CLAIMS.forEach((c, i) => {
   const ci = Math.floor(i / OUTCOMES.length);
   claims[c.id] = {
     status: c.status === "supported" ? "supported" : "unsupported",
-    evidence: ["src-a", "src-b"],
     leaf: {
-      events: run(c.events),
-      miles: run(1),
+      events: sourced(c.events, 0),
+      miles: sourced(1, 0),
       observed: run(Number(c.observed)),
-      benchmark: run(Number(c.benchmark)),
+      benchmark: sourced(Number(c.benchmark), 1),
       results: Object.fromEntries(
         c.results.map((r, k) => {
           const p = Number(r.p);

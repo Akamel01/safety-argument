@@ -37,7 +37,7 @@ export function buildHomeModel(snap: Snapshot, linkRows = true): HomeModel {
     return below.length ? below.flatMap(leaves) : e.type === "claim" ? [e] : [];
   };
   const hasRun = snap.meta.run_id !== null;
-  const status = (e: Element): ClaimStatus => (!hasRun && !isUndeveloped(e, snap.elements) ? "no-run" : statusOf(e, snap.claims, snap.elements));
+  const status = (e: Element): ClaimStatus => statusOf(e, snap.claims, snap.elements, snap.meta.run_id);
 
   const branches: HomeBranch[] = claimsBelow(strategy ?? root).map((el) => {
     const developed = !isUndeveloped(el, snap.elements);
@@ -73,7 +73,7 @@ function rowOf(el: Element, snap: Snapshot): HomeRow {
   if (!leaf?.results) return { id: el.id, status: "error" }; // no results: no numbers and no status, never a guess
   return {
     id: el.id,
-    status: statusOf(el, snap.claims, snap.elements),
+    status: statusOf(el, snap.claims, snap.elements, snap.meta.run_id),
     events: fmt.int(leaf.events.value),
     observed: fmt.rate(leaf.observed.value),
     benchmark: fmt.rate(leaf.benchmark.value),

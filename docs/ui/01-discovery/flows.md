@@ -7,8 +7,8 @@ Goal: "Show me how you argue the fleet's collision risk is acceptably low, and w
 Optimal steps: 6.
 1. J-1.1 Open the home page. Screen: home.
 2. J-1.2 Choose Argument in the navigation. Screen: argument-gsn.
-3. J-1.3 Open the developed branch (in-service) in the tree; undeveloped branches are visibly marked. Screen: argument-gsn.
-4. J-1.4 Select one city and outcome claim. Screen: claim.
+3. J-1.3 Open the developed branch (in-service) in the tree; undeveloped branches are visibly marked. Screen: argument-gsn. (As built, the tree opens every branch by default, so this step needs no click.)
+4. J-1.4 Select one city and outcome claim. Screen: claim. (As built: select the claim in the tree, then Open claim page in the detail panel.)
 5. J-1.5 Read its acceptance criterion, evidence with source links, and results per spread. Screen: claim.
 6. J-1.6 Read the claim's defeaters and follow the link to the residual doubts for its branch. Screen: claim.
 Alternates: J-1.A1 from a claim, open Methodology (model, priors, acceptance rule, spread set). Screen: methodology. J-1.A2 open Sources to check a primary URL. Screen: sources.
