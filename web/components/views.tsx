@@ -3,48 +3,14 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { DISCLAIMER } from "@/lib/copy";
 import {
   BRANCHES, CLAIMS, DRAFT, MN, NEW_RUN, RUNS, SOURCES, STANDARDS, THRESHOLDS, RUN_ID, claimById,
 } from "@/lib/fixtures/prototype";
-import { RESULTS_TEXT, TOP_TEXT, Tree } from "./Tree";
+import { Extreme } from "./Extreme";
+import { Tree } from "./Tree";
 import { Fx, LivingMarkStatus, Notice, Section, SourceLink, StatusBadge } from "./ui";
 
 export type ViewProps = { param?: string; extreme: boolean };
-
-const LONG = "Extreme-content sample: a very long city name, Santa-Clarita-del-Valle-de-las-Montanas-Grandes, 123456789 rider-only miles, https://example.org/a-very-long-source-url/".repeat(2);
-const Extreme = ({ on }: { on: boolean }) => (on ? <p className="long" data-testid="extreme">{LONG}</p> : null);
-
-export function HomeView({ extreme }: ViewProps) {
-  return (
-    <div className="layout">
-      <div className="lead">
-        <h1>Safety argument for an illustrative robotaxi fleet</h1>
-        <p className="what">A machine-readable safety case in GSN v3 with a CAE view. One branch is developed with evidence from public data. The others are deliberately undeveloped.</p>
-        <div className="res">
-          <p>
-            {TOP_TEXT} <Fx />
-          </p>
-          <p>
-            {RESULTS_TEXT} <Fx />
-          </p>
-        </div>
-        <p className="illus">{DISCLAIMER}</p>
-        <Link className="cta" href="/argument/">Open the argument</Link>
-        <p className="runid">Published run {RUN_ID} <Fx /></p>
-        <Extreme on={extreme} />
-      </div>
-      <section className="tree" aria-labelledby="t">
-        <h2 id="t">Argument outline</h2>
-        <p className="hint">Top claim, one strategy, four branches. Only one branch is developed.</p>
-        <Tree rows defaultOpen />
-        <p className="foot">
-          Per million miles. Counts, miles and benchmarks are fixture (placeholder) values; no real source is cited.
-        </p>
-      </section>
-    </div>
-  );
-}
 
 function ViewSwitch({ current }: { current: "gsn" | "cae" }) {
   const claim = useSearchParams().get("claim");
@@ -325,7 +291,6 @@ export function AuthCallbackView() {
 }
 
 export const VIEWS: Record<string, (p: ViewProps) => ReactNode> = {
-  home: HomeView,
   "argument-gsn": (p) => <ArgumentView variant="gsn" extreme={p.extreme} />,
   "argument-cae": (p) => <ArgumentView variant="cae" extreme={p.extreme} />,
   claim: ClaimView,

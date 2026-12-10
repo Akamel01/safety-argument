@@ -75,7 +75,7 @@ for (const [screen, state, spec] of rows) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     } else if (copy) {
       // the state shows its own copy, with the status or alert role where it has one
-      await expect(root.getByText(copy.text, { exact: true }).first()).toBeVisible();
+      await expect(root.getByText(copy.text).first()).toBeVisible(); // not exact: a Notice prefixes its kind in visually hidden words
       if (copy.kind === "status") await expect(root.getByRole("status").filter({ hasText: copy.text })).toBeVisible();
       if (copy.kind === "error") await expect(root.getByRole("alert").filter({ hasText: copy.text })).toBeVisible();
     } else {

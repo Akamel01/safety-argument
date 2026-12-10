@@ -24,13 +24,14 @@ const text = (key: keyof typeof copy) => copy[key].text;
 // the facts a snapshot gives the home screen, worked out again from first principles
 function facts(s: Snap) {
   const els = new Map(s.elements.map((e) => [e.id, e]));
+  const get = (id: string): El => els.get(id) ?? { id, type: "claim", undeveloped: false }; // the empty fixture names claims it does not carry
   const child = new Set(s.elements.flatMap((e) => e.supportedBy ?? []));
   const root = s.elements.find((e) => !child.has(e.id))!;
-  const strategy = els.get(root.supportedBy![0])!;
-  const branches = strategy.supportedBy!.map((id) => els.get(id)!);
-  const undev = (e: El): boolean => e.undeveloped || ((e.supportedBy ?? []).length > 0 && e.supportedBy!.every((c) => undev(els.get(c)!)));
+  const strategy = get(root.supportedBy![0]);
+  const branches = strategy.supportedBy!.map(get);
+  const undev = (e: El): boolean => e.undeveloped || ((e.supportedBy ?? []).length > 0 && e.supportedBy!.every((c) => undev(get(c))));
   const leaves = (e: El): El[] => {
-    const kids = (e.supportedBy ?? []).map((c) => els.get(c)!).flatMap((k) => (k.type === "strategy" ? (k.supportedBy ?? []).map((c) => els.get(c)!) : [k]));
+    const kids = (e.supportedBy ?? []).map(get).flatMap((k) => (k.type === "strategy" ? (k.supportedBy ?? []).map(get) : [k]));
     const claims = kids.filter((k) => k.type === "claim");
     return claims.length ? claims.flatMap(leaves) : e.type === "claim" ? [e] : [];
   };
@@ -96,6 +97,7 @@ test("home.ideal: numbers come from the snapshot, the run id is shown, the outli
   // the developed branch is open: one DataRow per claim, each linking to its claim page
   const rows = outline.locator(".drow");
   await expect(rows).toHaveCount(F.rows.length);
+  for (const id of ids) await expect(outline.locator(`[data-claim-id="${id}"]`)).toHaveAttribute("href", `/argument/?claim=${id}`);
   for (const r of F.rows) await expect(outline.getByRole("link", { name: r.id, exact: true })).toHaveAttribute("href", `/claims/${r.id}/`);
   await expect(page.locator(".fx")).toHaveCount(0);
   await expect(main(page).getByText(text("data.unavailable"))).toHaveCount(0);
@@ -108,7 +110,7 @@ test("home.empty: structure without results, no numbers, Open the argument remai
   const e = facts(EMPTY);
   await go(page, "empty");
   await expect(cell(page, "empty")).toBeVisible();
-  await expect(main(page).getByText(text("home.empty"), { exact: true })).toBeVisible();
+  await expect(main(page).getByText(text("home.empty"))).toBeVisible();
   await expect(main(page).getByText(/Developed branch:/)).toHaveCount(0);
   await expect(main(page).getByText(/Published run/)).toHaveCount(0);
   await expect(main(page).getByRole("link", { name: text("home.cta"), exact: true }).first()).toBeVisible();
@@ -132,11 +134,11 @@ test("home.error-network: ErrorState with Reload, the nav stays usable", async (
   await expect(page.getByRole("navigation", { name: "Main", exact: true }).or(page.getByRole("navigation", { name: "Main (phone)", exact: true })).first()).toBeVisible();
 });
 
-test("home.signed-out: the normal render, no cookie, no sign-in prompt, no request beyond the site's own files", async ({ page, context }) => {
+test("home.signed-out: the normal render, no cookie, no sign-in prompt, no request beyond the site's own files", async ({ page, context, baseURL }) => {
   const calls: string[] = [];
   page.on("request", (r) => {
     const u = new URL(r.url());
-    if (u.origin !== new URL(page.url() === "about:blank" ? "http://localhost" : page.url()).origin || u.pathname.startsWith("/api")) calls.push(r.url());
+    if (u.origin !== new URL(baseURL!).origin || u.pathname.startsWith("/api")) calls.push(r.url());
   });
   await go(page);
   await expect(cell(page, "ideal")).toBeVisible();
@@ -151,7 +153,7 @@ test("home.partial: a claim without results reads Not available in this run, and
   expect(p.missing).toBeGreaterThan(0);
   await go(page, "partial");
   const root = cell(page, "partial");
-  await expect(root.getByText(text("state.home.partial"), { exact: true })).toBeVisible();
+  await expect(root.getByText(text("state.home.partial"))).toBeVisible();
   await expect(root.getByText(p.resultsLine, { exact: true })).toBeVisible();
   await expect(root.locator(".drow").filter({ hasText: text("data.unavailable") })).toHaveCount(p.missing);
   await expect(root.locator(".drow").filter({ hasNotText: text("data.unavailable") })).toHaveCount(p.rows.length - p.missing);

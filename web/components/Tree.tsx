@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BRANCHES, CITIES, CLAIMS, COUNTS, OUTCOMES } from "@/lib/fixtures/prototype";
+import { BRANCHES, CITIES, CLAIMS, OUTCOMES } from "@/lib/fixtures/prototype";
 import { Fx, StatusBadge } from "./ui";
 
 type Variant = "gsn" | "cae";
@@ -136,5 +136,3 @@ export function Tree({ variant = "gsn", rows = false, defaultOpen = false }: { v
   );
 }
 
-export const TOP_TEXT = `Top claim: Unsupported. ${COUNTS.undeveloped} of ${COUNTS.branches} branches are deliberately undeveloped.`;
-export const RESULTS_TEXT = `Developed branch: ${COUNTS.supported} of ${COUNTS.claims} claims supported; ${COUNTS.unsupported} unsupported; ${COUNTS.defeated} defeated.`;

@@ -14,3 +14,12 @@ export function loadSnapshot(path = join(process.cwd(), "data/snapshot.json")): 
   }
   return data as Snapshot;
 }
+
+// T077: the snapshots the home screen may show. The ideal one is the assembled web/data/snapshot.json. The empty and partial
+// fixtures load only when the build sets NEXT_PUBLIC_STATE_SWITCH=1 (the prototype ?state= switch); a plain build never reads them.
+export function loadStateSnapshots(): { ideal: Snapshot; empty?: Snapshot; partial?: Snapshot } {
+  const ideal = loadSnapshot();
+  if (process.env.NEXT_PUBLIC_STATE_SWITCH !== "1") return { ideal };
+  const fixture = (name: string) => loadSnapshot(join(process.cwd(), "../tests/fixtures", name));
+  return { ideal, empty: fixture("snapshot.empty.json"), partial: fixture("snapshot.partial.json") };
+}
