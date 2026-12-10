@@ -280,6 +280,10 @@
               "mcse": {"type": "number", "minimum": 0},
               "ess_i": {"type": "number", "exclusiveMinimum": 0},
               "n_lt1": {"type": "integer", "minimum": 0},
+              "status": {
+                "description": "This spread's status (ADR 0009 as amended), decided by `assemble`; the viewer never derives it. Optional in the schema until the fixtures carry it; `assemble` always emits it.",
+                "enum": ["supported", "unsupported", "defeated", "too close to call"]
+              },
               "run_id": {"type": "string", "minLength": 1}
             }
           }

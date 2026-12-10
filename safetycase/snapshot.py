@@ -1,10 +1,15 @@
-"""Snapshot assembly (T004, T070, T072). Statuses, causes and miles needed are in; ticket 15 adds the rest."""
+"""Snapshot assembly (T004, T070, T072, T074): case, defeaters, inputs and one run in, one snapshot out (ADR 0011).
+
+branches, ledger, coverage, odd and standards stay empty containers until their tickets land."""
 import json
+import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
 from safetycase.case import loader
 from safetycase.case import status as claim_status
 from safetycase.inputs import loader as inputs_loader
+from safetycase.inputs import sgo
 from safetycase.model import miles
 
 # gsn2x prefix order matters: CG and CSn before G and C, Sn before S (research/09)
@@ -24,16 +29,21 @@ def as_list(v):  # case.yaml allows a bare id or a list; the schema wants a list
     return [] if v is None else [v] if isinstance(v, str) else list(v)
 
 
+def _src(source):
+    return {f: source[f] for f in ("cite", "locator", "url")}
+
+
 def _sourced(node):
-    return {"value": node["value"], "source": {f: node["source"][f] for f in ("cite", "locator", "url")}}
+    return {"value": node["value"], "source": _src(node["source"])}
 
 
-def add_miles_needed(claims, rate_ratio, inputs, results):
-    """FR-017: a rate-ratio claim with a failing spread gets a `leaf` with exactly one of `not_attainable` or
-    `miles_needed`. A claim unsupported only by an open defeater has no failing spread, so it gets none."""
+def add_leaves(claims, rate_ratio, inputs, results):
+    """FR-014, FR-017, FR-030: every rate-ratio claim gets a `leaf`: sourced counts, miles and benchmark, the
+    observed rate, and per-spread results with their status. A claim with a failing spread also gets exactly one
+    of `not_attainable` or `miles_needed`; a claim unsupported only by an open defeater has no failing spread."""
     params, run_id = results["params"], results["run_id"]
     for cid, claim in claims.items():
-        if cid not in rate_ratio or not any("spread" in c for c in claim.get("causes", [])):
+        if cid not in rate_ratio:
             continue
         city, outcome = rate_ratio[cid]["city"], rate_ratio[cid]["outcome"]
         try:
@@ -42,23 +52,82 @@ def add_miles_needed(claims, rate_ratio, inputs, results):
         except KeyError:
             raise ValueError(f"{cid}: inputs have no cities.{city}.outcomes.{outcome}") from None
         k, m, b = o["fleet_count"]["value"], c["miles_m"]["value"], o["benchmark_kusano"]["value"]
-        reason, extra = miles.miles_needed(k, m, b, max(params["spreads"]), params["threshold"])
-        claim["leaf"] = {
+        cells = results.get("claims", {}).get(f"{city}.{outcome}", {})
+        spreads = [f"{s:g}" for s in params["spreads"] if f"{s:g}" in cells]  # absent only for an undeveloped claim
+        claim["leaf"] = leaf = {
             "events": _sourced(o["fleet_count"]),
             "miles": _sourced(c["miles_m"]),
             "benchmark": _sourced(o["benchmark_kusano"]),
             "observed": {"value": k / m, "run_id": run_id},
-            **({"not_attainable": reason} if reason else {"miles_needed": {"value": extra, "run_id": run_id}}),
         }
-        if extra == 0.0:  # the closed form is met but the hierarchical run is not: a bare 0 would mislead
-            claim["leaf"]["miles_note"] = miles.MET_AT_ZERO
+        if spreads:
+            leaf["results"] = {
+                s: {"median": cells[s]["median"], "interval": cells[s]["ci95"], "p_lt1": cells[s]["p_lt1"],
+                    "p_gt1": cells[s]["p_gt1"], "mcse": cells[s]["mcse"], "ess_i": cells[s]["ess_i"],
+                    "n_lt1": cells[s]["n_lt1"], "status": claim_status.spread_status(cells[s], params["threshold"]),
+                    "run_id": run_id}
+                for s in spreads}
+        if any("spread" in x for x in claim.get("causes", [])):
+            reason, extra = miles.miles_needed(k, m, b, max(params["spreads"]), params["threshold"])
+            leaf.update({"not_attainable": reason} if reason else {"miles_needed": {"value": extra, "run_id": run_id}})
+            if extra == 0.0:  # the closed form is met but the hierarchical run is not: a bare 0 would mislead
+                leaf["miles_note"] = miles.MET_AT_ZERO
 
 
-def assemble(case_path, results_path, inputs_path=None):
+def vru(inputs):
+    """FR-018, FR-062: per-city fleet VRU share from the SGO fixture; the hub's all-locations VRU counts, summed over
+    pedestrians, cyclists and motorcyclists (disjoint groups on one hub page, so one source)."""
+    section = sgo.vru_section(inputs, inputs["sgo_fixture"]["value"]["path"])
+    cities = {}
+    for name, c in section["per_city"].items():
+        src = _src(c["source"])
+        cities[name] = {"fleet_vru_share": {"value": c["share"], "source": src},
+                        "vru_crashes": {"value": c["vru"], "source": src},
+                        "all_crashes": {"value": c["incidents"], "source": src}}
+    hub = {}
+    for key, field in (("human_benchmark", "benchmark"), ("fleet", "fleet")):
+        nodes = [v[field] for v in section["all_locations"].values()]
+        if any(n["source"] != nodes[0]["source"] for n in nodes):
+            raise ValueError(f"vru_hub.*.{field}: the groups cite different sources; cannot sum them under one")
+        hub[key] = {"value": sum(n["value"] for n in nodes), "source": _src(nodes[0]["source"])}
+    return {"cities": cities, "hub": hub}
+
+
+def sources_of(node):
+    """Every distinct {cite, locator, url} under `node`, in first-seen order. `secondary` is for paywalled standards
+    not read in full; no input source is one."""
+    seen = {}
+
+    def walk(n):
+        if isinstance(n, dict):
+            if set(n) == {"cite", "locator", "url"}:
+                seen.setdefault(tuple(n.values()), {**n, "secondary": False})
+            else:
+                for v in n.values():
+                    walk(v)
+        elif isinstance(n, list):
+            for v in n:
+                walk(v)
+
+    walk(node)
+    return list(seen.values())
+
+
+def _release():
+    try:
+        out = subprocess.run(["git", "describe", "--tags", "--abbrev=0"], capture_output=True, text=True, check=True)
+        return out.stdout.strip() or "unreleased"
+    except (OSError, subprocess.CalledProcessError):
+        return "unreleased"  # FR-056: no release tag exists yet
+
+
+def assemble(case_path, results_path, inputs_path, release=None):
     case, defeaters = loader.load(case_path)
     results = json.loads(Path(results_path).read_text())
     if (status := results.get("status", "ok")) != "ok":  # FR-059: nothing is derived from a failed run
         raise ValueError(f"{results_path}: run {results.get('run_id')} is '{status}'; refusing to assemble")
+    if not isinstance(results.get("run_id"), str) or not results["run_id"]:  # FR-012: every output carries a run_id
+        raise ValueError(f"{results_path}: results have no run_id")
     elements = [
         {
             "id": i,
@@ -73,18 +142,25 @@ def assemble(case_path, results_path, inputs_path=None):
     ]
     rate_ratio = {i: e["x-rate-ratio"] for i, e in case.items() if "x-rate-ratio" in e}
     claims = claim_status.compute(elements, rate_ratio, defeaters, results)
-    if inputs_path:  # miles needed reads the sourced counts, miles and benchmarks (ticket 15 wires the default)
-        add_miles_needed(claims, rate_ratio, inputs_loader.load(inputs_path), results)
+    inputs = inputs_loader.load(inputs_path)  # raises, naming the path, on a value without a source (FR-012)
+    add_leaves(claims, rate_ratio, inputs, results)
+    section = vru(inputs)
     return {
-        "meta": {"schema_version": SCHEMA_VERSION, "run_id": results["run_id"], "params": results.get("params", {})},
+        "meta": {
+            "schema_version": SCHEMA_VERSION, "run_id": results["run_id"], "release": release or _release(),
+            **({"commit_sha": results["commit_sha"]} if "commit_sha" in results else {}),
+            "built_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "sources": sources_of([claims, section]),
+            "params": results.get("params", {}),
+        },
         "elements": elements,
         "claims": claims,
-        "branches": {}, "ledger": [], "coverage": {}, "odd": {}, "vru": {}, "standards": {},
+        "branches": {}, "ledger": [], "coverage": {}, "odd": {}, "vru": section, "standards": {},
     }
 
 
-def write(case_path, results_path, out_path, inputs_path=None):
-    snap = assemble(case_path, results_path, inputs_path)  # raises before any write
+def write(case_path, results_path, out_path, inputs_path, release=None):
+    snap = assemble(case_path, results_path, inputs_path, release)  # raises before any write
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(snap, indent=2, sort_keys=True) + "\n")

@@ -8,17 +8,23 @@ TOO_CLOSE = "too close to call at this run size"
 RANK = {"supported": 0, "unsupported": 1, "defeated": 2}
 
 
+def spread_status(cell, threshold):
+    """One spread's status: supported, defeated, unsupported, or "too close to call" (ADR 0009 as amended).
+    "Too close" is an unsupported spread whose P(RR<1) or P(RR>1) is within 2 x MCSE of the threshold."""
+    m = 2 * cell["mcse"]
+    if cell["p_gt1"] - m >= threshold:
+        return "defeated"
+    if cell["p_lt1"] - m >= threshold:
+        return "supported"
+    close = abs(cell["p_lt1"] - threshold) < m or abs(cell["p_gt1"] - threshold) < m
+    return "too close to call" if close else "unsupported"
+
+
 def _rate_ratio(cells, spreads, threshold):
     """(defeated, failing spreads, too close) for one rate-ratio claim; cells are keyed by f"{spread:g}"."""
-    defeated, failing, close = False, [], False
-    for s in spreads:
-        c = cells[f"{s:g}"]
-        m = 2 * c["mcse"]
-        defeated |= c["p_gt1"] - m >= threshold
-        if c["p_lt1"] - m < threshold:
-            failing.append(s)
-        close |= abs(c["p_lt1"] - threshold) < m or abs(c["p_gt1"] - threshold) < m
-    return defeated, failing, close
+    by_spread = {s: spread_status(cells[f"{s:g}"], threshold) for s in spreads}
+    return ("defeated" in by_spread.values(), [s for s, st in by_spread.items() if st != "supported"],
+            "too close to call" in by_spread.values())
 
 
 def compute(elements, rate_ratio, defeaters, results):

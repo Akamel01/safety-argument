@@ -86,6 +86,7 @@ export type Leaf = {
   "mcse": number;
   "ess_i": number;
   "n_lt1": number;
+  "status"?: "supported" | "unsupported" | "defeated" | "too close to call";
   "run_id": string;
 };
 };
