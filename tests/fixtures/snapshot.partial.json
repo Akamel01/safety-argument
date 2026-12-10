@@ -1,0 +1,1126 @@
+{
+  "meta": {
+    "schema_version": "1",
+    "run_id": "fixture-0001",
+    "release": "fixture-release",
+    "commit_sha": "0000000000000000000000000000000000000000",
+    "built_at": "2026-01-01T00:00:00Z",
+    "sources": [
+      {
+        "cite": "Fixture source (test data only)",
+        "locator": "n/a",
+        "url": "https://example.invalid/fixture",
+        "secondary": false
+      },
+      {
+        "cite": "Fixture source (test data only)",
+        "locator": "table 4",
+        "url": "https://example.invalid/fixture",
+        "secondary": true
+      }
+    ],
+    "params": {
+      "ref": "release",
+      "threshold": 0.95,
+      "spreads": [
+        0,
+        0.2,
+        0.4
+      ],
+      "mu_sd": 1,
+      "tau_scale": 0.5,
+      "seed": 1
+    }
+  },
+  "elements": [
+    {
+      "id": "G-top",
+      "type": "claim",
+      "text": "Fixture top claim.",
+      "undeveloped": false,
+      "supportedBy": [
+        "S-top"
+      ],
+      "inContextOf": [
+        "C-scope"
+      ]
+    },
+    {
+      "id": "S-top",
+      "type": "strategy",
+      "text": "Argue over branches.",
+      "undeveloped": false,
+      "supportedBy": [
+        "G-collision",
+        "G-monitor"
+      ],
+      "x-cae-block": "decomposition",
+      "x-std": [
+        {
+          "standard": "ul4600",
+          "clause": "16.2",
+          "title": "Metric definition",
+          "relation": "partial",
+          "level": "TOC"
+        }
+      ]
+    },
+    {
+      "id": "G-collision",
+      "type": "claim",
+      "text": "Collision-rate branch.",
+      "undeveloped": false,
+      "supportedBy": [
+        "S-cells"
+      ]
+    },
+    {
+      "id": "S-cells",
+      "type": "strategy",
+      "text": "Argue per city and outcome.",
+      "undeveloped": false,
+      "x-cae-block": "calculation",
+      "supportedBy": [
+        "G-rr-1",
+        "G-rr-2",
+        "G-rr-3",
+        "G-rr-4",
+        "G-rr-5",
+        "G-rr-6",
+        "G-rr-7",
+        "G-rr-8",
+        "G-rr-9"
+      ]
+    },
+    {
+      "id": "G-monitor",
+      "type": "claim",
+      "text": "Monitoring branch, undeveloped.",
+      "undeveloped": true,
+      "x-std": [
+        {
+          "standard": "ul4600",
+          "clause": "16.2",
+          "title": "Metric definition",
+          "relation": "gap",
+          "level": "TOC"
+        }
+      ]
+    },
+    {
+      "id": "C-scope",
+      "type": "context",
+      "text": "Illustrative fixture scope.",
+      "undeveloped": false,
+      "x-spi": "lagging"
+    },
+    {
+      "id": "Sn-ev",
+      "type": "evidence",
+      "text": "Fixture evidence.",
+      "undeveloped": false,
+      "x-odd": {
+        "city": "Phoenix"
+      }
+    },
+    {
+      "id": "G-rr-1",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "any-injury"
+      }
+    },
+    {
+      "id": "G-rr-2",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "airbag deployment"
+      }
+    },
+    {
+      "id": "G-rr-3",
+      "type": "claim",
+      "text": "RR below 1: Phoenix, serious injury or worse.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Phoenix",
+        "outcome": "serious injury or worse"
+      }
+    },
+    {
+      "id": "G-rr-4",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "any-injury"
+      }
+    },
+    {
+      "id": "G-rr-5",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "airbag deployment"
+      }
+    },
+    {
+      "id": "G-rr-6",
+      "type": "claim",
+      "text": "RR below 1: San Francisco, serious injury or worse.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "San Francisco",
+        "outcome": "serious injury or worse"
+      }
+    },
+    {
+      "id": "G-rr-7",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, any-injury.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "any-injury"
+      }
+    },
+    {
+      "id": "G-rr-8",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, airbag deployment.",
+      "undeveloped": false,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "airbag deployment"
+      }
+    },
+    {
+      "id": "G-rr-9",
+      "type": "claim",
+      "text": "RR below 1: Los Angeles, serious injury or worse.",
+      "undeveloped": true,
+      "x-rate-ratio": {
+        "city": "Los Angeles",
+        "outcome": "serious injury or worse"
+      }
+    }
+  ],
+  "claims": {
+    "G-top": {
+      "status": "unsupported",
+      "causes": [
+        {
+          "defeater": "D-open"
+        }
+      ],
+      "context": [
+        "C-scope"
+      ]
+    },
+    "G-collision": {
+      "status": "unsupported",
+      "causes": [
+        {
+          "spread": 0.4
+        }
+      ]
+    },
+    "G-monitor": {
+      "status": "unsupported"
+    },
+    "G-rr-1": {
+      "status": "supported",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 10,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 1.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 6.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "results": {
+          "0": {
+            "median": 0.7,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.99,
+            "p_gt1": 0.001,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.2": {
+            "median": 0.72,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.99,
+            "p_gt1": 0.001,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.4": {
+            "median": 0.74,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.99,
+            "p_gt1": 0.001,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          }
+        }
+      }
+    },
+    "G-rr-2": {
+      "status": "supported",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 11,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 2.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 7.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        }
+      }
+    },
+    "G-rr-3": {
+      "status": "supported",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 12,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 3.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 8.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "results": {
+          "0": {
+            "median": 0.7999999999999999,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.97,
+            "p_gt1": 0.003,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.2": {
+            "median": 0.82,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.97,
+            "p_gt1": 0.003,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.4": {
+            "median": 0.84,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.97,
+            "p_gt1": 0.003,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          }
+        }
+      }
+    },
+    "G-rr-4": {
+      "status": "unsupported",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 13,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 4.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 9.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "results": {
+          "0": {
+            "median": 0.85,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.8,
+            "p_gt1": 0.05,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.2": {
+            "median": 0.87,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.8,
+            "p_gt1": 0.05,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.4": {
+            "median": 0.89,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.8,
+            "p_gt1": 0.05,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          }
+        },
+        "miles_needed": {
+          "value": 120.0,
+          "run_id": "fixture-0001"
+        }
+      },
+      "causes": [
+        {
+          "spread": 0.4
+        },
+        {
+          "defeater": "D-open"
+        }
+      ]
+    },
+    "G-rr-5": {
+      "status": "unsupported",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 14,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 5.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 10.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "results": {
+          "0": {
+            "median": 0.8999999999999999,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.951,
+            "p_gt1": 0.01,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.2": {
+            "median": 0.9199999999999999,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.951,
+            "p_gt1": 0.01,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.4": {
+            "median": 0.94,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.951,
+            "p_gt1": 0.01,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          }
+        }
+      },
+      "label": "too close to call at this run size",
+      "causes": [
+        {
+          "spread": 0.2
+        }
+      ]
+    },
+    "G-rr-6": {
+      "status": "defeated",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 15,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 6.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 11.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "results": {
+          "0": {
+            "median": 0.95,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.02,
+            "p_gt1": 0.98,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.2": {
+            "median": 0.97,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.02,
+            "p_gt1": 0.98,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.4": {
+            "median": 0.99,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.02,
+            "p_gt1": 0.98,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          }
+        }
+      }
+    },
+    "G-rr-7": {
+      "status": "unsupported",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 16,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 7.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 12.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "results": {
+          "0": {
+            "median": 1.0,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.6,
+            "p_gt1": 0.2,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.2": {
+            "median": 1.02,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.6,
+            "p_gt1": 0.2,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.4": {
+            "median": 1.04,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.6,
+            "p_gt1": 0.2,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          }
+        },
+        "not_attainable": "not attainable at the current rate"
+      }
+    },
+    "G-rr-8": {
+      "status": "unsupported",
+      "context": [
+        "C-scope"
+      ],
+      "evidence": [
+        "Sn-ev"
+      ],
+      "leaf": {
+        "events": {
+          "value": 17,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 8.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 13.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "results": {
+          "0": {
+            "median": 1.05,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.55,
+            "p_gt1": 0.3,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.2": {
+            "median": 1.07,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.55,
+            "p_gt1": 0.3,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          },
+          "0.4": {
+            "median": 1.09,
+            "interval": [
+              0.5,
+              1.1
+            ],
+            "p_lt1": 0.55,
+            "p_gt1": 0.3,
+            "mcse": 0.004,
+            "run_id": "fixture-0001"
+          }
+        },
+        "not_attainable": "not attainable: benchmark uncertainty dominates"
+      }
+    },
+    "G-rr-9": {
+      "status": "unsupported",
+      "leaf": {
+        "events": {
+          "value": 18,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "miles": {
+          "value": 9.5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "observed": {
+          "value": 14.0,
+          "run_id": "fixture-0001"
+        },
+        "benchmark": {
+          "value": 8.0,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        }
+      }
+    }
+  },
+  "branches": {
+    "G-collision": {
+      "m": 1,
+      "n": 3,
+      "open": [
+        "D-open"
+      ],
+      "residual": [
+        "D-res"
+      ],
+      "coverage": 0.333
+    },
+    "G-monitor": {
+      "m": 0,
+      "n": 0,
+      "open": [],
+      "residual": [],
+      "coverage": "n/a",
+      "warning": "no defeaters identified"
+    }
+  },
+  "ledger": [
+    {
+      "id": "D-open",
+      "type": "rebutting",
+      "target": "G-rr-4",
+      "status": "open",
+      "reason": "Fixture open defeater.",
+      "evidence": [
+        "Sn-ev"
+      ]
+    },
+    {
+      "id": "D-res",
+      "type": "undermining",
+      "target": "G-rr-1",
+      "status": "residual",
+      "reason": "Fixture accepted residual.",
+      "x-std": [
+        {
+          "standard": "ul4600",
+          "clause": "16.2",
+          "title": "Metric definition",
+          "relation": "partial",
+          "level": "TOC"
+        }
+      ]
+    },
+    {
+      "id": "D-elim",
+      "type": "undercutting",
+      "target": "S-cells",
+      "status": "eliminated",
+      "reason": "Fixture eliminated defeater."
+    }
+  ],
+  "coverage": {
+    "argument": {
+      "covered": 8,
+      "total": 10,
+      "ratio": 0.8
+    }
+  },
+  "odd": {
+    "dimensions": {
+      "city": [
+        "Phoenix",
+        "San Francisco",
+        "Los Angeles"
+      ]
+    },
+    "sources": {
+      "city": {
+        "cite": "Fixture source (test data only)",
+        "locator": "n/a",
+        "url": "https://example.invalid/fixture"
+      }
+    },
+    "cells": [
+      {
+        "at": {
+          "city": "Phoenix",
+          "road_type": "arterial",
+          "time_of_day": "day",
+          "weather": "clear",
+          "speed_band": "25-35"
+        },
+        "state": "covered"
+      },
+      {
+        "at": {
+          "city": "Los Angeles",
+          "road_type": "freeway",
+          "time_of_day": "night",
+          "weather": "rain",
+          "speed_band": "55+"
+        },
+        "state": "gap"
+      }
+    ]
+  },
+  "vru": {
+    "cities": {
+      "Phoenix": {
+        "fleet_vru_share": {
+          "value": 0.1,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "vru_crashes": {
+          "value": 5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "all_crashes": {
+          "value": 50,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        }
+      },
+      "San Francisco": {
+        "fleet_vru_share": {
+          "value": 0.1,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "vru_crashes": {
+          "value": 5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "all_crashes": {
+          "value": 50,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        }
+      },
+      "Los Angeles": {
+        "fleet_vru_share": {
+          "value": 0.1,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "vru_crashes": {
+          "value": 5,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        },
+        "all_crashes": {
+          "value": 50,
+          "source": {
+            "cite": "Fixture source (test data only)",
+            "locator": "n/a",
+            "url": "https://example.invalid/fixture"
+          }
+        }
+      }
+    },
+    "hub": {
+      "human_benchmark": {
+        "value": 100,
+        "source": {
+          "cite": "Fixture source (test data only)",
+          "locator": "n/a",
+          "url": "https://example.invalid/fixture"
+        }
+      },
+      "fleet": {
+        "value": 40,
+        "source": {
+          "cite": "Fixture source (test data only)",
+          "locator": "n/a",
+          "url": "https://example.invalid/fixture"
+        }
+      }
+    }
+  },
+  "standards": {
+    "catalogue": {
+      "ul4600:16.2": {
+        "standard": "ul4600",
+        "standard_title": "UL 4600",
+        "edition": "Ed. 3",
+        "clause": "16.2",
+        "title": "Metric definition",
+        "source_url": "https://example.invalid/ul4600",
+        "level": "TOC",
+        "edition_note": "Ed. 3 numbering to be confirmed"
+      },
+      "iso21448:7": {
+        "standard": "iso21448",
+        "standard_title": "ISO 21448",
+        "edition": "2022",
+        "clause": "7",
+        "title": "Fixture clause title",
+        "source_url": "https://example.invalid/iso21448",
+        "level": "SECONDARY"
+      }
+    },
+    "refs": [
+      {
+        "element": "S-top",
+        "key": "ul4600:16.2",
+        "relation": "partial",
+        "level": "TOC"
+      },
+      {
+        "element": "G-monitor",
+        "key": "ul4600:16.2",
+        "relation": "gap",
+        "level": "TOC"
+      }
+    ],
+    "matrices": {
+      "ul4600": {
+        "rows": [
+          {
+            "clause": "16.2",
+            "title": "Metric definition",
+            "level": "TOC",
+            "addresses": [],
+            "partial": [
+              "S-top"
+            ],
+            "gap": [
+              "G-monitor"
+            ],
+            "source": null
+          }
+        ]
+      },
+      "iso21448": {
+        "rows": [
+          {
+            "clause": "7",
+            "title": "Fixture clause title",
+            "level": "SECONDARY",
+            "addresses": [],
+            "partial": [],
+            "gap": [],
+            "source": {
+              "cite": "Fixture source (test data only)",
+              "locator": "n/a",
+              "url": "https://example.invalid/fixture"
+            }
+          }
+        ]
+      }
+    },
+    "notice": "illustrative trace, not a conformance assessment"
+  }
+}

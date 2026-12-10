@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "schema_version": "1",
+    "run_id": null,
+    "params": {}
+  },
+  "elements": [
+    {
+      "id": "G-top",
+      "type": "claim",
+      "text": "Fixture top claim.",
+      "undeveloped": false,
+      "supportedBy": [
+        "S-top"
+      ],
+      "inContextOf": [
+        "C-scope"
+      ]
+    },
+    {
+      "id": "S-top",
+      "type": "strategy",
+      "text": "Argue over branches.",
+      "undeveloped": false,
+      "supportedBy": [
+        "G-collision",
+        "G-monitor"
+      ],
+      "x-cae-block": "decomposition",
+      "x-std": [
+        {
+          "standard": "ul4600",
+          "clause": "16.2",
+          "title": "Metric definition",
+          "relation": "partial",
+          "level": "TOC"
+        }
+      ]
+    },
+    {
+      "id": "G-collision",
+      "type": "claim",
+      "text": "Collision-rate branch.",
+      "undeveloped": false,
+      "supportedBy": [
+        "S-cells"
+      ]
+    },
+    {
+      "id": "S-cells",
+      "type": "strategy",
+      "text": "Argue per city and outcome.",
+      "undeveloped": false,
+      "x-cae-block": "calculation",
+      "supportedBy": [
+        "G-rr-1",
+        "G-rr-2",
+        "G-rr-3",
+        "G-rr-4",
+        "G-rr-5",
+        "G-rr-6",
+        "G-rr-7",
+        "G-rr-8",
+        "G-rr-9"
+      ]
+    },
+    {
+      "id": "G-monitor",
+      "type": "claim",
+      "text": "Monitoring branch, undeveloped.",
+      "undeveloped": true,
+      "x-std": [
+        {
+          "standard": "ul4600",
+          "clause": "16.2",
+          "title": "Metric definition",
+          "relation": "gap",
+          "level": "TOC"
+        }
+      ]
+    },
+    {
+      "id": "C-scope",
+      "type": "context",
+      "text": "Illustrative fixture scope.",
+      "undeveloped": false,
+      "x-spi": "lagging"
+    },
+    {
+      "id": "Sn-ev",
+      "type": "evidence",
+      "text": "Fixture evidence.",
+      "undeveloped": false,
+      "x-odd": {
+        "city": "Phoenix"
+      }
+    }
+  ],
+  "claims": {},
+  "branches": {},
+  "ledger": [],
+  "coverage": {},
+  "odd": {},
+  "vru": {},
+  "standards": {}
+}
