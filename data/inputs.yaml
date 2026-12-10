@@ -37,9 +37,12 @@ sources:
     cite: Safety case spec 001, data-model.md, Run parameters (ranges in ADR 0024)
     locator: Run parameters, defaults
     url: https://github.com/Akamel01/safety-argument/blob/main/specs/001-av-safety-case/data-model.md
+  model_spec: &model_spec
+    cite: Safety case docs/model-spec.md, Sampler (default seed, orchestrator default 2026-12-09, owner-editable)
+    locator: Sampler section, "Default seed" line
+    url: https://github.com/Akamel01/safety-argument/blob/main/docs/model-spec.md
 cities:
   phoenix:
-    label: Phoenix
     miles_m: {value: 31.159, source: *kusano_miles}
     outcomes:
       any_injury:
@@ -56,7 +59,6 @@ cities:
         benchmark_kusano: {value: 0.12, source: *kusano_t4}
         benchmark_scanlon_static: {value: 0.10, source: *scanlon_t2}
   san_francisco:
-    label: San Francisco
     miles_m: {value: 18.260, source: *kusano_miles}
     outcomes:
       any_injury:
@@ -73,7 +75,6 @@ cities:
         benchmark_kusano: {value: 0.46, source: *kusano_t4}
         benchmark_scanlon_static: {value: 0.31, source: *scanlon_t2}
   los_angeles:
-    label: Los Angeles
     miles_m: {value: 6.448, source: *kusano_miles}
     outcomes:
       any_injury:
@@ -115,11 +116,12 @@ odd:
   road_type:
     value: [surface streets]
     source: *scanlon_t2
-# The spread set and seed live in the run parameters (data-model.md), not here; no default seed is documented yet.
+# The spread set lives in the run parameters (data-model.md), not here.
 parameters:
   threshold: {value: 0.95, source: *spec_params}
   mu_sd: {value: 1, source: *spec_params}
   tau_scale: {value: 0.5, source: *spec_params}
+  seed: {value: 20261208, source: *model_spec}
 sgo_fixture:
   value:
     path: data/sgo-fixture.csv

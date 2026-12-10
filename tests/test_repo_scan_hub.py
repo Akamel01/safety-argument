@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_scan_flags_hub_header_in_any_extension(tmp_path):
     (tmp_path / "data").mkdir()
-    (tmp_path / "data/export.txt").write_text("Location,Waymo Rider-Only Miles,Benchmark Crash Rate,Injury Count\n1,2,3,4\n")
+    (tmp_path / "data/export.txt").write_text("Place,Waymo Rider-Only Miles,Benchmark Rate,Injury Count\n1,2,3,4\n")
     r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/check_no_hub_csv.py"), str(tmp_path)],
                        capture_output=True, text=True)
     assert r.returncode != 0

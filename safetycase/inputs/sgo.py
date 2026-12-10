@@ -1,35 +1,53 @@
-"""De-duplicate an SGO ADS CSV and emit the snapshot `vru` section (FR-018)."""
+"""De-duplicate an SGO ADS CSV and emit the snapshot `vru` section (FR-018, research/07)."""
 import csv
 from collections import defaultdict
 from pathlib import Path
 
 FLEET = "Waymo LLC"
 REQUIRED = ("Report ID", "Report Version", "Same Incident ID", "Reporting Entity", "City", "State", "Crash With")
+MUST_FILL = ("Report ID", "Report Version", "Same Incident ID", "City", "State", "Crash With")
+# The hub's VRU groups, exactly. Scooter-Skateboard and Non-Motorist: Other are not hub groups.
+VRU = {"Non-Motorist: Pedestrian", "Non-Motorist: Cyclist", "Motorcycle"}
 
 
 def is_vru(crash_with):
-    # Hub VRU groups are pedestrian, cyclist and motorcycle; SGO "Non-Motorist: *" covers the first two (and scooters).
-    return crash_with.startswith("Non-Motorist") or crash_with == "Motorcycle"
+    return crash_with in VRU
 
 
 def read(path):
     lines = [ln for ln in Path(path).read_text().splitlines() if not ln.startswith("#")]
-    rows = list(csv.DictReader(lines))
-    missing = [c for c in REQUIRED if rows and c not in rows[0]]
+    reader = csv.DictReader(lines)
+    missing = [c for c in REQUIRED if c not in (reader.fieldnames or [])]
     if missing:
         raise ValueError(f"{path}: missing SGO columns {missing}")
+    rows = []
+    for n, r in enumerate(reader, 1):
+        for col in MUST_FILL:
+            if not (r.get(col) or "").strip():
+                raise ValueError(f"{path}: row {n}, column {col!r}: blank")
+        try:
+            r["Report Version"] = int(r["Report Version"])
+        except ValueError:
+            raise ValueError(f"{path}: row {n}, column 'Report Version': not a number") from None
+        rows.append(r)
     return rows
 
 
 def dedupe(rows):
-    """Fleet reports only; one row per Same Incident ID, the highest Report Version (first in file on a tie)."""
-    best = {}
+    """Fleet reports only. Pass (a): the highest Report Version per Report ID. Pass (b): one row per Same Incident ID
+    and place, the highest version, a tie going to the lowest Report ID. An incident reported in two places counts
+    in each."""
+    latest = {}
     for r in rows:
-        if r["Reporting Entity"] != FLEET:
-            continue
-        cur = best.get(r["Same Incident ID"])
-        if cur is None or int(r["Report Version"]) > int(cur["Report Version"]):
-            best[r["Same Incident ID"]] = r
+        old = latest.get(r["Report ID"])
+        if r["Reporting Entity"] == FLEET and (old is None or r["Report Version"] > old["Report Version"]):
+            latest[r["Report ID"]] = r
+    best = {}
+    for r in latest.values():
+        key = (r["Same Incident ID"], r["City"], r["State"])
+        cur = best.get(key)
+        if cur is None or (-r["Report Version"], r["Report ID"]) < (-cur["Report Version"], cur["Report ID"]):
+            best[key] = r
     return list(best.values())
 
 
