@@ -1,0 +1,41 @@
+{
+  "$description": "App-level scale tokens the DTCG design set in docs/ui/04-system/tokens/ does not define (that set is protected). build-tokens.mjs reads this file after the design set, so a design token with the same name wins nowhere: names here are new.",
+  "space": {
+    "$type": "dimension",
+    "0-75": { "$value": { "value": 3, "unit": "px" } },
+    "1-25": { "$value": { "value": 5, "unit": "px" } },
+    "1-5": { "$value": { "value": 6, "unit": "px" } },
+    "2-5": { "$value": { "value": 10, "unit": "px" } },
+    "3-5": { "$value": { "value": 14, "unit": "px" } },
+    "6-5": { "$value": { "value": 26, "unit": "px" } },
+    "7": { "$value": { "value": 28, "unit": "px" } }
+  },
+  "border": {
+    "$type": "dimension",
+    "width": { "$value": { "value": 1, "unit": "px" } },
+    "width-thick": { "$value": { "value": 2, "unit": "px" } }
+  },
+  "font": {
+    "$type": "dimension",
+    "size": {
+      "11": { "$value": { "value": 11, "unit": "px" } },
+      "13": { "$value": { "value": 13, "unit": "px" } },
+      "15": { "$value": { "value": 15, "unit": "px" } },
+      "18": { "$value": { "value": 18, "unit": "px" } },
+      "24": { "$value": { "value": 24, "unit": "px" } },
+      "32": { "$value": { "value": 32, "unit": "px" } }
+    },
+    "scale": {
+      "id": { "$value": { "value": 0.875, "unit": "em" } }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "crown": { "$value": { "value": 34, "unit": "px" } },
+    "page-narrow": { "$value": { "value": 896, "unit": "px" } },
+    "form": { "$value": { "value": 416, "unit": "px" } },
+    "node-tag": { "$value": { "value": 54, "unit": "px" } },
+    "skip-hidden": { "$value": { "value": -60, "unit": "px" } },
+    "icon-baseline": { "$value": { "value": -3, "unit": "px" } }
+  }
+}
