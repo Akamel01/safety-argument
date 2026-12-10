@@ -24,7 +24,7 @@ def test_every_defeater_emitted_with_type_target_status_reason(tmp_path):
                  evidence=["Sn-ev"])]
     r, led = ledger(tmp_path, ds)
     assert r.returncode == 0, r.stderr
-    assert led == ds
+    assert [{k: v for k, v in d.items() if k != "x-std"} for d in led] == ds  # x-std is added by the helper
 
 
 def test_empty_reason_exits_nonzero(tmp_path):

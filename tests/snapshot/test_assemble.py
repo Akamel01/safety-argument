@@ -275,7 +275,9 @@ def cell(p_lt1, mcse):
     (cell(0.03125, 0.0078125), "defeated"),  # P(RR>1) = 0.96875
 ])
 def test_spread_status_values_end_to_end(monkeypatch, tmp_path, c, want):  # issue #16, literal expectations
-    case = {"G-top": {"text": "Claim.", "supportedBy": "Sn-ev",
+    std = [{"standard": "gsn3", "clause": "all", "title": "GSN Community Standard", "relation": "addresses",
+            "level": "P"}]  # FR-045: the build wants a reference on every claim
+    case = {"G-top": {"text": "Claim.", "supportedBy": "Sn-ev", "x-std": std,
                       "x-rate-ratio": {"city": "phoenix", "outcome": "any_injury"}}, "Sn-ev": {"text": "Evidence."}}
     res = {"run_id": "spread-0001", "status": "ok",
            "params": {"ref": "release", "threshold": 0.875, "spreads": [0, 0.2, 0.4], "mu_sd": 1, "tau_scale": 0.5,
@@ -291,3 +293,44 @@ def test_spread_status_values_end_to_end(monkeypatch, tmp_path, c, want):  # iss
     snap = json.loads(out.read_text())
     assert list(SCHEMA.iter_errors(snap)) == []
     assert {r["status"] for r in snap["claims"]["G-top"]["leaf"]["results"].values()} == {want}
+
+
+# Issue #72: a release build must not publish hand-made fixture rows, and needs a commit and a non-baseline run.
+def _release_results(tmp_path, **change):
+    res = {**json.loads(BASELINE.read_text()), "run_id": "releaserun01", **change}
+    res = {k: v for k, v in res.items() if v is not None}
+    p = tmp_path / "r.json"
+    p.write_text(json.dumps(res))
+    return p
+
+
+def _assemble(monkeypatch, tmp_path, results, *extra):
+    out = tmp_path / "s.json"
+    code, err = run(monkeypatch, "--results", str(results), "--out", str(out), *extra)
+    return code, err, out
+
+
+def test_release_assemble_has_no_hand_made_rows(monkeypatch, tmp_path):
+    code, err, out = _assemble(monkeypatch, tmp_path, _release_results(tmp_path), "--release", "v1")
+    assert code == 0, err
+    snap = json.loads(out.read_text())
+    assert snap["vru"]["cities"] == {} and snap["vru"]["cities_state"] == "not_available_in_release"
+    assert list(SCHEMA.iter_errors(snap)) == []
+    text = out.read_text()
+    assert "TEST FIXTURE" not in text and "hand-made" not in text and "sgo-fixture" not in text
+    assert snap["vru"]["hub"]["groups"]  # the cited hub counts stay
+
+
+def test_release_assemble_without_commit_sha_exits_non_zero(monkeypatch, tmp_path):
+    code, err, out = _assemble(monkeypatch, tmp_path, _release_results(tmp_path, commit_sha=None), "--release", "v1")
+    assert code != 0 and "commit_sha" in err and not out.exists()
+
+
+def test_release_assemble_refuses_the_baseline_run(monkeypatch, tmp_path):
+    code, err, out = _assemble(monkeypatch, tmp_path, BASELINE, "--release", "v1")
+    assert code != 0 and "baseline" in err and not out.exists()
+
+
+def test_non_release_assemble_keeps_the_fixture_and_labels_it(baseline):
+    assert baseline["vru"]["cities"] and baseline["vru"]["cities_state"] == "test_fixture"
+    assert baseline["vru"]["cities"]["Phoenix, AZ"]["fleet_vru_share"]["source"]["cite"].startswith("TEST FIXTURE")

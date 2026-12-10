@@ -39,6 +39,15 @@ def results(**by_claim):
                        "seed": 1}}
 
 
+STD = [{"standard": "gsn3", "clause": "all", "title": "GSN Community Standard", "relation": "addresses", "level": "P"}]
+
+
+def with_std(case, defeaters):
+    """Give every claim, strategy, SPI and defeater one reference, so a toy case passes the FR-045 build rule."""
+    case = {i: {**e, "x-std": STD} if i.startswith(("G-", "S-")) or "x-spi" in e else e for i, e in case.items()}
+    return case, [{**d, "x-std": STD} for d in defeaters]
+
+
 def leaf_case():
     """A rate-ratio claim as the root, with one evidence element."""
     return {"G-top": {"text": "Rate-ratio claim.", "supportedBy": "Sn-ev", **RR}, "Sn-ev": {"text": "Evidence."}}
@@ -50,6 +59,7 @@ def defeater(target, status="open", type="rebutting", id="D-1"):
 
 def run_assemble(tmp_path, case, res, defeaters=()):
     """Run `safetycase assemble` on the three inputs; return the finished process and the snapshot path."""
+    case, defeaters = with_std(case, defeaters)
     (tmp_path / "case.yaml").write_text(yaml.safe_dump(case))
     (tmp_path / "defeaters.yaml").write_text(yaml.safe_dump(list(defeaters)))
     (tmp_path / "results.json").write_text(json.dumps(res))
