@@ -152,7 +152,7 @@ test("sources.extreme-content: long titles and URLs wrap with break-all on the U
   const root = cell(page, "extreme-content");
   await expect(root.getByTestId("extreme")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll at 320").toBe(true);
-  expect(await rows(page).first().locator("a.lnk").first().evaluate((a) => getComputedStyle(a).wordBreak)).toBe("break-all");
+  expect(await rows(page).first().locator(".surl a.lnk").evaluate((a) => getComputedStyle(a).wordBreak)).toBe("break-all");
 });
 
 test("sources.prerendered: the static HTML holds every citation, locator and URL without running scripts", async ({ browser, baseURL }) => {

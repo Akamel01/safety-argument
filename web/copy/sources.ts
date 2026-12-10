@@ -5,4 +5,11 @@ export const sources = {
   "sources.empty": { text: "No sources are listed because the inputs file did not load. Reload the page.", action: "Reload" },
   "sources.error.network": { text: "The source list could not load. Check your connection and reload.", action: "Reload" },
   "sources.tag.secondary": { text: "secondary" },
+  "sources.caption": { text: "Sources behind every number in the case" },
+  "sources.col.cite": { text: "Citation" },
+  "sources.col.locator": { text: "Locator" },
+  "sources.col.usedby": { text: "Used by" },
+  "sources.col.link": { text: "Link" },
+  "sources.notgiven": { text: "Not given" },
+  "sources.usedby.none": { text: "No claim cites it directly" },
 } as const;
