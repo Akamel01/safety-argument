@@ -31,7 +31,8 @@ def test_value_without_source_exits_nonzero_naming_path(tmp_path):
 
 def test_source_missing_a_field_exits_nonzero_naming_path(tmp_path):
     d = yaml.safe_load(INPUTS.read_text())
-    del d["cities"]["san_francisco"]["outcomes"]["serious"]["fleet_count"]["source"]["url"]
+    fc = d["cities"]["san_francisco"]["outcomes"]["serious"]["fleet_count"]
+    fc["source"] = {k: v for k, v in fc["source"].items() if k != "url"}  # the shared anchor stays intact
     bad = tmp_path / "inputs.yaml"
     bad.write_text(yaml.safe_dump(d))
     r = cli("inputs", str(bad))
