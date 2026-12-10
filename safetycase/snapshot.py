@@ -7,7 +7,7 @@ import yaml
 # gsn2x prefix order matters: CG and CSn before G and C, Sn before S (research/09)
 TYPES = (("CG", "counter-goal"), ("CSn", "counter-solution"), ("G", "claim"), ("Sn", "evidence"),
          ("S", "strategy"), ("C", "context"), ("A", "assumption"), ("J", "justification"))
-SCHEMA_VERSION = "0"  # ticket 02 freezes the real schema
+SCHEMA_VERSION = "1"  # schema/snapshot.schema.json (ticket 02)
 
 
 def load_case(path):
@@ -24,6 +24,10 @@ def element_type(eid):
     raise ValueError(f"{eid}: id has no GSN prefix (G, S, Sn, C, A, J, CG, CSn)")
 
 
+def as_list(v):  # case.yaml allows a bare id or a list; the schema wants a list
+    return [] if v is None else [v] if isinstance(v, str) else list(v)
+
+
 def assemble(case_path, results_path):
     case = load_case(case_path)
     results = json.loads(Path(results_path).read_text())
@@ -33,8 +37,9 @@ def assemble(case_path, results_path):
             "type": element_type(i),
             "text": e.get("text", ""),
             "undeveloped": bool(e.get("undeveloped", False)),
-            "supportedBy": e.get("supportedBy", []),
-            "inContextOf": e.get("inContextOf", []),
+            "supportedBy": as_list(e.get("supportedBy")),
+            "inContextOf": as_list(e.get("inContextOf")),
+            **({"x-cae-block": e["x-cae-block"]} if "x-cae-block" in e else {}),
         }
         for i, e in case.items()
     ]

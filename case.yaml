@@ -4,6 +4,7 @@ G-top:
   inContextOf: C-scope
 S-argue:
   text: Argue over the toy sub-claim.
+  x-cae-block: decomposition
   supportedBy: G-undeveloped
 G-undeveloped:
   text: Toy sub-claim, deliberately undeveloped.
