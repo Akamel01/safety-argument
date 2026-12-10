@@ -1,0 +1,134 @@
+# Sourced inputs (ADR 0006, 0023; FR-012). Every value is {value, source: {cite, locator, url}}.
+# Figures are copied from docs/i2p/j001-av-safety-case/research/06 and 07; none is from memory.
+# Rates are crashed vehicles per million miles (IPMM). Kusano window: through January 2025.
+# `sources` holds shared citations (YAML anchors); it is not itself a value.
+sources:
+  kusano_miles: &kusano_miles
+    cite: Kusano et al. 2025, Comparison of Waymo Rider-Only Crash Rates by Crash Type to Human Benchmarks at 56.7 Million Miles
+    locator: Table 3 text, p11
+    url: https://arxiv.org/abs/2505.01515
+  kusano_counts: &kusano_counts
+    cite: Kusano et al. 2025, Comparison of Waymo Rider-Only Crash Rates by Crash Type to Human Benchmarks at 56.7 Million Miles
+    locator: Table 3, p11
+    url: https://arxiv.org/abs/2505.01515
+  kusano_t4: &kusano_t4
+    cite: Kusano et al. 2025 (Scanlon 2024 benchmarks after dynamic adjustment; any-injury is Blincoe-adjusted for underreporting, airbag and serious are unadjusted)
+    locator: Table 4, p12
+    url: https://arxiv.org/abs/2505.01515
+  kusano_a4: &kusano_a4
+    cite: Kusano et al. 2025 (Scanlon 2024 benchmarks after dynamic adjustment; Los Angeles not statistically significant)
+    locator: Table A4, p31
+    url: https://arxiv.org/abs/2505.01515
+  scanlon_t2: &scanlon_t2
+    cite: Scanlon et al. 2024, Benchmarks for Retrospective Automated Driving System Crash Rate Analysis Using Police-Reported Crash Data (static, surface streets, passenger vehicles)
+    locator: Table 2
+    url: https://arxiv.org/html/2312.13228v2
+    note: Read from arXiv v2 HTML by a page-reading tool (research/06 confidence medium); verify against the PDF before quoting. Any-injury here is the Blincoe-adjusted rate, comparable to the Kusano benchmark.
+  scanlon_t2_observed: &scanlon_t2_observed
+    cite: Scanlon et al. 2024, Benchmarks for Retrospective Automated Driving System Crash Rate Analysis Using Police-Reported Crash Data (static, surface streets, passenger vehicles)
+    locator: Table 2 (any-injury, observed, not adjusted for underreporting)
+    url: https://arxiv.org/html/2312.13228v2
+    note: Read from arXiv v2 HTML by a page-reading tool (research/06 confidence medium); verify against the PDF before quoting.
+  hub_vru: &hub_vru
+    cite: Waymo Safety Impact hub, all locations, any-injury-reported events, rider-only miles through June 2026 (fetched 2026-12-08)
+    locator: Vulnerable road user comparison, all locations (no per-city VRU table on the page)
+    url: https://waymo.com/safety/impact/
+  spec_params: &spec_params
+    cite: Safety case spec 001, data-model.md, Run parameters (ranges in ADR 0024)
+    locator: Run parameters, defaults
+    url: https://github.com/Akamel01/safety-argument/blob/main/specs/001-av-safety-case/data-model.md
+  model_spec: &model_spec
+    cite: Safety case docs/model-spec.md, Sampler (default seed, orchestrator default 2026-12-09, owner-editable)
+    locator: Sampler section, "Default seed" line
+    url: https://github.com/Akamel01/safety-argument/blob/main/docs/model-spec.md
+cities:
+  phoenix:
+    miles_m: {value: 31.159, source: *kusano_miles}
+    outcomes:
+      any_injury:
+        fleet_count: {value: 24, source: *kusano_counts}
+        benchmark_kusano: {value: 2.09, source: *kusano_t4}
+        benchmark_scanlon_static: {value: 1.81, source: *scanlon_t2}
+        benchmark_scanlon_static_observed: {value: 1.24, source: *scanlon_t2_observed}
+      airbag:
+        fleet_count: {value: 8, source: *kusano_counts}
+        benchmark_kusano: {value: 1.42, source: *kusano_t4}
+        benchmark_scanlon_static: {value: 1.32, source: *scanlon_t2}
+      serious:
+        fleet_count: {value: 0, source: *kusano_counts}
+        benchmark_kusano: {value: 0.12, source: *kusano_t4}
+        benchmark_scanlon_static: {value: 0.10, source: *scanlon_t2}
+  san_francisco:
+    miles_m: {value: 18.260, source: *kusano_miles}
+    outcomes:
+      any_injury:
+        fleet_count: {value: 16, source: *kusano_counts}
+        benchmark_kusano: {value: 8.02, source: *kusano_t4}
+        benchmark_scanlon_static: {value: 5.82, source: *scanlon_t2}
+        benchmark_scanlon_static_observed: {value: 3.98, source: *scanlon_t2_observed}
+      airbag:
+        fleet_count: {value: 7, source: *kusano_counts}
+        benchmark_kusano: {value: 2.31, source: *kusano_t4}
+        benchmark_scanlon_static: {value: 1.79, source: *scanlon_t2}
+      serious:
+        fleet_count: {value: 2, source: *kusano_counts}
+        benchmark_kusano: {value: 0.46, source: *kusano_t4}
+        benchmark_scanlon_static: {value: 0.31, source: *scanlon_t2}
+  los_angeles:
+    miles_m: {value: 6.448, source: *kusano_miles}
+    outcomes:
+      any_injury:
+        fleet_count: {value: 8, source: *kusano_counts}
+        benchmark_kusano: {value: 2.37, source: *kusano_a4}
+        benchmark_scanlon_static: {value: 2.26, source: *scanlon_t2}
+        benchmark_scanlon_static_observed: {value: 1.54, source: *scanlon_t2_observed}
+      airbag:
+        fleet_count: {value: 2, source: *kusano_counts}
+        benchmark_kusano: {value: 1.18, source: *kusano_a4}
+        benchmark_scanlon_static: {value: 1.17, source: *scanlon_t2}
+      serious:
+        fleet_count: {value: 0, source: *kusano_counts}
+        benchmark_kusano: {value: 0.14, source: *kusano_a4}
+        benchmark_scanlon_static: {value: 0.15, source: *scanlon_t2}
+# Waymo hub all-locations VRU any-injury counts: human benchmark vs fleet (research/07).
+vru_hub:
+  pedestrian:
+    benchmark: {value: 93, source: *hub_vru}
+    fleet: {value: 7, source: *hub_vru}
+  cyclist:
+    benchmark: {value: 65, source: *hub_vru}
+    fleet: {value: 9, source: *hub_vru}
+  motorcycle:
+    benchmark: {value: 43, source: *hub_vru}
+    fleet: {value: 8, source: *hub_vru}
+# ISO 34503 dimensions named in FR-025. Only city and road type have sourced values so far; time of day,
+# weather and speed band list no values until a source is cited (no invented bands).
+odd:
+  dimensions:
+    value: [city, road type, time of day, weather, speed band]
+    source:
+      cite: ISO 34503:2023, ODD taxonomy (dimension names as listed in spec FR-025; no standard text reproduced)
+      locator: ODD attribute categories
+      url: https://www.iso.org/standard/78952.html
+  city:
+    value: [Phoenix, San Francisco, Los Angeles]
+    source: *kusano_miles
+  road_type:
+    value: [surface streets]
+    source: *scanlon_t2
+# The spread set lives in the run parameters (data-model.md), not here.
+parameters:
+  threshold: {value: 0.95, source: *spec_params}
+  mu_sd: {value: 1, source: *spec_params}
+  tau_scale: {value: 0.5, source: *spec_params}
+  seed: {value: 20261208, source: *model_spec}
+sgo_fixture:
+  value:
+    path: data/sgo-fixture.csv
+    layout_url: https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/SGO-2021-01_Incident_Reports_ADS.csv
+    layout_checked: 2026-12-08
+    hand_made: true
+  source:
+    cite: TEST FIXTURE, hand-made rows in the NHTSA SGO ADS CSV column layout; not real data
+    locator: Column headers per research/07 (Report ID, Report Version, Same Incident ID, Reporting Entity, City, State, Crash With)
+    url: https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/SGO-2021-01_Data_Element_Definitions.pdf

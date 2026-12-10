@@ -23,6 +23,7 @@ There are 3 cities per fit, and τ is weakly identified by design (research/11).
 
 ## Sampler
 NUTS with 4 chains, 2,000 tuning steps and 2,500 draws per chain (10,000 draws in total), `target_accept` 0.95, `cores=1` and `random_seed=seed`. No prior or posterior predictive call comes before `pm.sample` (PyMC #5785). PyMC, PyTensor and NumPy are pinned in `uv.lock`.
+Default seed: 20261208 (orchestrator default, 2026-12-09; owner-editable).
 
 ## Diagnostics (all must hold, or the run fails with reason `diagnostics`)
 - Rank-normalized split R-hat below 1.01 for mu, tau and every logRR.

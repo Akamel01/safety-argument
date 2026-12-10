@@ -1,8 +1,10 @@
 """safetycase command line. `run` and `diff` land in later tickets."""
 import argparse
+import json
 import sys
 
 from safetycase import snapshot
+from safetycase.inputs import loader, sgo
 
 PREFIXES = ("CG", "CSn", "G", "Sn", "S", "C", "A", "J")  # gsn2x id prefixes (research/09)
 
@@ -29,6 +31,27 @@ def assemble(args):
     return 0
 
 
+def inputs(args):
+    try:
+        d = loader.load(args.path)
+    except (OSError, ValueError) as e:
+        print(f"inputs: {e}", file=sys.stderr)
+        return 1
+    print(f"inputs: {d['_value_count']} values, all sourced")
+    return 0
+
+
+def sgo_cmd(args):
+    try:
+        d = loader.load(args.inputs)
+        csv_path = args.csv or d["sgo_fixture"]["value"]["path"]
+        print(json.dumps(sgo.vru_section(d, csv_path), indent=2, sort_keys=True, default=str))
+    except (OSError, ValueError) as e:
+        print(f"sgo: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="safetycase")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -40,6 +63,13 @@ def main(argv=None):
     a.add_argument("--case", default="case.yaml")
     a.add_argument("--out", default="web/data/snapshot.json")
     a.set_defaults(fn=assemble)
+    i = sub.add_parser("inputs")
+    i.add_argument("path", nargs="?", default="data/inputs.yaml")
+    i.set_defaults(fn=inputs)
+    g = sub.add_parser("sgo")
+    g.add_argument("--inputs", default="data/inputs.yaml")
+    g.add_argument("--csv")
+    g.set_defaults(fn=sgo_cmd)
     for name in ("run", "diff"):
         sub.add_parser(name).set_defaults(fn=lambda _: print("not implemented") or 2)
     args, _ = p.parse_known_args(argv)  # run/diff take flags later; ignore them for now

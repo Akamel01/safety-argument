@@ -1,0 +1,12 @@
+# TEST FIXTURE: hand-made rows in the NHTSA SGO ADS CSV column layout. Not real data. Do not cite.
+Report ID,Report Version,Same Incident ID,Reporting Entity,City,State,Crash With
+FX-0001,1,INC-A,Waymo LLC,San Francisco,CA,Passenger Car
+FX-0001,2,INC-A,Waymo LLC,San Francisco,CA,Non-Motorist: Cyclist
+FX-0002,1,INC-B,Waymo LLC,San Francisco,CA,Non-Motorist: Pedestrian
+FX-0003,1,INC-C,Waymo LLC,Phoenix,AZ,SUV
+FX-0004,1,INC-D,Waymo LLC,Phoenix,AZ,Non-Motorist: Cyclist
+FX-0005,1,INC-D,Other ADS Operator Inc,Phoenix,AZ,Passenger Car
+FX-0006,1,INC-E,Waymo LLC,Los Angeles,CA,Passenger Car
+FX-0007,1,INC-F,Waymo LLC,Los Angeles,CA,Motorcycle
+FX-0008,1,INC-G,Waymo LLC,San Francisco,CA,Passenger Car
+FX-0009,1,INC-H,Waymo LLC,Austin,TX,Animal

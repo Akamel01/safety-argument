@@ -41,6 +41,7 @@ full() {
   step gitleaks-repo gitleaks dir . --config .gitleaks.toml --no-banner
   step gitleaks-history gitleaks git . --config .gitleaks.toml --no-banner
   step osv python3 -I scripts/osv_gate.py
+  step hubcsv python3 -I scripts/check_no_hub_csv.py
   step gsn2x gsn2x -c case.yaml
   step assemble uv run safetycase assemble --results tests/fixtures/toy-results.json --out web/data/snapshot.json
   step snapshot-public bash -c 'mkdir -p web/public && cp web/data/snapshot.json web/public/snapshot.json'
