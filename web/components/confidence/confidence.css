@@ -1,0 +1,26 @@
+/* Confidence screen. Tokens only. */
+.conf-grid{display:grid;gap:var(--space-6);grid-template-columns:minmax(0,1fr)}
+.conf-rail ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4)}
+.conf-rail a{overflow-wrap:anywhere}
+.conf-main{min-width:0;display:grid;gap:var(--space-7)}
+.conf-main h2{font-size:var(--font-size-md);margin-bottom:var(--space-2)}
+.conf-cards{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-3)}
+.conf-branch{min-width:0}
+.conf-branch h3{font-size:var(--font-size-base);margin:0;overflow-wrap:anywhere}
+.conf-branch h4{font-size:var(--font-size-sm);margin:var(--space-3) 0 var(--space-1);color:var(--color-text-secondary);scroll-margin-top:var(--space-6)}
+.conf-branch p{margin:var(--space-1) 0 0;overflow-wrap:anywhere}
+.conf-mn{margin-top:var(--space-2);font-size:var(--font-size-lead)}
+.conf-doubts{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
+.conf-miles{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.conf-miles li{padding:var(--space-2) var(--space-3);border:var(--border-width) solid var(--color-border-default);border-radius:var(--radius-input);min-width:0}
+.conf-miles p{margin:var(--space-1) 0 0;overflow-wrap:anywhere}
+.uid{display:inline-block;overflow-wrap:anywhere;font-weight:var(--font-weight-medium)}
+@media (min-width:720px){
+ .conf-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+ .conf-grid{grid-template-columns:minmax(0,var(--size-form)) minmax(0,1fr);gap:var(--space-12);align-items:start}
+ .conf-rail{position:sticky;top:var(--space-6)}
+ .conf-rail ul{display:grid;gap:var(--space-2)}
+ .conf-cards{grid-template-columns:minmax(0,1fr)}
+}

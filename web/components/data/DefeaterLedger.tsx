@@ -18,9 +18,11 @@ const reload = () => window.location.reload();
 
 // Columns id, type, target, status chip, reason. Filter by branch and status with native selects; rows arrive sorted
 // (see ledgerRows). The count sits in a polite live region. loading shows the mark, error a notice with Reload.
-export function DefeaterLedger({ rows, branches, state = "default" }: { rows: LedgerRow[]; branches: string[]; state?: "default" | "loading" | "error" }) {
-  const [branch, setBranch] = useState("");
-  const [status, setStatus] = useState("");
+// `limit` shows only the first rows until "Show all"; `initialBranch` and `initialStatus` preset the filters, and a value that is not an option is ignored.
+export function DefeaterLedger({ rows, branches, state = "default", limit, initialBranch, initialStatus }: { rows: LedgerRow[]; branches: string[]; state?: "default" | "loading" | "error"; limit?: number; initialBranch?: string; initialStatus?: string }) {
+  const [branch, setBranch] = useState(initialBranch && branches.includes(initialBranch) ? initialBranch : "");
+  const [status, setStatus] = useState(initialStatus && (STATUSES as readonly string[]).includes(initialStatus) ? initialStatus : "");
+  const [all, setAll] = useState(false);
   if (state === "loading") return <LivingMarkStatus state="loading" />;
   if (state === "error")
     return (
@@ -29,9 +31,11 @@ export function DefeaterLedger({ rows, branches, state = "default" }: { rows: Le
       </Notice>
     );
   if (rows.length === 0) return <EmptyState text={copy["confidence.ledger.empty"].text} action={<Button onClick={reload}>{copy["confidence.ledger.empty"].action}</Button>} />;
-  const shown = rows.filter((r) => (!branch || r.branch === branch) && (!status || r.status === status));
+  const matched = rows.filter((r) => (!branch || r.branch === branch) && (!status || r.status === status));
+  const cut = limit !== undefined && !all && matched.length > limit;
+  const shown = cut ? matched.slice(0, limit) : matched;
   return (
-    <div className="ledger">
+    <div className="ledger" data-testid="defeater-ledger">
       <div className="filters">
         <label className="fld">
           <span>{copy["data.filter.branch"].text}</span>
@@ -80,6 +84,7 @@ export function DefeaterLedger({ rows, branches, state = "default" }: { rows: Le
           </tbody>
         </table>
       </ScrollRegion>
+      {cut && <Button variant="secondary" onClick={() => setAll(true)}>{copy["data.ledger.showall"].text}</Button>}
     </div>
   );
 }
