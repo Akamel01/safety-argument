@@ -44,6 +44,10 @@ def assemble(tmp_path, k, m, b, spreads=(0, 0.2, 0.4), cell=FAIL_CELL, case=CASE
            "params": {"ref": "release", "threshold": threshold, "spreads": list(spreads), "mu_sd": 1,
                       "tau_scale": 0.5, "seed": 1},
            "claims": {"phoenix.any_injury": {f"{s:g}": cell for s in spreads}}}
+    std = [{"standard": "gsn3", "clause": "all", "title": "GSN Community Standard", "relation": "addresses",
+            "level": "P"}]  # FR-045: the build wants a reference on every claim and defeater
+    case = {i: {**e, "x-std": std} if i.startswith("G-") else e for i, e in case.items()}
+    defeaters = [{**d, "x-std": std} for d in defeaters]
     for name, doc in (("case", case), ("defeaters", list(defeaters)), ("results", res), ("inputs", inputs)):
         (tmp_path / f"{name}.yaml").write_text(yaml.safe_dump(doc))
     (tmp_path / "results.json").write_text(json.dumps(res))

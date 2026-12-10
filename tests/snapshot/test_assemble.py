@@ -275,7 +275,9 @@ def cell(p_lt1, mcse):
     (cell(0.03125, 0.0078125), "defeated"),  # P(RR>1) = 0.96875
 ])
 def test_spread_status_values_end_to_end(monkeypatch, tmp_path, c, want):  # issue #16, literal expectations
-    case = {"G-top": {"text": "Claim.", "supportedBy": "Sn-ev",
+    std = [{"standard": "gsn3", "clause": "all", "title": "GSN Community Standard", "relation": "addresses",
+            "level": "P"}]  # FR-045: the build wants a reference on every claim
+    case = {"G-top": {"text": "Claim.", "supportedBy": "Sn-ev", "x-std": std,
                       "x-rate-ratio": {"city": "phoenix", "outcome": "any_injury"}}, "Sn-ev": {"text": "Evidence."}}
     res = {"run_id": "spread-0001", "status": "ok",
            "params": {"ref": "release", "threshold": 0.875, "spreads": [0, 0.2, 0.4], "mu_sd": 1, "tau_scale": 0.5,

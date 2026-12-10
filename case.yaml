@@ -2,66 +2,144 @@
 # gsn2x check command (research/09, pinned v4.3.1): gsn2x -c case.yaml
 # Illustrative case on public data. No numbers here: figures come from data/inputs.yaml and the run (FR-012, FR-062).
 G-top:
+  x-std:
+    - {"standard": "ul4600", "clause": "5.1", "title": "General", "relation": "partial", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "5.7", "title": "Item scope", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "6.5", "title": "Specification of acceptance criteria for the residual risk", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "5.5", "title": "Description of ADS safety case", "relation": "partial", "level": "TOC"}
+    - {"standard": "uksosp", "clause": "6", "title": "Draft principle 6: improve road safety in Great Britain for all", "relation": "partial", "level": "P"}
   text: The fleet is acceptably safe in its operational design domain (ODD).
   supportedBy: S-top
   inContextOf: C-scope
 S-top:
+  x-std:
+    - {"standard": "gsn3", "clause": "all", "title": "GSN Community Standard", "relation": "addresses", "level": "P"}
+    - {"standard": "gsn3", "clause": "1:2", "title": "Core GSN", "relation": "addresses", "level": "P"}
   text: Argue over four kinds of risk, one branch each.
   x-cae-block: decomposition
   supportedBy: [G-arch, G-behav, G-inservice, G-monitor]
 C-scope:
+  x-std:
+    - {"standard": "ul4600", "clause": "8.2", "title": "Operational Design Domain (ODD)", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso34503", "clause": "8", "title": "ODD taxonomy", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso34503", "clause": "12", "title": "ODD definition format", "relation": "partial", "level": "TOC"}
+    - {"standard": "sae-j3016", "clause": "all", "title": "Taxonomy and definitions for terms related to driving automation systems for on-road motor vehicles", "relation": "partial", "level": "SECONDARY"}
+    - {"standard": "uksosp", "clause": "9", "title": "Draft principle 9: operate only within the limits of design", "relation": "partial", "level": "P"}
   text: >-
     Scope: illustrative case on public data, not any company's safety case. The fleet is hypothetical; public
     Waymo rider-only data is used as evidence only. ODD: rider-only driving on surface streets in Phoenix,
     San Francisco and Los Angeles, as covered by the cited sources.
 G-arch:
+  x-std:
+    - {"standard": "ul4600", "clause": "8.1", "title": "General autonomy pipeline", "relation": "gap", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "8.5", "title": "Machine learning and \"AI\" techniques", "relation": "gap", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "9.1", "title": "Development process rigor", "relation": "gap", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "10.4", "title": "Fault detection and mitigation", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso26262-2", "clause": "6.4.8", "title": "Safety case", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "5", "title": "Specification and design", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "6", "title": "Identification and evaluation of hazards", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "7", "title": "Identification and evaluation of potential functional insufficiencies and potential triggering conditions", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "8", "title": "Functional modifications addressing SOTIF-related risks", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "9", "title": "Definition of the verification and validation strategy", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "7.1", "title": "ADS design", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "Annex B", "title": "Safety for artificial intelligence (AI) - Application to automated driving systems", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso-pas-8800", "clause": "6", "title": "AI within the context of road vehicles system safety engineering and basic concepts", "relation": "gap", "level": "SECONDARY"}
   text: Architectural hazards of the fleet are identified and controlled.
   undeveloped: true
   x-note: >-
     Undeveloped by design. Intended method: STPA, with ISO 21448 clauses 6 to 9. A developed STPA slice is
     deferred.
 G-behav:
+  x-std:
+    - {"standard": "ul4600", "clause": "7.5", "title": "Vulnerable road user interaction", "relation": "gap", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "8.6", "title": "Planning", "relation": "gap", "level": "TOC"}
+    - {"standard": "ieee2846", "clause": "all", "title": "Assumptions for models in safety-related automated vehicle behavior", "relation": "gap", "level": "SECONDARY"}
+    - {"standard": "iso34502", "clause": "4", "title": "Test scenario-based safety evaluation process", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "6", "title": "Identification and evaluation of hazards", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "8", "title": "Functional modifications addressing SOTIF-related risks", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "9", "title": "Definition of the verification and validation strategy", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10", "title": "Evaluation of known scenarios", "relation": "gap", "level": "TOC"}
+    - {"standard": "uksosp", "clause": "1", "title": "Draft principle 1: traffic laws and the Highway Code", "relation": "gap", "level": "P"}
   text: Behavioral hazards of the fleet's driving are identified and controlled.
   undeveloped: true
   x-note: >-
     Undeveloped by design. Intended method: STPA, with ISO 21448 clauses 6 to 9. A developed STPA slice is
     deferred.
 G-inservice:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "14.7", "title": "Operation", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "12", "title": "Evaluation of the achievement of the SOTIF", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8", "title": "Validation", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
+    - {"standard": "uksosp", "clause": "10", "title": "Draft principle 10: account for the territory", "relation": "partial", "level": "P"}
   text: >-
     In service, the fleet's collision risk is below the human benchmark, in each city and for each outcome level.
   supportedBy: S-inservice
   inContextOf: C-criterion
 C-criterion:
+  x-std:
+    - {"standard": "ul4600", "clause": "6.4", "title": "Risk evaluation", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "6.5", "title": "Specification of acceptance criteria for the residual risk", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "6.2", "title": "Defining the risk acceptance criteria", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso34502", "clause": "Annex J", "title": "Risk evaluation based on positive risk balance", "relation": "partial", "level": "TOC"}
+    - {"standard": "uksosp", "clause": "10", "title": "Draft principle 10: account for the territory", "relation": "partial", "level": "P"}
   text: >-
     Acceptance criterion: for each city and outcome, the posterior probability that the fleet's crash rate is
     below the human benchmark rate (rate ratio below one) is at least the acceptance threshold, allowing two Monte
     Carlo standard errors, at every benchmark spread in the sensitivity set. The threshold and the spreads are
     run parameters, shown with each run.
 S-inservice:
+  x-std:
+    - {"standard": "ul4600", "clause": "5.4", "title": "Evidence sufficiency", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "11.3", "title": "Evaluation of residual risk due to unknown hazardous scenarios", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "12.3", "title": "Methods and criteria for evaluating the SOTIF", "relation": "partial", "level": "TOC"}
   text: Argue over each city and outcome level separately; cities are not pooled.
   x-cae-block: decomposition
   supportedBy: [G-phx-any, G-phx-airbag, G-phx-serious, G-sf-any, G-sf-airbag, G-sf-serious, G-la-any, G-la-airbag, G-la-serious]
 G-monitor:
+  x-std:
+    - {"standard": "ul4600", "clause": "16.1", "title": "General", "relation": "partial", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "16.3", "title": "Metric analysis and response", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "13", "title": "Operation phase activities", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "9.2.2", "title": "Field monitoring including data collection", "relation": "partial", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "9.2.6", "title": "Management of crashes and incidents", "relation": "partial", "level": "TOC"}
   text: The fleet's in-service safety is monitored continuously against safety performance indicators (SPIs).
   supportedBy: S-monitor
   inContextOf: [C-spi-lagging, C-spi-leading]
 S-monitor:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.6", "title": "Safety case updates", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "13.4", "title": "SOTIF issue evaluation and resolution process", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "9.2.4", "title": "Change management during the operational phase", "relation": "gap", "level": "TOC"}
   text: Argue over a lagging SPI and a leading SPI, each with a threshold.
   x-cae-block: decomposition
   undeveloped: true
 C-spi-lagging:
+  x-std:
+    - {"standard": "ul4600", "clause": "16.2", "title": "Metric definition", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "9.2.2", "title": "Field monitoring including data collection", "relation": "partial", "level": "TOC"}
   text: >-
     Lagging SPI: the injury crash rate against the human benchmark. Threshold: the in-service acceptance
     criterion (rate ratio below one at the acceptance threshold).
   x-spi: lagging
   x-note: "current value: see the in-service branch evidence, Sn-phx-any, Sn-phx-airbag, Sn-phx-serious, Sn-sf-any, Sn-sf-airbag, Sn-sf-serious, Sn-la-any, Sn-la-airbag, Sn-la-serious"
 C-spi-leading:
+  x-std:
+    - {"standard": "ul4600", "clause": "16.2", "title": "Metric definition", "relation": "gap", "level": "TOC"}
+    - {"standard": "ul4600", "clause": "12.5", "title": "Run-time monitoring", "relation": "gap", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "13.3", "title": "Topics for observation", "relation": "gap", "level": "TOC"}
   text: >-
     Leading SPI: the surrogate-conflict rate. Threshold: not set yet; to be set when the road digital twin
     supplies a baseline.
   x-spi: leading
   x-note: "pending: road-digital-twin"
 G-phx-any:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In Phoenix, the fleet's rate of any-injury crashes is below the human benchmark rate.
   supportedBy: Sn-phx-any
   x-rate-ratio: {city: phoenix, outcome: any_injury}
@@ -71,6 +149,10 @@ Sn-phx-any:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: Phoenix, road type: surface streets}
 G-phx-airbag:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In Phoenix, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
   supportedBy: Sn-phx-airbag
   x-rate-ratio: {city: phoenix, outcome: airbag}
@@ -80,6 +162,10 @@ Sn-phx-airbag:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: Phoenix, road type: surface streets}
 G-phx-serious:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In Phoenix, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
   supportedBy: Sn-phx-serious
   x-rate-ratio: {city: phoenix, outcome: serious}
@@ -89,6 +175,10 @@ Sn-phx-serious:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: Phoenix, road type: surface streets}
 G-sf-any:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In San Francisco, the fleet's rate of any-injury crashes is below the human benchmark rate.
   supportedBy: Sn-sf-any
   x-rate-ratio: {city: san_francisco, outcome: any_injury}
@@ -98,6 +188,10 @@ Sn-sf-any:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: San Francisco, road type: surface streets}
 G-sf-airbag:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In San Francisco, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
   supportedBy: Sn-sf-airbag
   x-rate-ratio: {city: san_francisco, outcome: airbag}
@@ -107,6 +201,10 @@ Sn-sf-airbag:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: San Francisco, road type: surface streets}
 G-sf-serious:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In San Francisco, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
   supportedBy: Sn-sf-serious
   x-rate-ratio: {city: san_francisco, outcome: serious}
@@ -116,6 +214,10 @@ Sn-sf-serious:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: San Francisco, road type: surface streets}
 G-la-any:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In Los Angeles, the fleet's rate of any-injury crashes is below the human benchmark rate.
   supportedBy: Sn-la-any
   x-rate-ratio: {city: los_angeles, outcome: any_injury}
@@ -125,6 +227,10 @@ Sn-la-any:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: Los Angeles, road type: surface streets}
 G-la-airbag:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In Los Angeles, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
   supportedBy: Sn-la-airbag
   x-rate-ratio: {city: los_angeles, outcome: airbag}
@@ -134,6 +240,10 @@ Sn-la-airbag:
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
   x-odd: {city: Los Angeles, road type: surface streets}
 G-la-serious:
+  x-std:
+    - {"standard": "ul4600", "clause": "12.1", "title": "V&V approaches", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso21448", "clause": "10.7", "title": "Evaluation of the residual risk due to known hazardous scenarios", "relation": "addresses", "level": "TOC"}
+    - {"standard": "iso5083", "clause": "8.5", "title": "Example solution: Validation through computation of collision rates", "relation": "addresses", "level": "TOC"}
   text: In Los Angeles, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
   supportedBy: Sn-la-serious
   x-rate-ratio: {city: los_angeles, outcome: serious}

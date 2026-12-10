@@ -7,6 +7,7 @@ from safetycase import snapshot
 from safetycase.case import loader as case_loader
 from safetycase.case import rules
 from safetycase.inputs import loader, sgo
+from safetycase.standards import catalogue, resolve
 
 
 def check(args):
@@ -16,6 +17,11 @@ def check(args):
         print(f"check: {e}", file=sys.stderr)
         return 1
     violations = rules.check(case, defeaters)
+    try:  # FR-046: every x-std reference resolves in the catalogue
+        violations += resolve.violations(case, defeaters, catalogue.load(args.standards or catalogue.DEFAULT))
+    except (OSError, ValueError) as e:
+        print(f"check: {e}", file=sys.stderr)
+        return 1
     for eid, rule in violations:
         print(f"check: {eid}: {rule}", file=sys.stderr)
     return 1 if violations else 0
@@ -62,6 +68,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("path")
+    c.add_argument("--standards")  # default: data/standards.yaml
     c.set_defaults(fn=check)
     a = sub.add_parser("assemble")
     a.add_argument("--results", required=True)
