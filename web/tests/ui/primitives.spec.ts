@@ -262,7 +262,8 @@ test("primitives.gallery.targets-and-overflow", async ({ page }) => {
 });
 for (const scheme of ["light", "dark"] as const) {
   test(`primitives.gallery.axe.${scheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme });
+    // reduced motion: the scheme switch would otherwise start the .card-link background-color transition and axe reads the mid-blend (#64)
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
