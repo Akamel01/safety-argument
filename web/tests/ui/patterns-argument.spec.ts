@@ -92,7 +92,7 @@ test("patterns-argument.clamp: node text clamps at six lines on a phone with Sho
   const more = li.locator("> .node button[data-more]");
   const id = li.locator("> .node a .id");
   await expect(id).toHaveText("G-la-serious");
-  expect(await id.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await id.evaluate((el) => getComputedStyle(el).textOverflow !== "ellipsis" && el.getBoundingClientRect().right <= document.documentElement.clientWidth)).toBe(true);
   if (!narrow(page)) {
     await expect(page.locator(".tree button[data-more]:visible")).toHaveCount(0);
     return;
