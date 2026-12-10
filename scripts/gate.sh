@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The one gate (Constitution V). Usage: scripts/gate.sh fast|full|slow
 #   fast  ruff, pytest (not slow), tsc, eslint
-#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), gsn2x, assemble, next build, Playwright, deploy stub
+#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), gsn2x, assemble, next build (prototype), Playwright, plain next build without the state switch, deploy stub
 #   slow  pytest -m slow; first needs >= 10 GB free on / (box only)
 # The Lighthouse step is a placeholder: it prints "SKIPPED (placeholder, ticket 28)" and passes until ticket 28.
 # gsn2x check command (research/09, pinned release v4.3.1, exit 1 on errors, warnings pass):
@@ -45,9 +45,12 @@ full() {
   step gsn2x gsn2x -c case.yaml
   step assemble uv run safetycase assemble --results tests/fixtures/toy-results.json --out web/data/snapshot.json
   step snapshot-public bash -c 'mkdir -p web/public && cp web/data/snapshot.json web/public/snapshot.json'
-  step next-build npm --prefix web run build
+  # TODO(T077): the prototype switch is built only for the Playwright run; when the screen tickets replace the fixtures, switch back to a plain build here.
+  step next-build npm --prefix web run build:proto
   step gitleaks-out gitleaks dir web/out --config .gitleaks.toml --no-banner
   step playwright bash -c 'cd web && npx playwright test'
+  # a plain build must carry no ?state= switch; it also becomes the output the deploy stub ships
+  step plain-build bash -c 'npm --prefix web run build && ! grep -rl "Prototype states for" web/out'
   step deploy-stub deploy/stub-deploy.sh web/out
   step lighthouse echo "SKIPPED (placeholder, ticket 28)"
 }

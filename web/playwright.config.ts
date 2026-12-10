@@ -10,15 +10,17 @@ const browsers = {
   firefox: devices["Desktop Firefox"],
 };
 
+const port = process.env.PW_PORT ?? "3100"; // PW_PORT lets parallel worktrees avoid each other's server
+
 export default defineConfig({
-  testDir: "./tests/e2e",
+  testDir: "./tests",
   // the gate builds first; the static export is served as-is
   webServer: {
-    command: "python3 -m http.server 3100 --directory out",
-    url: "http://localhost:3100",
+    command: `python3 -m http.server ${port} --directory out`,
+    url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
   },
-  use: { baseURL: "http://localhost:3100" },
+  use: { baseURL: `http://localhost:${port}` },
   projects: Object.entries(browsers).flatMap(([browser, device]) =>
     Object.entries(viewports).map(([vp, viewport]) => ({
       name: `${browser}-${vp}`,

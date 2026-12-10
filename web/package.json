@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "scripts": {
     "build": "next build",
+    "build:proto": "NEXT_PUBLIC_STATE_SWITCH=1 next build",
     "lint": "eslint .",
     "tsc": "tsc --noEmit",
     "gen-types": "node scripts/gen-types.mjs"
