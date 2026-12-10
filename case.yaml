@@ -69,7 +69,7 @@ Sn-phx-any:
   text: >-
     Fleet crash count and rider-only miles for Phoenix, with the human benchmark rate for any-injury crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: Phoenix}
+  x-odd: {city: Phoenix, road type: surface streets}
 G-phx-airbag:
   text: In Phoenix, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
   supportedBy: Sn-phx-airbag
@@ -78,7 +78,7 @@ Sn-phx-airbag:
   text: >-
     Fleet crash count and rider-only miles for Phoenix, with the human benchmark rate for airbag-deployment crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: Phoenix}
+  x-odd: {city: Phoenix, road type: surface streets}
 G-phx-serious:
   text: In Phoenix, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
   supportedBy: Sn-phx-serious
@@ -87,7 +87,7 @@ Sn-phx-serious:
   text: >-
     Fleet crash count and rider-only miles for Phoenix, with the human benchmark rate for serious-injury-or-worse crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: Phoenix}
+  x-odd: {city: Phoenix, road type: surface streets}
 G-sf-any:
   text: In San Francisco, the fleet's rate of any-injury crashes is below the human benchmark rate.
   supportedBy: Sn-sf-any
@@ -96,7 +96,7 @@ Sn-sf-any:
   text: >-
     Fleet crash count and rider-only miles for San Francisco, with the human benchmark rate for any-injury crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: San Francisco}
+  x-odd: {city: San Francisco, road type: surface streets}
 G-sf-airbag:
   text: In San Francisco, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
   supportedBy: Sn-sf-airbag
@@ -105,7 +105,7 @@ Sn-sf-airbag:
   text: >-
     Fleet crash count and rider-only miles for San Francisco, with the human benchmark rate for airbag-deployment crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: San Francisco}
+  x-odd: {city: San Francisco, road type: surface streets}
 G-sf-serious:
   text: In San Francisco, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
   supportedBy: Sn-sf-serious
@@ -114,7 +114,7 @@ Sn-sf-serious:
   text: >-
     Fleet crash count and rider-only miles for San Francisco, with the human benchmark rate for serious-injury-or-worse crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: San Francisco}
+  x-odd: {city: San Francisco, road type: surface streets}
 G-la-any:
   text: In Los Angeles, the fleet's rate of any-injury crashes is below the human benchmark rate.
   supportedBy: Sn-la-any
@@ -123,7 +123,7 @@ Sn-la-any:
   text: >-
     Fleet crash count and rider-only miles for Los Angeles, with the human benchmark rate for any-injury crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: Los Angeles}
+  x-odd: {city: Los Angeles, road type: surface streets}
 G-la-airbag:
   text: In Los Angeles, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
   supportedBy: Sn-la-airbag
@@ -132,7 +132,7 @@ Sn-la-airbag:
   text: >-
     Fleet crash count and rider-only miles for Los Angeles, with the human benchmark rate for airbag-deployment crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: Los Angeles}
+  x-odd: {city: Los Angeles, road type: surface streets}
 G-la-serious:
   text: In Los Angeles, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
   supportedBy: Sn-la-serious
@@ -141,4 +141,4 @@ Sn-la-serious:
   text: >-
     Fleet crash count and rider-only miles for Los Angeles, with the human benchmark rate for serious-injury-or-worse crashes, from Kusano
     et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
-  x-odd: {city: Los Angeles}
+  x-odd: {city: Los Angeles, road type: surface streets}
