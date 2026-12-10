@@ -35,7 +35,7 @@ def note(msg):
 
 def run_cli(out_dir, params):
     """`safetycase run` with these params into out_dir: (exit code, run_id, seconds, results file)."""
-    out_dir.mkdir(parents=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     pf = out_dir / "params.json"
     pf.write_text(json.dumps(params))
     t0 = time.perf_counter()
