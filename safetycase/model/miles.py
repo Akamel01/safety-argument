@@ -12,6 +12,7 @@ NODES, WEIGHTS = np.polynomial.hermite_e.hermegauss(200)  # fixed quadrature for
 WEIGHTS = WEIGHTS / math.sqrt(2 * math.pi)
 TOLERANCE = 0.01  # ADR 0013: 1% relative tolerance on the extra miles
 MAX_DOUBLINGS, MAX_EXTRA = 60, 1e12  # search cap: 1e12 million miles
+MET_AT_ZERO = "met under the single-city estimate; pooling across cities keeps it unsupported"
 NOT_AT_RATE = "not attainable at the current rate"
 NOT_UNCERTAINTY = "not attainable: benchmark uncertainty dominates"
 

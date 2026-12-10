@@ -50,6 +50,8 @@ def add_miles_needed(claims, rate_ratio, inputs, results):
             "observed": {"value": k / m, "run_id": run_id},
             **({"not_attainable": reason} if reason else {"miles_needed": {"value": extra, "run_id": run_id}}),
         }
+        if extra == 0.0:  # the closed form is met but the hierarchical run is not: a bare 0 would mislead
+            claim["leaf"]["miles_note"] = miles.MET_AT_ZERO
 
 
 def assemble(case_path, results_path, inputs_path=None):
