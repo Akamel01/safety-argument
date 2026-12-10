@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import APIRouter, Request
 from fastapi.testclient import TestClient
+
 from safetycase.api.app import create_app
 from safetycase.api.auth import owner_router
 
