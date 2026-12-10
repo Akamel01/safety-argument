@@ -24,5 +24,6 @@ export function isUndeveloped(el: Element, elements: Element[]): boolean {
 export function statusOf(el: Element, claims: ArgumentData["claims"], elements: Element[]): ClaimStatus {
   if (isUndeveloped(el, elements)) return "undeveloped";
   const c = claims[el.id];
-  return c ? (c.label ? "too-close-to-call" : c.status) : "error";
+  if (!c) return Object.keys(claims).length === 0 ? "no-run" : "error"; // no claim has a status at all: the snapshot has no run
+  return c.label ? "too-close-to-call" : c.status;
 }

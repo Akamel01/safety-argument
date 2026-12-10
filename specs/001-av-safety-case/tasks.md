@@ -259,10 +259,10 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The argument page is where J-1 steps 2 and 3 happen: expand the in-service branch, see undeveloped branches flagged, select a claim (FR-029; `docs/ui/05-screens/argument-gsn.md`).
 
-**Tasks:** T079 to T080 (2 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 16 | **Red run:** pending | **Green run:** pending
+**Tasks:** T079 to T080 (2 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 16 | **Red run:** 2026-12-10, `npx playwright test tests/ui/argument-gsn.spec.ts --project=chromium-desktop` in `web/` (9 failed, 3 passed: the prototype page reads fixtures; the passing cells are the shared loading, network-error and N/A states; commit "Failing tests for the argument (GSN) screen") | **Green run:** 2026-12-10, same command: 12 passed; whole chromium-desktop project 282 passed; `UI_GATE=1` ui.spec.ts argument-gsn cells (axe, overflow, console) 36 passed; CI run of record on the PR
 
-- [ ] T079 [US1] Write failing `web/tests/ui/argument-gsn.spec.ts` (S3) first, one test per cell named exactly by its id: `argument-gsn.ideal`, `argument-gsn.empty`, `argument-gsn.loading`, `argument-gsn.error-network`, `argument-gsn.signed-out`, `argument-gsn.partial`, `argument-gsn.error-validation`, `argument-gsn.permission-denied`, `argument-gsn.offline`, `argument-gsn.extreme-content`. Satisfies: FR-029, FR-008, SC-003.
-- [ ] T080 [US1] Create `web/app/argument/page.tsx` using ArgumentTree, DetailPanel (summary beside at 1280, below at 375, link to the claim page), ViewSwitch and the legend `argument.legend.undeveloped`. Satisfies: FR-029, FR-008.
+- [x] T079 [US1] Write failing `web/tests/ui/argument-gsn.spec.ts` (S3) first, one test per cell named exactly by its id: `argument-gsn.ideal`, `argument-gsn.empty`, `argument-gsn.loading`, `argument-gsn.error-network`, `argument-gsn.signed-out`, `argument-gsn.partial`, `argument-gsn.error-validation`, `argument-gsn.permission-denied`, `argument-gsn.offline`, `argument-gsn.extreme-content`. Satisfies: FR-029, FR-008, SC-003.
+- [x] T080 [US1] Create `web/app/argument/page.tsx` using ArgumentTree, DetailPanel (summary beside at 1280, below at 375, link to the claim page), ViewSwitch and the legend `argument.legend.undeveloped`. Satisfies: FR-029, FR-008.
 
 ### Ticket 18: Screen: claim
 

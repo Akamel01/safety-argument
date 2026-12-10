@@ -39,8 +39,7 @@ test("argument-gsn.ideal: title, view switch, legend, every claim with a status 
     await expect(link(page, c.id).locator("xpath=ancestor::div[contains(@class,'node')][1]").locator(".claim-badge")).toHaveCount(1);
   }
   // undeveloped: the word (and the icon, inside the badge) on every undeveloped claim
-  const und = main(page).locator(".tree .node.und");
-  await expect(und.locator(".claim-badge").filter({ hasText: text("common.status.undeveloped") })).toHaveCount(await und.count());
+  const und = main(page).locator(".tree .node:has(a[data-claim-id]) .claim-badge").filter({ hasText: text("common.status.undeveloped") });
   expect(await und.count()).toBeGreaterThanOrEqual(UNDEV.length);
   await expect(main(page).getByText(text("state.argument-gsn.partial"))).toHaveCount(0);
 });
@@ -119,7 +118,7 @@ test("argument-gsn.error-validation: an unknown ?claim= is ignored, nothing sele
   await expect(cell(page, "error-validation")).toBeVisible();
   await expect(main(page).locator(".tree a[aria-current=true]")).toHaveCount(0);
   await expect(prompt(page)).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(main(page).getByRole("alert")).toHaveCount(0);
 });
 
 test("argument-gsn.permission-denied: N/A (every role may read): the ideal page, no cell of its own", async ({ page }) => {

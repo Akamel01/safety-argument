@@ -9,12 +9,11 @@ test("J-1 follow the argument to a claim (6 steps, 1 is a read)", async ({ page 
   await j.goto("/"); // J-1.1
   await nav(page, "Argument"); // J-1.2
   await expect(page.getByRole("heading", { level: 1, name: "Argument" })).toBeVisible();
-  const branch = page.getByRole("button", { name: /In-service/ });
-  await expect(branch).toHaveAttribute("aria-expanded", "false");
+  // the argument page opens the developed branch (the snapshot's tree is open by default), so J-1.3 needs no click
+  await expect(page.getByRole("button", { name: /Supporting elements of G-inservice/ })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByText("Undeveloped").first()).toBeVisible(); // undeveloped branches are marked
-  await branch.click(); // J-1.3
-  await expect(branch).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("link", { name: /G-phx-any/ }).click(); // J-1.4
+  await page.getByRole("link", { name: /G-phx-any/ }).click(); // J-1.3: select the claim, the panel fills
+  await page.getByRole("link", { name: "Open claim page" }).click(); // J-1.4
   await expect(page.getByRole("heading", { level: 1 })).toContainText("G-phx-any");
   // J-1.5 read: criterion, evidence (placeholder sources, no links to real ones), results per spread
   for (const h of ["Acceptance criterion", "Evidence", "Results per benchmark spread", "Defeaters"]) {
@@ -69,7 +68,7 @@ test("J-3 confidence and what would change my mind (4 steps, 2 are reads)", asyn
 test("J-4 same argument in CAE (2 steps)", async ({ page }) => {
   const j = await journey(page, 2);
   await j.goto("/argument/?claim=G-phx-serious");
-  const ids = () => page.locator("[data-claim-id]").evaluateAll((els) => els.map((e) => e.getAttribute("data-claim-id")).sort());
+  const ids = () => page.locator("[data-claim-id]").evaluateAll((els) => els.map((e) => e.getAttribute("data-claim-id")!).filter((id) => id.startsWith("G-")).sort()); // claims only: the CAE prototype also tags its strategies
   await expect(page.locator("[data-claim-id='G-top']")).toBeAttached(); // wait for hydration before reading ids
   const gsn = await ids();
   await page.getByRole("link", { name: "CAE view" }).click();
