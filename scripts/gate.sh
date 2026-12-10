@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 # The one gate (Constitution V). Usage: scripts/gate.sh fast|full|slow
 #   fast  ruff, pytest (not slow), tsc, eslint
-#   full  fast + gitleaks (repo, web/out), osv-scanner (HIGH/CRITICAL), gsn2x, assemble, next build, Playwright, deploy stub
+#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), gsn2x, assemble, next build, Playwright, deploy stub
 #   slow  pytest -m slow; first needs >= 10 GB free on / (box only)
+# The Lighthouse step is a placeholder: it prints "SKIPPED (placeholder, ticket 28)" and passes until ticket 28.
 # gsn2x check command (research/09, pinned release v4.3.1, exit 1 on errors, warnings pass):
 #   gsn2x -c case.yaml
 # Install: pre-built binary from github.com/jonasthewolf/gsn2x/releases/tag/v4.3.1 (CI does this in gate.yml).
 # GATE_SKIP="step1 step2" skips named steps loudly (local use only, e.g. a tool not installed); CI never sets it.
 # Every step prints its name and exit code; the script exits non-zero if any step failed.
+# `set -u` only, no `-e`: every step runs and reports, and the failures are collected and returned at the end.
 set -u
+if [ -n "${CI:-}" ] && [ -n "${GATE_SKIP:-}" ]; then
+  echo "gate: GATE_SKIP is not allowed when CI is set" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 mode=${1:-}
 failed=()
@@ -33,6 +39,7 @@ fast() {
 full() {
   fast
   step gitleaks-repo gitleaks dir . --config .gitleaks.toml --no-banner
+  step gitleaks-history gitleaks git . --config .gitleaks.toml --no-banner
   step osv python3 -I scripts/osv_gate.py
   step gsn2x gsn2x -c case.yaml
   step assemble uv run safetycase assemble --results tests/fixtures/toy-results.json --out web/data/snapshot.json
@@ -41,7 +48,7 @@ full() {
   step gitleaks-out gitleaks dir web/out --config .gitleaks.toml --no-banner
   step playwright bash -c 'cd web && npx playwright test'
   step deploy-stub deploy/stub-deploy.sh web/out
-  step lighthouse echo "placeholder: Lighthouse CI is wired in ticket 04"
+  step lighthouse echo "SKIPPED (placeholder, ticket 28)"
 }
 
 slow() {

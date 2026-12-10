@@ -17,13 +17,20 @@ def load_case(path):
     return case
 
 
+def element_type(eid):
+    for pre, t in TYPES:
+        if eid.startswith(pre):
+            return t
+    raise ValueError(f"{eid}: id has no GSN prefix (G, S, Sn, C, A, J, CG, CSn)")
+
+
 def assemble(case_path, results_path):
     case = load_case(case_path)
     results = json.loads(Path(results_path).read_text())
     elements = [
         {
             "id": i,
-            "type": next(t for pre, t in TYPES if i.startswith(pre)),
+            "type": element_type(i),
             "text": e.get("text", ""),
             "undeveloped": bool(e.get("undeveloped", False)),
             "supportedBy": e.get("supportedBy", []),

@@ -36,6 +36,14 @@ def test_assemble_missing_results_fails(tmp_path):
     assert not (tmp_path / "s.json").exists()
 
 
+def test_unknown_id_prefix_is_a_clean_error(tmp_path):
+    case = tmp_path / "case.yaml"
+    case.write_text("X-bad:\n  text: no GSN prefix\n")
+    r = cli("assemble", "--case", str(case), "--results", str(RESULTS), "--out", str(tmp_path / "s.json"))
+    assert r.returncode == 1
+    assert "X-bad" in r.stderr and "Traceback" not in r.stderr
+
+
 def test_run_and_diff_not_implemented():
     for sub in ("run", "diff"):
         r = cli(sub)
