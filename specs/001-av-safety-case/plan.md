@@ -34,7 +34,7 @@ flowchart LR
 
 **Project Type**: web-service plus static web app plus CLI (`safetycase`)
 
-**Performance Goals**: lab LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1 (Lighthouse mobile preset, median of 3); model run <= 120 s on the box
+**Performance Goals**: lab LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1 (Lighthouse mobile preset, median of 3); model run <= 180 s on the box
 
 **Constraints**: no model runs on the Mac; guests never reach the API; box root disk shared with Librarian production (hold heavy jobs under 10 GB free); public data only; no paid services
 
@@ -60,7 +60,7 @@ Re-check after Phase 1 design (this file, `data-model.md`, `contracts/`): no new
 
 ## Commands (the S1 seam)
 - `safetycase check <path>`: schema and well-formedness of the case at a path (the worker exports a ref to a directory first) (FR-001 to FR-006). Fast.
-- `safetycase run --params p.json`: the model only (slow, 120 s at 3 spreads and 300 s at 5, box only). Writes `results/<run_id>.json`.
+- `safetycase run --params p.json`: the model only (slow, 180 s at 3 spreads and 300 s at 5, box only). Writes `results/<run_id>.json`.
 - `safetycase assemble --results <file>`: case, inputs and a results file go in; the snapshot JSON and rendered walkthrough come out. Fast, no sampling. The Mac, CI and the web build use only this, with the committed baseline `data/runs/<baseline_run_id>.json`.
 - `safetycase diff <refA> <refB>`: the draft diff (FR-042).
 

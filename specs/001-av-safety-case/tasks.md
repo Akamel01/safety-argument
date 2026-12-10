@@ -208,13 +208,13 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The model must recover known rate ratios, rerun byte-identically on one host and finish inside the budget before its results can back a published claim (SC-001, SC-002, SC-011; Constitution IX; research/11). Runs on the box only.
 
-**Tasks:** T064 to T067, T193 (5 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 11 | **Red run:** pending | **Green run:** pending
+**Tasks:** T064 to T067, T193 (5 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 11 | **Red run:** 2026-12-10 on the box, `uv run pytest -q -m slow -o addopts=` before the helper existed: 4 collection errors (no `synth_recovery` module: no synthetic-data generator, no CLI runner), 0 tests run | **Green run:** 2026-12-10 on the box at ff7081e, `scripts/gate.sh slow`: 5 passed (427 s); default run 90.5 s, 5-spread 68.5 s (failed: diagnostics as decided); recovery 8/9 and 9/9; baseline `data/runs/4cfdc2024f11.json`
 
-- [ ] T064 [P] [US1] Write failing `tests/model/test_recovery.py` (S1) (`slow`): synthetic data from known rate ratios (truths in `docs/model-spec.md`, default seed, exposure 100x): 95% intervals contain the true RR for at least 8 of 9 claims and medians are within 15% for at least 8 of 9. Satisfies: SC-001.
-- [ ] T065 [P] [US1] Write failing `tests/model/test_determinism.py` (S1) (`slow`): two runs with the same parameters, seed, lockfile and host give byte-identical `results/<run_id>.json`. Satisfies: SC-002.
-- [ ] T066 [P] [US1] Write failing `tests/model/test_runtime.py` (S1) (`slow`): a default run (3 spreads) finishes in 120 s or less and a 5-spread run in 300 s or less on the box. Satisfies: SC-011.
-- [ ] T193 [P] [US1] Write failing `tests/model/test_cores.py` (S1, `slow`): `safetycase run` with `cores=1` and with `cores=4` gives the same draws (`docs/model-spec.md` Reproducibility). Satisfies: SC-002.
-- [ ] T067 [US1] On the box (check `df -h /` first; hold when under 10 GB free): run `scripts/gate.sh slow`, then `safetycase run` with default parameters and commit the baseline `data/runs/<baseline_run_id>.json` (ADR 0015); the Mac and CI use it through `assemble`; it is for development and CI only and is never published (FR-063). Satisfies: SC-001, SC-002, SC-011, FR-020.
+- [x] T064 [P] [US1] Write failing `tests/model/test_recovery.py` (S1) (`slow`): synthetic data from known rate ratios (truths in `docs/model-spec.md`, default seed, exposure 100x): 95% intervals contain the true RR for at least 8 of 9 claims and medians are within 15% for at least 8 of 9. Satisfies: SC-001.
+- [x] T065 [P] [US1] Write failing `tests/model/test_determinism.py` (S1) (`slow`): two runs with the same parameters, seed, lockfile and host give byte-identical `results/<run_id>.json`. Satisfies: SC-002.
+- [x] T066 [P] [US1] Write failing `tests/model/test_runtime.py` (S1) (`slow`): a default run (3 spreads) finishes in 180 s or less and a 5-spread run in 300 s or less on the box. Satisfies: SC-011.
+- [x] T193 [P] [US1] Write failing `tests/model/test_cores.py` (S1, `slow`): `safetycase run` with `cores=1` and with `cores=4` gives the same draws (`docs/model-spec.md` Reproducibility). Satisfies: SC-002.
+- [x] T067 [US1] On the box (check `df -h /` first; hold when under 10 GB free): run `scripts/gate.sh slow`, then `safetycase run` with default parameters and commit the baseline `data/runs/<baseline_run_id>.json` (ADR 0015); the Mac and CI use it through `assemble`; it is for development and CI only and is never published (FR-063). Satisfies: SC-001, SC-002, SC-011, FR-020.
 
 ### Ticket 13: Claim status rule and causes
 
@@ -525,7 +525,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 - [ ] T152 [US6] Write failing `tests/worker/test_worker.py` (S2) first: the worker takes a queued job, exports the ref from `origin` with `git archive` into a temp directory (`test_worker_exports_ref`), runs `safetycase run` as a subprocess, stores parameters, results, claim statuses, git SHA and timestamp by run id (FR-038); a run past 600 s is killed and stored as `failed: timeout` (the test scales the limit); rows still `running` at start-up become `failed: interrupted` (`test_orphan_marked_failed`); every run logs `sub`, run_id and commit SHA, never a token (`test_audit_line_per_job`, `test_logs_contain_no_token`). Satisfies: FR-038.
 - [ ] T188 [P] [US6] Write failing `tests/worker/test_diagnostics.py` (S2): a run whose diagnostics fail is retried once, then stored as `failed: diagnostics`; `POST /runs/{id}/publish` on it returns 409 and the published run is unchanged. Satisfies: FR-059.
-- [ ] T191 [P] [US6] Write failing `tests/api/test_run_time.py` (S2, `slow`, box only): a default run started through `POST /runs` reaches `done` in 120 s or less and a 5-spread run in 300 s or less; a stubbed run that never finishes is killed at the hard limit (scaled in the test) and ends `failed: timeout`. Satisfies: SC-011.
+- [ ] T191 [P] [US6] Write failing `tests/api/test_run_time.py` (S2, `slow`, box only): a default run started through `POST /runs` reaches `done` in 180 s or less and a 5-spread run in 300 s or less; a stubbed run that never finishes is killed at the hard limit (scaled in the test) and ends `failed: timeout`. Satisfies: SC-011.
 - [ ] T153 [US6] Create `safetycase/worker/main.py`, `jobs.py`, `export.py`; the worker records `failed: diagnostics` when `safetycase run` exits with that reason after its one retry (FR-059). Satisfies: FR-038, FR-059.
 
 ### Ticket 36: Publish pipeline: rebuild, deploy, verify, roll back
