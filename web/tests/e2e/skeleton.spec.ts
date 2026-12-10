@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("stub page lists the toy claims", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/skeleton/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const id of ["G-top", "G-undeveloped"]) {
     await expect(page.getByText(id, { exact: true })).toBeVisible();
@@ -11,7 +11,7 @@ test("stub page lists the toy claims", async ({ page }) => {
 });
 
 test("stub page has no serious or critical axe violations", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/skeleton/");
   const { violations } = await new AxeBuilder({ page }).analyze();
   const bad = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(bad.map((v) => v.id)).toEqual([]);
