@@ -1,13 +1,144 @@
+# Shipped case (T051). Claim text, criterion wording and branch notes are operator-owned: approvals/T054-case-text.md.
+# gsn2x check command (research/09, pinned v4.3.1): gsn2x -c case.yaml
+# Illustrative case on public data. No numbers here: figures come from data/inputs.yaml and the run (FR-012, FR-062).
 G-top:
-  text: Toy top claim for the walking skeleton. Not part of the shipped case.
-  supportedBy: S-argue
+  text: The fleet is acceptably safe in its operational design domain (ODD).
+  supportedBy: S-top
   inContextOf: C-scope
-S-argue:
-  text: Argue over the toy sub-claim.
+S-top:
+  text: Argue over four kinds of risk, one branch each.
   x-cae-block: decomposition
-  supportedBy: G-undeveloped
-G-undeveloped:
-  text: Toy sub-claim, deliberately undeveloped.
-  undeveloped: true
+  supportedBy: [G-arch, G-behav, G-inservice, G-monitor]
 C-scope:
-  text: Toy scope. Illustrative case on public data.
+  text: >-
+    Scope: illustrative case on public data, not any company's safety case. The fleet is hypothetical; public
+    Waymo rider-only data is used as evidence only. ODD: rider-only driving on surface streets in Phoenix,
+    San Francisco and Los Angeles, as covered by the cited sources.
+G-arch:
+  text: Architectural hazards of the fleet are identified and controlled.
+  undeveloped: true
+  x-note: >-
+    Undeveloped by design. Intended method: STPA, with ISO 21448 clauses 6 to 9. A developed STPA slice is
+    deferred.
+G-behav:
+  text: Behavioral hazards of the fleet's driving are identified and controlled.
+  undeveloped: true
+  x-note: >-
+    Undeveloped by design. Intended method: STPA, with ISO 21448 clauses 6 to 9. A developed STPA slice is
+    deferred.
+G-inservice:
+  text: >-
+    In service, the fleet's collision risk is below the human benchmark, in each city and for each outcome level.
+  supportedBy: S-inservice
+  inContextOf: C-criterion
+C-criterion:
+  text: >-
+    Acceptance criterion: for each city and outcome, the posterior probability that the fleet's crash rate is
+    below the human benchmark rate (rate ratio below one) is at least the acceptance threshold, allowing two Monte
+    Carlo standard errors, at every benchmark spread in the sensitivity set. The threshold and the spreads are
+    run parameters, shown with each run.
+S-inservice:
+  text: Argue over each city and outcome level separately; cities are not pooled.
+  x-cae-block: decomposition
+  supportedBy: [G-phx-any, G-phx-airbag, G-phx-serious, G-sf-any, G-sf-airbag, G-sf-serious, G-la-any, G-la-airbag, G-la-serious]
+G-monitor:
+  text: The fleet's in-service safety is monitored continuously against safety performance indicators (SPIs).
+  supportedBy: S-monitor
+  inContextOf: [C-spi-lagging, C-spi-leading]
+S-monitor:
+  text: Argue over a lagging SPI and a leading SPI, each with a threshold.
+  x-cae-block: decomposition
+  undeveloped: true
+C-spi-lagging:
+  text: >-
+    Lagging SPI: the injury crash rate against the human benchmark. Threshold: the in-service acceptance
+    criterion (rate ratio below one at the acceptance threshold).
+  x-spi: lagging
+  x-note: "current value: see the in-service branch evidence, Sn-phx-any, Sn-phx-airbag, Sn-phx-serious, Sn-sf-any, Sn-sf-airbag, Sn-sf-serious, Sn-la-any, Sn-la-airbag, Sn-la-serious"
+C-spi-leading:
+  text: >-
+    Leading SPI: the surrogate-conflict rate. Threshold: not set yet; to be set when the road digital twin
+    supplies a baseline.
+  x-spi: leading
+  x-note: "pending: road-digital-twin"
+G-phx-any:
+  text: In Phoenix, the fleet's rate of any-injury crashes is below the human benchmark rate.
+  supportedBy: Sn-phx-any
+  x-rate-ratio: {city: phoenix, outcome: any_injury}
+Sn-phx-any:
+  text: >-
+    Fleet crash count and rider-only miles for Phoenix, with the human benchmark rate for any-injury crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: Phoenix}
+G-phx-airbag:
+  text: In Phoenix, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
+  supportedBy: Sn-phx-airbag
+  x-rate-ratio: {city: phoenix, outcome: airbag}
+Sn-phx-airbag:
+  text: >-
+    Fleet crash count and rider-only miles for Phoenix, with the human benchmark rate for airbag-deployment crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: Phoenix}
+G-phx-serious:
+  text: In Phoenix, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
+  supportedBy: Sn-phx-serious
+  x-rate-ratio: {city: phoenix, outcome: serious}
+Sn-phx-serious:
+  text: >-
+    Fleet crash count and rider-only miles for Phoenix, with the human benchmark rate for serious-injury-or-worse crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: Phoenix}
+G-sf-any:
+  text: In San Francisco, the fleet's rate of any-injury crashes is below the human benchmark rate.
+  supportedBy: Sn-sf-any
+  x-rate-ratio: {city: san_francisco, outcome: any_injury}
+Sn-sf-any:
+  text: >-
+    Fleet crash count and rider-only miles for San Francisco, with the human benchmark rate for any-injury crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: San Francisco}
+G-sf-airbag:
+  text: In San Francisco, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
+  supportedBy: Sn-sf-airbag
+  x-rate-ratio: {city: san_francisco, outcome: airbag}
+Sn-sf-airbag:
+  text: >-
+    Fleet crash count and rider-only miles for San Francisco, with the human benchmark rate for airbag-deployment crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: San Francisco}
+G-sf-serious:
+  text: In San Francisco, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
+  supportedBy: Sn-sf-serious
+  x-rate-ratio: {city: san_francisco, outcome: serious}
+Sn-sf-serious:
+  text: >-
+    Fleet crash count and rider-only miles for San Francisco, with the human benchmark rate for serious-injury-or-worse crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: San Francisco}
+G-la-any:
+  text: In Los Angeles, the fleet's rate of any-injury crashes is below the human benchmark rate.
+  supportedBy: Sn-la-any
+  x-rate-ratio: {city: los_angeles, outcome: any_injury}
+Sn-la-any:
+  text: >-
+    Fleet crash count and rider-only miles for Los Angeles, with the human benchmark rate for any-injury crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: Los Angeles}
+G-la-airbag:
+  text: In Los Angeles, the fleet's rate of airbag-deployment crashes is below the human benchmark rate.
+  supportedBy: Sn-la-airbag
+  x-rate-ratio: {city: los_angeles, outcome: airbag}
+Sn-la-airbag:
+  text: >-
+    Fleet crash count and rider-only miles for Los Angeles, with the human benchmark rate for airbag-deployment crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: Los Angeles}
+G-la-serious:
+  text: In Los Angeles, the fleet's rate of serious-injury-or-worse crashes is below the human benchmark rate.
+  supportedBy: Sn-la-serious
+  x-rate-ratio: {city: los_angeles, outcome: serious}
+Sn-la-serious:
+  text: >-
+    Fleet crash count and rider-only miles for Los Angeles, with the human benchmark rate for serious-injury-or-worse crashes, from Kusano
+    et al. 2025 (arXiv 2505.01515, Tables 3 and 4). The posterior for this claim comes from the model run.
+  x-odd: {city: Los Angeles}

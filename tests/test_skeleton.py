@@ -3,6 +3,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "tests/fixtures/toy-results.json"
 
@@ -24,10 +26,11 @@ def test_assemble_writes_minimal_snapshot(tmp_path):
     assert r.returncode == 0, r.stderr
     snap = json.loads(out.read_text())
     assert snap["meta"]["run_id"] == "toy-0001"
-    # case.yaml holds 4 elements (T003); T001 text says 3, the contract says "every case element"
-    assert sorted(e["id"] for e in snap["elements"]) == ["C-scope", "G-top", "G-undeveloped", "S-argue"]
-    # ticket 13: claims now carry statuses; the hello case has an undeveloped branch, so both claims are unsupported
-    assert snap["claims"] == {"G-top": {"status": "unsupported"}, "G-undeveloped": {"status": "unsupported"}}
+    case = yaml.safe_load((ROOT / "case.yaml").read_text())
+    assert sorted(e["id"] for e in snap["elements"]) == sorted(case)  # every case element (T051: the shipped case)
+    # ticket 13: claims carry statuses; the shipped case has undeveloped branches, so the top claim is unsupported
+    assert snap["claims"]["G-top"] == {"status": "unsupported"}
+    assert sorted(snap["claims"]) == sorted(i for i in case if i.startswith("G-"))
     for later in ("branches", "ledger", "coverage", "odd", "vru", "standards"):
         assert later in snap and not snap[later]
 

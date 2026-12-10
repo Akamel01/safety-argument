@@ -1,1 +1,26 @@
-[]
+# Named defeaters (T052, FR-027). Types, targets, statuses and reasons are operator-owned: approvals/T054-case-text.md.
+- id: D-benchmark-like-for-like
+  type: undercutting
+  target: S-inservice
+  status: residual
+  reason: >-
+    The human benchmark may not match the fleet's exposure: the same roads, times, vehicle types and reporting
+    thresholds (Koopman and Widen's like-for-like baseline). The dynamic-adjusted benchmark of Kusano et al. 2025
+    Table 4 narrows the gap, and the benchmark spread set and the Scanlon et al. 2024 static benchmark test the
+    sensitivity, but a full match is not shown. Accepted as a residual doubt.
+- id: D-vru-risk-transfer
+  type: rebutting
+  target: G-inservice
+  status: residual
+  reason: >-
+    A lower total crash rate could hide a shift in the crash mix toward vulnerable road users (pedestrians,
+    cyclists, motorcyclists). No public per-city human VRU share exists, so the evidence is the Waymo safety hub's
+    all-locations counts and the fleet's per-city VRU share from the NHTSA SGO reports. The per-city comparison
+    stays a recorded gap (operator, 2026-12-08).
+- id: D-negligent-driving
+  type: rebutting
+  target: G-behav
+  status: open
+  reason: >-
+    A fleet that is safer on average may still drive in ways a careful human driver would be blamed for. The
+    behavioral branch that would address this is undeveloped, so the doubt is not answered.
