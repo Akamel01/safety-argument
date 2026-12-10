@@ -85,7 +85,7 @@ A three-valued result for each claim: `supported`, `defeated` or `unsupported`. 
 ## Coverage
 
 **Argument coverage**:
-The share of leaf claims that are backed by evidence. Undeveloped claims count against it.
+The share of leaf claims that have at least one linked evidence element, whatever their status. Undeveloped claims count against it.
 
 **ODD coverage**:
 For each cell of the ODD dimension matrix, whether the evidence actually covers it.
@@ -108,7 +108,7 @@ The hypothetical robotaxi fleet the case argues about. Public Waymo figures stan
 Miles driven with no human driver on board. This is the exposure for the fleet.
 
 **Human benchmark**:
-The crash rate of human drivers for the same outcome level in the same ODD subset, taken from police-reported data and adjusted (Scanlon et al. 2024).
+The crash rate of human drivers for the same outcome level in the same ODD subset, matched to where and when the fleet drives (Kusano et al. 2025, dynamic-adjusted). Scanlon et al. 2024 static county figures are the sensitivity check.
 _Avoid_: human baseline (use "benchmark" consistently)
 
 **Outcome level**:
@@ -118,16 +118,16 @@ The crash severity class a rate is counted for: any-injury, airbag deployment, o
 The fleet's crash rate divided by the human benchmark rate, for one outcome level in one ODD subset. A value below 1 means fewer crashes than the human benchmark.
 
 **Acceptance criterion**:
-The rule that decides whether a rate-ratio claim is supported: the posterior P(RR < 1) is at least 0.95, and this still holds under the benchmark-uncertainty sensitivity range.
+The rule that decides whether a rate-ratio claim is supported: the posterior P(RR < 1) minus twice its Monte Carlo error is at least the threshold (default 0.95, owner-editable), at every benchmark spread in the sensitivity set.
 
 **Benchmark spread**:
-The stated uncertainty around a human benchmark value, for example ±20%. It is modelled as lognormal.
+The stated uncertainty around a human benchmark value, for example 20%. It is modelled as lognormal with σ = ln(1 + spread), so a 40% spread means one standard deviation is a factor of 1.4.
 
 **Hierarchical model**:
 The Bayesian model in which each city's log rate ratio is drawn from a shared distribution across cities (partial pooling).
 
 **Miles needed**:
-The number of further rider-only miles required for a claim to meet its acceptance criterion at current rates.
+The number of further rider-only miles required for a claim to meet its acceptance criterion if the observed fleet rate continues. It is "not attainable" when the observed fleet rate is not below the benchmark, or when benchmark uncertainty alone keeps the criterion from being met.
 
 **Run**:
 One execution of the hierarchical model with a fixed set of parameters and a fixed code version. Each run produces results and the resulting claim statuses.
@@ -165,4 +165,20 @@ The owner-only area for changing model parameters, starting runs and publishing 
 The case as built from the main branch, shown to the owner with a diff against the last release.
 
 **Release**:
-A tagged version of the case. It is what guests see.
+A git tag of the case: its structure, text and defeaters. Guests see the latest release rendered with the published run.
+
+## Named defeaters
+
+**Like-for-like defeater**:
+The doubt that the human benchmark matches the fleet's exposure: the same roads, times, vehicle types and reporting thresholds. Koopman & Widen's "like-for-like baseline".
+
+**Negligent-driving defeater**:
+The doubt that the fleet, even if it is safer on average, still drives in ways a careful human driver would be blamed for.
+
+## Access
+
+| Role | Public pages and snapshot | Runs (create, read) | Publish a run | Draft view |
+|---|---|---|---|---|
+| Guest | read | no | no | no |
+| Signed-in Papyrus user who is not the owner | read | no | no | no |
+| Owner | read | yes | yes | read |

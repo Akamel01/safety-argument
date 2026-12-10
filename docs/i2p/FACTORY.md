@@ -4,7 +4,7 @@ Read by every idea-to-production stage. Change it only through a job, with the d
 
 ## Basics
 - Repo: Akamel01/safety-argument (public since 2026-12-08, by operator choice: portfolio) · Tracker: GitHub Issues · Default branch: main
-- Stack: pending: stage 04 (expected: Python for the argument model, validator and stats; a web viewer; FastAPI on the box)
+- Stack: Python 3.12 + uv (`safetycase`: case, inputs, model with PyMC, snapshot, FastAPI api); Next.js static export + TypeScript (`web/`); SQLite; Playwright, Lighthouse CI (ADR 0010)
 - Papyrus project: yes
 
 ## Gate
@@ -15,13 +15,13 @@ Read by every idea-to-production stage. Change it only through a job, with the d
 ## Environments and deploy
 | Environment | URL | How it deploys | Who triggers |
 |---|---|---|---|
-| preview | pending: stage 04 (build served on the box) | pending: stage 04 | orchestrator |
-| production | pending: stage 04 (e.g. safety-argument.papyrus-ai.net) | pending: stage 04 | orchestrator after release gates |
+| preview | production build served on the box over Tailscale (`http://akamel-linux:<port>`) | `npm run build` in `web/`, served from the box; API in test mode with stand-in JWKS | orchestrator |
+| production | https://safety-argument.papyrus-ai.net (web), https://safety-api.papyrus-ai.net (API) | web: Workers static assets, `wrangler deploy` from the publish job or `safetycase site publish`; API: compose service `safety_api` on the box behind tunnel `safety` | orchestrator after release gates; DNS record needs operator yes |
 
-Rollback: pending: stage 04 · Error tracking: none: ticket it · Health endpoint: pending: stage 04
+Rollback: `safetycase site rollback` (stored snapshot files); API: previous image tag + runs.db copy · Error tracking: none (failed runs keep `error`; publish history) · Health endpoint: `/v1/healthz`
 
 ## Risk
-- T2 paths: pending: stage 04 (auth, API write endpoints, deploy config, `.github/`)
+- T2 paths: `safetycase/api/`, `web/app/owner/`, `web/lib/auth`, `deploy/`, `web/wrangler.jsonc`, `.github/`, `scripts/gate.sh`, `safetycase/worker/`, `safetycase/site.py`, `scripts/release.sh`
 - Autonomy level: A2 (operator default) · History: 2026-12-08, A2, bootstrap
 - Extra escalation triggers for this repo: any change to a claim's text, an acceptance criterion or the stats model (the operator owns these, ADRs 0004–0005)
 

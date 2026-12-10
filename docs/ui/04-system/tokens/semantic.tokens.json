@@ -1,0 +1,122 @@
+{
+  "$description": "Semantic layer, non-colour. Aliases primitives only.",
+  "space": {
+    "gutter": {
+      "phone": {
+        "$type": "dimension",
+        "$value": "{space.4}"
+      },
+      "desktop": {
+        "$type": "dimension",
+        "$value": "{space.8}"
+      }
+    },
+    "stack": {
+      "tight": {
+        "$type": "dimension",
+        "$value": "{space.2}"
+      },
+      "base": {
+        "$type": "dimension",
+        "$value": "{space.4}"
+      },
+      "loose": {
+        "$type": "dimension",
+        "$value": "{space.8}"
+      }
+    },
+    "section": {
+      "$type": "dimension",
+      "$value": "{space.16}"
+    }
+  },
+  "size": {
+    "target": {
+      "min": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "phone": {
+        "$type": "dimension",
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        }
+      }
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": {
+        "value": 720,
+        "unit": "px"
+      }
+    },
+    "nav-bottom": {
+      "$type": "dimension",
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      }
+    }
+  },
+  "shadow": {
+    "card": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.7,
+          "hex": "#000000b3"
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 24,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 48,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -24,
+          "unit": "px"
+        }
+      },
+      "$description": "pa-shadow outer part; dark mode only, light uses none"
+    }
+  },
+  "blur": {
+    "glass": {
+      "$type": "dimension",
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      }
+    }
+  },
+  "motion": {
+    "hover": {
+      "$type": "duration",
+      "$value": "{duration.fast}"
+    },
+    "state": {
+      "$type": "duration",
+      "$value": "{duration.base}"
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "$value": "{easing.standard}"
+    }
+  }
+}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home. Safety argument for an illustrative robotaxi fleet</title>
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b0d;--glass:rgba(255,255,255,.07);--ink:#e8f1f0;--mute:#a3b6b4;--edge:rgba(255,255,255,.16);--edge-strong:rgba(255,255,255,.34);--accent:#9db8ff;--accent-ink:#0a1230;--crown:#9db8ff;--ok:#7fd39a;--warn:#f0b45a;--danger:#f07a6a;--line:rgba(157,184,255,.55);color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#f3f1ea;--glass:#fff;--ink:#14181f;--mute:#475062;--edge:rgba(20,24,31,.18);--edge-strong:rgba(20,24,31,.45);--accent:#213f9a;--accent-ink:#fff;--crown:#213f9a;--ok:#1d6a38;--warn:#855000;--danger:#a3321f;--line:rgba(33,63,154,.55);color-scheme:light}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:500;margin:0}
+p{margin:0}a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:8px;top:-60px;background:var(--bg);color:var(--ink);padding:10px 14px;border:2px solid var(--accent);z-index:10}
+.skip:focus{top:8px}
+ul{list-style:none;margin:0;padding:0}
+.crown{display:block;color:var(--crown)}
+.ic{flex:none;vertical-align:-3px}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st-supported{color:var(--ok)}.st-unsupported{color:var(--warn)}.st-defeated{color:var(--danger)}.st-undeveloped{color:var(--mute)}
+.fx{display:inline-block;font:500 .6875rem/1 "Geist Mono",ui-monospace,monospace;color:var(--mute);border:1px dashed var(--edge-strong);border-radius:3px;padding:3px 5px;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.nav-bot{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:719px){
+ .nav-top{display:none}
+ .nav-bot{display:block;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--edge)}
+ .nav-bot ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .nav-bot a{display:flex;align-items:center;justify-content:center;min-height:56px;text-decoration:none;font-size:.75rem;color:var(--mute)}
+ .nav-bot a[aria-current]{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+ body{padding-bottom:64px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+body{font-size:1rem}
+.top{display:flex;align-items:center;gap:24px;max-width:80rem;margin:0 auto;padding:18px 28px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:500 1.125rem "Source Serif 4",Georgia,serif}
+.brand .crown{width:34px;height:34px}
+.nav-top{margin-left:auto}
+.nav-top ul{display:flex;gap:4px;padding:4px;border:1px solid var(--edge);border-radius:999px;background:var(--glass)}
+.nav-top a{display:block;padding:8px 16px;text-decoration:none;color:var(--mute);border-radius:999px}
+.nav-top a:hover{color:var(--ink)}
+.nav-top a[aria-current]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.layout{max-width:80rem;margin:0 auto;padding:24px 28px 80px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.lead{position:sticky;top:24px}
+.title{color:var(--mute);font-size:.9375rem;margin-bottom:16px}
+h1{font-size:2.5rem;line-height:1.15;font-weight:500;text-wrap:balance}
+h1 .soft{color:var(--mute)}
+.res{margin-top:24px;padding:16px 20px;border:1px solid var(--edge);border-radius:20px;background:var(--glass);font-size:1.0625rem}
+.res .k{font-size:.8125rem;color:var(--mute);margin-bottom:4px}
+.what{margin-top:20px;color:var(--mute)}
+.illus{margin-top:12px;font-weight:500}
+.cta{display:inline-flex;align-items:center;min-height:48px;margin-top:24px;padding:0 24px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;border-radius:999px}
+.cta:hover{filter:brightness(1.08)}
+.tree h2{font-size:1.25rem;font-weight:500;margin-bottom:4px}
+.tree .hint{color:var(--mute);font-size:.9375rem;margin-bottom:20px}
+.tree ul ul{margin-left:14px;padding-left:22px;border-left:2px solid var(--line)}
+.tree li{position:relative;margin-top:12px}
+.tree ul ul>li::before{content:"";position:absolute;left:-22px;top:26px;width:20px;border-top:2px solid var(--line)}
+.tree ul ul>li:last-child{margin-bottom:0}
+.node{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px;border:1px solid var(--edge);border-radius:12px;background:var(--glass)}
+.node .t{font-size:.8125rem;color:var(--mute);min-width:3.4rem}
+.node .tx{font-weight:500}
+.node .r{margin-left:auto}
+.node.g0{border-color:var(--edge-strong)}
+.node.dev{border-color:var(--accent)}
+.node.und{border-style:dashed}
+.node.und .tx{color:var(--mute);font-weight:400}
+.cards{display:grid;gap:12px;margin-top:12px}
+.cc{border:1px solid var(--edge);border-radius:20px;background:var(--glass);padding:16px 20px}
+.cc h3{font-size:1.125rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
+.cc h3 span{font:400 .8125rem "Geist Mono",monospace;color:var(--mute)}
+.tree .cc ul{margin:8px 0 0;padding:0;border:0}.tree .cc li::before{display:none}
+.cc li{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.7fr)) minmax(0,1.1fr);gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--edge);margin:0}
+.cc li:first-child{border-top:0}
+.cc .o{font-weight:500}
+.cc .v{font:400 .9375rem "Geist Mono",monospace;font-variant-numeric:tabular-nums}
+.cc .v i{display:block;font:400 .6875rem "Hanken Grotesk",sans-serif;color:var(--mute);font-style:normal}
+.cc .s{font-size:.9375rem}
+.foot{margin-top:20px;color:var(--mute);font-size:.8125rem}
+.foot a{color:var(--ink)}
+@media (max-width:1023px){.layout{grid-template-columns:1fr;gap:32px}.lead{position:static}}
+@media (max-width:719px){
+ .top{padding:12px 16px}.layout{padding:12px 16px 32px}
+ h1{font-size:1.75rem}
+ .res{margin-top:16px;padding:12px 16px;font-size:1rem}
+ .what{margin-top:14px}.cta{width:100%;justify-content:center;margin-top:18px}
+ .tree ul ul{margin-left:6px;padding-left:16px}
+ .tree ul ul>li::before{left:-16px;width:14px}
+ .node{padding:10px 12px}
+ .node .r{margin-left:0;flex-basis:100%}
+ .cc{padding:12px 14px}
+ .cc li{grid-template-columns:repeat(3,1fr)}
+ .cc .o,.cc .s{grid-column:1/-1}
+}</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-supported" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8.2l2.2 2.2L11 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-unsupported" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.4"/><path d="M5.5 8h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-undeveloped" viewBox="0 0 16 16"><path d="M8 1.5L14.5 8L8 14.5L1.5 8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="i-developed" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</defs></svg><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="#"><svg class="crown " viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Papyrus crown"><path d="M32 61L32 28.862" stroke-width="2.356"/><path d="M32 36.449Q31.219 32.327 27.541 30.311Q28.321 34.433 32 36.449M32 36.449Q35.679 34.433 36.459 30.311Q32.781 32.327 32 36.449" stroke-width="1.456"/><path d="M32 28.862L15.931 17.188M32 28.862L20.325 12.793M32 28.862L25.862 9.972M32 28.862L32 9M32 28.862L38.138 9.972M32 28.862L43.675 12.793M32 28.862L48.069 17.188" stroke-width="0.9"/><path d="M15.931 17.188L20.325 12.793L25.862 9.972L32 9L38.138 9.972L43.675 12.793L48.069 17.188" stroke-width="1.456"/></svg><span>Safety argument</span></a><nav class="nav-top" aria-label="Main"><ul><li><a href="#" aria-current="page">Home</a></li><li><a href="#" >Argument</a></li><li><a href="#" >Confidence</a></li><li><a href="#" >Methodology</a></li><li><a href="#" >Sources</a></li></ul></nav></header>
+<div class="layout"><main id="main" style="display:contents">
+<div class="lead">
+<p class="title">Safety argument for an illustrative robotaxi fleet</p>
+<h1>Top claim: not yet supported. <span class="soft">3 of 4 branches are deliberately undeveloped.</span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></h1>
+<div class="res"><div class="k">Developed branch<span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></div>6 of 9 claims supported; 3 unsupported; 0 defeated.</div>
+<p class="what">A machine-readable safety case in GSN v3 with a CAE view. One branch is developed with evidence from public data. The others are deliberately undeveloped.</p>
+<p class="illus">Illustrative case on public data, not any company's safety case.</p>
+<a class="cta" href="#">Open the argument</a>
+</div>
+<section class="tree" aria-labelledby="t">
+<h2 id="t">The argument at a glance</h2>
+<p class="hint">Top claim, one strategy, four branches. Only one branch is developed.</p>
+<ul><li><div class="node g0"><span class="t">Top claim</span><span class="tx">The fleet is acceptably safe in its operational design domain</span><span class="r"><span class="st st-unsupported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-unsupported"/></svg><span>unsupported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></div>
+<ul><li><div class="node"><span class="t">Strategy</span><span class="tx">Argue over four branches</span></div>
+<ul>
+<li><div class="node und"><span class="t">Branch</span><span class="tx">Architectural</span><span class="r"><span class="st st-undeveloped"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-undeveloped"/></svg><span>undeveloped</span></span></span></div></li>
+<li><div class="node und"><span class="t">Branch</span><span class="tx">Behavioral</span><span class="r"><span class="st st-undeveloped"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-undeveloped"/></svg><span>undeveloped</span></span></span></div></li>
+<li><div class="node dev"><span class="t">Branch</span><span class="tx">In-service operational: collision risk against a human benchmark</span><span class="r"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-developed"/></svg> developed</span></div>
+<ul class="cards"><li><section class="cc" aria-labelledby="c-phx"><h3 id="c-phx">Phoenix<span>31.159M rider-only miles</span></h3><ul><li><span class="o">Any injury</span><span class="v">24<i>Events</i></span><span class="v">0.77<i>Observed</i></span><span class="v">2.09<i>Benchmark (adj.)</i></span><span class="s"><span class="st st-supported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-supported"/></svg><span>supported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li><li><span class="o">Airbag deployment</span><span class="v">8<i>Events</i></span><span class="v">0.26<i>Observed</i></span><span class="v">1.42<i>Benchmark</i></span><span class="s"><span class="st st-supported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-supported"/></svg><span>supported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li><li><span class="o">Serious injury or worse</span><span class="v">0<i>Events</i></span><span class="v">0.00<i>Observed</i></span><span class="v">0.12<i>Benchmark</i></span><span class="s"><span class="st st-unsupported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-unsupported"/></svg><span>unsupported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li></ul></section></li><li><section class="cc" aria-labelledby="c-sf"><h3 id="c-sf">San Francisco<span>18.260M rider-only miles</span></h3><ul><li><span class="o">Any injury</span><span class="v">16<i>Events</i></span><span class="v">0.88<i>Observed</i></span><span class="v">8.02<i>Benchmark (adj.)</i></span><span class="s"><span class="st st-supported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-supported"/></svg><span>supported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li><li><span class="o">Airbag deployment</span><span class="v">7<i>Events</i></span><span class="v">0.38<i>Observed</i></span><span class="v">2.31<i>Benchmark</i></span><span class="s"><span class="st st-supported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-supported"/></svg><span>supported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li><li><span class="o">Serious injury or worse</span><span class="v">2<i>Events</i></span><span class="v">0.11<i>Observed</i></span><span class="v">0.46<i>Benchmark</i></span><span class="s"><span class="st st-unsupported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-unsupported"/></svg><span>unsupported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li></ul></section></li><li><section class="cc" aria-labelledby="c-la"><h3 id="c-la">Los Angeles<span>6.448M rider-only miles</span></h3><ul><li><span class="o">Any injury</span><span class="v">8<i>Events</i></span><span class="v">1.24<i>Observed</i></span><span class="v">2.37<i>Benchmark (adj.)</i></span><span class="s"><span class="st st-supported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-supported"/></svg><span>supported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li><li><span class="o">Airbag deployment</span><span class="v">2<i>Events</i></span><span class="v">0.31<i>Observed</i></span><span class="v">1.18<i>Benchmark</i></span><span class="s"><span class="st st-supported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-supported"/></svg><span>supported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li><li><span class="o">Serious injury or worse</span><span class="v">0<i>Events</i></span><span class="v">0.00<i>Observed</i></span><span class="v">0.14<i>Benchmark</i></span><span class="s"><span class="st st-unsupported"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-unsupported"/></svg><span>unsupported</span></span><span class="fx" title="Placeholder value. Not a result of any run.">fixture</span></span></li></ul></section></li></ul></li>
+<li><div class="node und"><span class="t">Branch</span><span class="tx">Continuous monitoring</span><span class="r"><span class="st st-undeveloped"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-undeveloped"/></svg><span>undeveloped</span></span></span></div></li>
+</ul></li></ul></li></ul>
+<p class="foot">Per million miles. Counts and miles: Kusano et al. 2025, Table 3, through January 2025. Benchmark: Table 4 and Table A4; the any-injury benchmark is adjusted for under-reporting. Observed is events divided by miles. Claim status is a fixture; posterior values are not shown until a run is published. Sources: <a href="https://arxiv.org/abs/2505.01515">Kusano et al. 2025</a>, <a href="https://arxiv.org/abs/2312.13228">Scanlon et al. 2024</a>.</p>
+</section></main></div>
+<nav class="nav-bot" aria-label="Main (phone)"><ul><li><a href="#" aria-current="page">Home</a></li><li><a href="#" >Argument</a></li><li><a href="#" >Confidence</a></li><li><a href="#" >Methodology</a></li><li><a href="#" >More</a></li></ul></nav></body></html>

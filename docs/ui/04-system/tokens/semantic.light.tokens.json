@@ -1,0 +1,103 @@
+{
+  "$description": "Semantic colour layer, light mode. Same paths in light and dark.",
+  "color": {
+    "bg": {
+      "page": {
+        "$type": "color",
+        "$value": "{color.paper.50}"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{color.white}",
+        "$description": "Solid stand-in for a glass card; contrast is measured against this"
+      },
+      "glass": {
+        "$type": "color",
+        "$value": "{color.glass-light}"
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{color.ink.900}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{color.ink.600}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{color.paper.500}",
+        "$description": "Exempt from contrast (WCAG 1.4.3 inactive components)"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{color.white}"
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.lapis.700}"
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": "{color.paper.300}"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{color.paper.500}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$type": "color",
+        "$value": "{color.lapis.700}"
+      }
+    },
+    "status": {
+      "supported": {
+        "$type": "color",
+        "$value": "{color.green.700}"
+      },
+      "unsupported": {
+        "$type": "color",
+        "$value": "{color.amber.800}"
+      },
+      "defeated": {
+        "$type": "color",
+        "$value": "{color.red.700}"
+      },
+      "undeveloped": {
+        "$type": "color",
+        "$value": "{color.ink.600}"
+      },
+      "close": {
+        "$type": "color",
+        "$value": "{color.violet.700}"
+      }
+    },
+    "defeater": {
+      "eliminated": {
+        "$type": "color",
+        "$value": "{color.status.supported}"
+      },
+      "open": {
+        "$type": "color",
+        "$value": "{color.status.unsupported}"
+      },
+      "residual": {
+        "$type": "color",
+        "$value": "{color.status.close}"
+      }
+    },
+    "tree": {
+      "line": {
+        "$type": "color",
+        "$value": "{color.lapis.700}"
+      }
+    }
+  }
+}

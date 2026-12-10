@@ -1,0 +1,83 @@
+{
+  "$description": "Component colour layer, light.",
+  "color": {
+    "button": {
+      "primary-bg": {
+        "$type": "color",
+        "$value": "{color.accent.default}"
+      },
+      "primary-fg": {
+        "$type": "color",
+        "$value": "{color.text.on-accent}"
+      },
+      "ghost-fg": {
+        "$type": "color",
+        "$value": "{color.text.primary}"
+      }
+    },
+    "card": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.bg.glass}"
+      },
+      "bg-solid": {
+        "$type": "color",
+        "$value": "{color.bg.raised}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.default}"
+      }
+    },
+    "nav": {
+      "pill-bg": {
+        "$type": "color",
+        "$value": "{color.bg.glass}"
+      },
+      "active-bg": {
+        "$type": "color",
+        "$value": "{color.accent.default}"
+      },
+      "active-fg": {
+        "$type": "color",
+        "$value": "{color.text.on-accent}"
+      },
+      "item-fg": {
+        "$type": "color",
+        "$value": "{color.text.secondary}"
+      }
+    },
+    "input": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.bg.raised}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.strong}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.text.primary}"
+      },
+      "error": {
+        "$type": "color",
+        "$value": "{color.status.defeated}"
+      }
+    },
+    "notice": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.bg.raised}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border.strong}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.text.primary}"
+      }
+    }
+  }
+}

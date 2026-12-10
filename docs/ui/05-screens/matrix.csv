@@ -1,0 +1,131 @@
+screen,state,spec,living_mark
+home,ideal,"First viewport at 375 and 1280 (AC-28): title, what-it-is line, top claim framed as deliberate (home.topclaim), results line (home.results), the disclaimer, and Open the argument. Outline of top claim, strategy and four branches follows; developed branch expands to 3 x 3 DataRows.",
+home,empty,"No published run (home.empty): outline renders structure with every status shown as Undeveloped or 'no run', no numbers; Open the argument remains.",
+home,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+home,error-network,"Client navigation could not fetch this route: ErrorState network, copy common.error.network, Reload button. Nav stays usable.",
+home,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+home,partial,Run published but one claim lacks results: that DataRow shows 'Not available in this run' with the evidence link; other rows normal; results line counts only claims with a status.,
+home,error-validation,N/A: no input fields on this screen.,
+home,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+home,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+home,extreme-content,"City names, long branch titles and a 9-digit mile count wrap; ids never truncate; at 320 the DataRow stacks and nothing scrolls horizontally.",
+argument-gsn,ideal,"Full GSN outline with ViewSwitch, legend (argument.legend.undeveloped), context lists, status on every claim; selecting a claim opens DetailPanel summary beside (1280) or below (375) with link to the claim page.",
+argument-gsn,empty,No claim selected (argument.empty.selection): DetailPanel shows the prompt; tree fully usable.,
+argument-gsn,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+argument-gsn,error-network,"Client navigation could not fetch this route: ErrorState network, copy common.error.network, Reload button. Nav stays usable.",
+argument-gsn,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+argument-gsn,partial,"Snapshot has no run: tree shows structure, claim statuses read Undeveloped or Unsupported by rule with 'no run' note; no results in panel.",
+argument-gsn,error-validation,Unknown or malformed ?claim= in the URL is ignored: tree opens with no selection (argument.empty.selection); no error shown.,
+argument-gsn,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+argument-gsn,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+argument-gsn,extreme-content,Deep nesting: indent caps at 5 levels (later levels keep the connector but stop indenting) so 375 stays readable; 300-character claim text clamps at 6 lines with Show more.,
+argument-cae,ideal,"Same claim ids as GSN view (AC-33), each strategy with its block type (argument.cae.blocktype), selected claim stays selected and scrolled into view.",
+argument-cae,empty,No claim selected: same prompt as GSN (argument.empty.selection).,
+argument-cae,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+argument-cae,error-network,"Client navigation could not fetch this route: ErrorState network, copy common.error.network, Reload button. Nav stays usable.",
+argument-cae,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+argument-cae,partial,A strategy lacks a block type in the snapshot: schema forbids it (AC-11) so the build fails; the page shows 'Block type: not set' only in the dev build.,
+argument-cae,error-validation,"Unknown ?claim= ignored, as GSN view.",
+argument-cae,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+argument-cae,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+argument-cae,extreme-content,Block type tags wrap under the strategy text at 375; long strategy text clamps at 6 lines with Show more.,
+claim,ideal,"Claim text and ClaimStatusBadge, acceptance criterion, evidence with SourceLinks, ResultsTable per spread, defeaters, miles needed, context items; breadcrumb back to the branch in the outline.",
+claim,empty,"Claim with no evidence or no defeaters or undeveloped: claim.empty.evidence, claim.empty.defeaters ('a count of zero, not a finding of safety'), claim.undeveloped; each section replaced by its EmptyState.",
+claim,loading,Selecting another claim in the side outline swaps the panel: LivingMarkStatus reading for the section while it renders; route transitions use loading (common.loading).,reading
+claim,error-network,"Client navigation could not fetch this route: ErrorState network, copy common.error.network, Reload button. Nav stays usable.",
+claim,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+claim,partial,"Results missing in the published run (claim.partial): evidence and defeaters shown, results section replaced by the notice with link to Confidence.",
+claim,error-validation,Unknown claim_id in the URL (claim.error.notfound): ErrorState notfound with Open the argument. Treated as validation of the route parameter.,
+claim,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+claim,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+claim,extreme-content,"Eight defeaters, six evidence links with long titles and three spreads: ResultsTable scrolls in its own region at 375; titles wrap; miles needed with 9 digits wraps.",
+confidence,ideal,"m|n per branch (MnCount), DefeaterLedger, residual doubts list per branch, Coverage section (argument, ODD, defeater) and miles needed per unsupported claim (or why not attainable).",
+confidence,empty,"Branch with no identified defeaters (confidence.mn.none), ledger empty with no run (confidence.ledger.empty), no residual doubts (confidence.residual.none).",
+confidence,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+confidence,error-network,Ledger could not load (confidence.error.network) with Reload.,
+confidence,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+confidence,partial,Ledger present but coverage or miles needed missing from the snapshot: those sections show a Notice 'Not available in this run'; ledger and m|n stay.,
+confidence,error-validation,Ledger filters are native selects with fixed options; an unknown ?branch= or ?status= is ignored and the full ledger shows.,
+confidence,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+confidence,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+confidence,extreme-content,"Ledger of 40 defeaters: table scrolls inside its region at 375, reasons wrap, first 20 rows shown with 'Show all'; ODD matrix scrolls in its own region.",
+methodology,ideal,"Sections: model specification, priors, acceptance rule, benchmark spread set, sources list with primary URLs (AC-31). Prose in 720 px measure; headings in the right-hand contents list at 1280.",
+methodology,empty,N/A: the methodology is static text and is never empty; a missing parameter value falls back to partial.,
+methodology,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+methodology,error-network,Methodology could not load (methodology.error.network) with Reload.,
+methodology,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+methodology,partial,"Run parameters absent from the snapshot (no published run): text sections show; priors and spread set read 'Set by the published run, none yet'.",
+methodology,error-validation,N/A: no input fields on this screen.,
+methodology,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+methodology,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+methodology,extreme-content,Long formulas are set in code blocks that scroll in their own focusable region; headings and citations wrap.,
+sources,ideal,"Every source: citation, locator, URL as SourceLink, 'secondary' tag with sources.note.secondary for paywalled standards.",
+sources,empty,Inputs file did not load (sources.empty) with Reload.,
+sources,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+sources,error-network,Source list could not load (sources.error.network) with Reload.,
+sources,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+sources,partial,"A source lacks a locator: row shows citation and URL, locator cell 'Not given' (the build rejects a missing URL, AC-12).",
+sources,error-validation,N/A: no input fields on this screen.,
+sources,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+sources,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+sources,extreme-content,40-character-plus titles and 200-character URLs wrap with break-all on the URL; no horizontal scroll.,
+standards,ideal,"One CoverageMatrix per standard in scope, each in a DisclosureToggle section: every row shows clause number, official title, the elements that address it, address it in part, or leave a gap, and a verification-level word. Notice standards.notice.illustrative at the top; UL 4600 section shows standards.notice.edition. Elements link to the claim page.",
+standards,empty,Snapshot has no standards references (standards.empty) with Open the argument; no matrix is drawn.,
+standards,loading,"Route transition pending more than 300 ms: LivingMarkStatus loading with 'Loading the safety case.' (common.loading) under the nav. Page content is prerendered from the snapshot at build, so there is no data fetch (inferred).",loading
+standards,error-network,Standards trace could not load (standards.error.network) with Reload. Nav stays usable.,
+standards,signed-out,"Guest sees the normal render: no sign-in prompt, no cookie, no API request (AC-34). R2 nav shows 'Owner sign-in'.",
+standards,partial,"Some rows are TOC or SECONDARY and unchecked: Notice standards.notice.unchecked above the matrix, each such row labelled with its level word; a SECONDARY row shows its source (standards.level.secondary). A clause no element addresses reads standards.row.none.",
+standards,error-validation,N/A: no input fields on this screen. An unknown ?standard= in the URL is ignored and all sections show.,
+standards,permission-denied,"N/A: every role (guest, signed-in non-owner, owner) may read public pages.",
+standards,offline,Loaded page stays readable (snapshot is baked in). OfflineBanner with waiting mark; links to routes not yet fetched fall into error-network. No service worker in R1 (inferred).,waiting
+standards,extreme-content,"A standard with 40 or more rows: the table scrolls inside its labelled region at 375 and reflows to definition groups; first 20 rows shown with Show all; 80-character clause titles and a clause with 10 linked elements wrap, ids never truncate; no horizontal page scroll.",
+owner-panel,ideal,"ParameterForm with defaults (threshold, spread set, prior sd of mu, half-normal scale of tau, seed), RunList of newest runs, link to Draft. Start run returns the run id (owner.run.started) or the existing one (owner.run.existing).",idle
+owner-panel,empty,"No runs yet (owner.run.empty): form shown, list replaced by EmptyState with Start run.",idle
+owner-panel,loading,RunList fetching: LivingMarkStatus loading. After Start run submit: Button loading with developing mark until 202.,loading
+owner-panel,error-network,API unreachable (owner.error.network): ErrorState with Try again; states the public site is not affected; form disabled.,
+owner-panel,signed-out,Visitor without a session is redirected to Papyrus sign-in with next=/owner (AC-43); meanwhile owner.signedout shows with loading mark; nothing changes.,loading
+owner-panel,partial,"GET /runs fails but the form works: list shows ErrorState network inline, Start run stays enabled.",
+owner-panel,error-validation,API 422 (AC-38): each bad field marked with its message (owner.error.validation) and a summary Notice; focus moves to the summary; no run started.,
+owner-panel,error-busy,"API 409, a run is in progress (owner.run.busy): form disabled, Notice with link to the running run.",waiting
+owner-panel,permission-denied-guest,Guest never sees panel content: redirected to sign-in (same as signed-out). API 401 mid-session also redirects.,
+owner-panel,permission-denied-user,"Signed-in non-owner (owner.denied): 'Only the owner can use the control panel', Sign out button; no form, no data. API returned 403.",
+owner-panel,offline,OfflineBanner with waiting mark; all actions disabled with the reason 'You are offline'; last loaded data stays visible and is labelled as not refreshed.,waiting
+owner-panel,extreme-content,"100 runs in the list (cap): list scrolls in its region at 375, first 20 shown with Show all; seed at maximum 10 digits and 5 spreads fit the form at 320 without horizontal scroll.",
+owner-run,ideal,"Run id, parameters, per-claim CompareTable of status in this run versus the published run with changes highlighted by word and colour (AC-40), Publish run button. LivingMarkStatus done when finished.",done
+owner-run,empty,No published run to compare (run.compare.nopublished): table replaced by EmptyState with Publish run.,idle
+owner-run,loading,"Run still running (run.state.running): LivingMarkStatus developing, page polls GET /jobs/{id} every 5 s and updates itself; fetch pending shows loading.",developing
+owner-run,error-network,Run could not load (run.error.network) with Reload; polling failure keeps the last state and shows OfflineBanner.,
+owner-run,signed-out,Redirect to Papyrus sign-in with next set to this run path (AC-43); owner.signedout copy meanwhile.,loading
+owner-run,partial,"Run done but the comparison is missing: parameters and statuses of this run shown, CompareTable replaced by Notice 'Comparison not available'.",
+owner-run,error-validation,"Publish rejected because the run is not on the latest release (run.error.notrelease, API 409): Notice, Publish disabled with the reason.",
+owner-run,error-failed,"Run failed (run.state.failed): reason shown, link Back to control panel; no publish.",
+owner-run,error-notfound,No run with this id (run.error.notfound): ErrorState with Back to control panel.,
+owner-run,publishing,"Publish confirmed (run.publish.pending): button loading, LivingMarkStatus waiting for the deploy; page polls the job.",waiting
+owner-run,published,Publish finished (run.publish.done): LivingMarkStatus done; link to the public site.,done
+owner-run,permission-denied-guest,"Guest: redirected to sign-in, never sees run data (same as signed-out). API 401 mid-session also redirects.",
+owner-run,permission-denied-user,"Signed-in non-owner: owner.denied, Sign out; no run data. API returned 403.",
+owner-run,offline,OfflineBanner with waiting mark; all actions disabled with the reason 'You are offline'; last loaded data stays visible and is labelled as not refreshed. Publish disabled.,waiting
+owner-run,extreme-content,Nine claims by three spreads in CompareTable; long reasons in failure message wrap; run id 12 characters in mono never truncates.,
+owner-draft,ideal,"DiffList for main against the latest release tag: claims added, removed, changed; defeaters opened and closed; coverage change (AC-44, AC-45).",
+owner-draft,empty,No changes since the latest release (draft.empty).,idle
+owner-draft,no-release-tag,"No release tag exists yet (API 404 no_release_tag, FR-056): Notice draft.norelease; the case's claims are shown with a link to Argument; no diff.",idle
+owner-draft,loading,Diff computing or fetching: LivingMarkStatus loading.,loading
+owner-draft,error-network,Draft could not load (draft.error.network) with Reload.,
+owner-draft,signed-out,Redirect to Papyrus sign-in with next=/owner/draft (AC-43); owner.signedout copy meanwhile.,loading
+owner-draft,partial,"Diff returned without the coverage section: other sections show, coverage change shows 'Not available'.",
+owner-draft,error-validation,N/A: the draft view has no input fields.,
+owner-draft,permission-denied-guest,Guest: redirected to sign-in (same as signed-out); no diff shown.,
+owner-draft,permission-denied-user,"Signed-in non-owner: owner.denied, Sign out; no diff. API returned 403.",
+owner-draft,offline,OfflineBanner with waiting mark; all actions disabled with the reason 'You are offline'; last loaded data stays visible and is labelled as not refreshed.,waiting
+owner-draft,extreme-content,"300 changes: sections show counts, first 20 items each with Show all; claim ids never truncate; changed text shown as two lines (before, after) at 375.",
+auth-callback,ideal,Sign-in worked as the owner: no UI persists; the browser is sent to the validated next path (default /owner). Shown for at most the exchange time.,done
+auth-callback,empty,Arrived with neither code nor error parameter: treated as failure (auth.callback.error).,
+auth-callback,loading,"Exchanging the code (auth.callback.working): LivingMarkStatus loading, role=status.",loading
+auth-callback,error-network,Token exchange could not reach Papyrus: auth.callback.error with Go to Home; no session stored.,
+auth-callback,signed-out,No session results (user cancelled or code invalid): auth.callback.error with Go to Home and the Owner sign-in link.,
+auth-callback,partial,N/A: sign-in either completes or fails; there is no partial result.,
+auth-callback,error-validation,"State mismatch, or next outside this origin or longer than 2048 characters: next is dropped, visitor goes to /owner (AC-43); state mismatch shows auth.callback.error.",
+auth-callback,permission-denied-guest,N/A: reaching the callback without a session is covered by signed-out; a guest never sees data here.,
+auth-callback,permission-denied-user,"Signed in, not the owner (auth.callback.denied): Sign out or Go to Home; no data.",
+auth-callback,offline,Offline during exchange: auth.callback.error plus OfflineBanner (waiting); Go to Home works once the link is back.,waiting
+auth-callback,extreme-content,"N/A: the screen shows only fixed copy; long next values are dropped, never displayed.",

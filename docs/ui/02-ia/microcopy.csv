@@ -1,0 +1,117 @@
+id,screen,state,type,text,action
+common.nav.home,all,ideal,label,Home,
+common.nav.argument,all,ideal,label,Argument,
+common.nav.confidence,all,ideal,label,Confidence,
+common.nav.methodology,all,ideal,label,Methodology,
+common.nav.sources,all,ideal,label,Sources,
+common.nav.standards,all,ideal,label,Standards,
+common.nav.owner,all,ideal,label,Owner,
+common.nav.more,all,ideal,label,More,
+common.nav.signin,all,signed-out,label,Owner sign-in,
+common.disclaimer,all,ideal,notice,This is an illustrative case on public data. It is not any company's safety case.,
+common.loading,all,loading,status,Loading the safety case.,
+common.error.network,all,error-network,error,The page could not load. Check your connection and reload.,Reload
+common.error.notfound,all,error-notfound,error,This page does not exist in the published safety case. Go to Home or open the Argument page.,Go to Home
+common.status.supported,all,ideal,status,Supported,
+common.status.unsupported,all,ideal,status,Unsupported,
+common.status.defeated,all,ideal,status,Defeated,
+common.status.undeveloped,all,ideal,status,Undeveloped,
+home.title,home,ideal,label,Safety argument for an illustrative robotaxi fleet,
+home.what,home,ideal,notice,A machine-readable safety case in GSN v3 with a CAE view. One branch is developed with evidence from public data. The others are deliberately undeveloped.,
+home.topclaim,home,ideal,status,Top claim: {status}. {undeveloped_count} of {branch_count} branches are deliberately undeveloped.,
+home.results,home,ideal,status,Developed branch: {supported_count} of {claim_count} claims supported; {unsupported_count} unsupported; {defeated_count} defeated.,
+home.cta,home,ideal,label,Open the argument,Open the argument
+home.runid,home,ideal,label,Published run {run_id},
+home.empty,home,empty,empty,No published run is available yet. The case structure is shown without results. Open the Argument page.,Open the argument
+argument.title,argument-gsn,ideal,label,Argument,
+argument.switch.gsn,argument-gsn,ideal,label,GSN view,
+argument.switch.cae,argument-cae,ideal,label,CAE view,
+argument.legend.undeveloped,argument-gsn,ideal,notice,Undeveloped: deliberately not yet supported by sub-claims or evidence.,
+argument.empty.selection,argument-gsn,empty,empty,No claim is selected. Select a claim in the tree to see its details.,
+argument.cae.blocktype,argument-cae,ideal,label,Block type: {block_type},
+claim.title,claim,ideal,label,Claim {claim_id},
+claim.section.criterion,claim,ideal,label,Acceptance criterion,
+claim.section.evidence,claim,ideal,label,Evidence,
+claim.section.results,claim,ideal,label,Results per benchmark spread,
+claim.section.defeaters,claim,ideal,label,Defeaters,
+claim.section.milesneeded,claim,ideal,label,Miles needed,
+claim.milesneeded.value,claim,ideal,status,About {miles} more rider-only miles are needed if the observed fleet rate continues.,
+claim.milesneeded.notattainable.rate,claim,ideal,status,Not attainable at the current rate: the observed fleet rate is not below the human benchmark.,
+claim.milesneeded.notattainable.spread,claim,ideal,status,Not attainable: benchmark uncertainty dominates. More miles alone cannot meet the criterion.,
+claim.empty.evidence,claim,empty,empty,This claim cites no evidence. It is {status_word}. See why under Defeaters or open the Argument page.,Open the argument
+claim.empty.defeaters,claim,empty,empty,"No defeaters are recorded for this claim. That is a count of zero, not a finding of safety.",
+claim.undeveloped,claim,empty,empty,This claim is undeveloped on purpose: no sub-claims or evidence yet. Open the Argument page to see the developed branch.,Open the argument
+claim.error.notfound,claim,error-notfound,error,No claim with this id exists in the published case. Open the Argument page and select a claim.,Open the argument
+claim.partial,claim,partial,notice,Results for this claim are not available in the published run. Evidence and defeaters are shown. Try the Confidence page.,Open confidence
+claim.source.link,claim,ideal,label,Open source,
+confidence.title,confidence,ideal,label,Confidence,
+confidence.mn,confidence,ideal,label,Baconian confidence {m}|{n}: {m} eliminated out of {n} identified defeaters,
+confidence.mn.none,confidence,empty,empty,No defeaters identified for this branch. Baconian confidence is zero out of zero. Read the other branches or open the Argument page.,Open the argument
+confidence.ledger.title,confidence,ideal,label,Defeater ledger,
+confidence.ledger.empty,confidence,empty,empty,The defeater ledger is empty because no published run is available. Reload later or open the Argument page.,Reload
+confidence.residual.title,confidence,ideal,label,Residual doubts,
+confidence.residual.none,confidence,empty,empty,No open or residual defeaters on this branch.,
+confidence.coverage.title,confidence,ideal,label,Coverage,
+confidence.error.network,confidence,error-network,error,The ledger could not load. Check your connection and reload.,Reload
+methodology.title,methodology,ideal,label,Methodology,
+methodology.section.model,methodology,ideal,label,Model specification,
+methodology.section.priors,methodology,ideal,label,Priors,
+methodology.section.rule,methodology,ideal,label,Acceptance rule,
+methodology.section.spreads,methodology,ideal,label,Benchmark spread set,
+methodology.error.network,methodology,error-network,error,The methodology could not load. Check your connection and reload.,Reload
+sources.title,sources,ideal,label,Sources,
+sources.note.secondary,sources,ideal,notice,Marked secondary: the standard is paywalled and was not read in full.,
+sources.empty,sources,empty,empty,No sources are listed because the inputs file did not load. Reload the page.,Reload
+sources.error.network,sources,error-network,error,The source list could not load. Check your connection and reload.,Reload
+owner.title,owner-panel,ideal,label,Control panel,
+owner.param.threshold,owner-panel,ideal,label,Acceptance threshold,
+owner.param.spreads,owner-panel,ideal,label,Benchmark spread set,
+owner.param.musd,owner-panel,ideal,label,Prior sd of mu,
+owner.param.tau,owner-panel,ideal,label,Half-normal scale of tau,
+owner.param.seed,owner-panel,ideal,label,Seed,
+owner.run.start,owner-panel,ideal,label,Start run,Start run
+owner.run.started,owner-panel,ideal,status,Run {run_id} started.,
+owner.run.existing,owner-panel,ideal,notice,An identical run already exists: {run_id}. Open it instead of starting a new one.,Open run
+owner.run.busy,owner-panel,error-busy,error,"A run is already in progress. Wait for it to finish, then start yours.",
+owner.run.empty,owner-panel,empty,empty,No runs yet. Set parameters and start a run.,Start run
+owner.error.validation,owner-panel,error-validation,error,{field} is outside the allowed range {range}. Enter a value in range and start the run again.,
+owner.error.network,owner-panel,error-network,error,The control panel could not reach the API. Check your connection and try again. The public site is not affected.,Try again
+owner.denied,owner-panel,permission-denied,error,This account is not the owner. Only the owner can use the control panel. Sign out and sign in with the owner account.,Sign out
+owner.signedout,owner-panel,signed-out,notice,You are being sent to Papyrus sign-in. Nothing has changed.,
+run.title,owner-run,ideal,label,Run {run_id},
+run.state.running,owner-run,loading,status,Run in progress. This page updates when it finishes.,
+run.state.failed,owner-run,error,error,The run failed: {reason}. Check the parameters and start a new run.,Back to control panel
+run.compare.title,owner-run,ideal,label,Status in this run and in the published run,
+run.compare.nopublished,owner-run,empty,empty,"No run is published yet, so there is nothing to compare. Publish this run to set the baseline.",Publish run
+run.publish,owner-run,ideal,label,Publish run,Publish run
+run.publish.confirm,owner-run,ideal,notice,Publishing rebuilds the public site from the latest release and this run. Guests will see run {run_id}.,Publish run
+run.publish.pending,owner-run,loading,status,Publishing. The public site updates within minutes.,
+run.publish.done,owner-run,ideal,status,Published. Guests now see run {run_id}.,
+run.error.notrelease,owner-run,error-validation,error,"This run was not made on the latest release, so it cannot be published. Start a new run on the release.",Back to control panel
+run.error.notfound,owner-run,error-notfound,error,No run with this id exists. Open the control panel and choose a run from the list.,Back to control panel
+run.error.network,owner-run,error-network,error,The run could not load. Check your connection and reload.,Reload
+draft.title,owner-draft,ideal,label,Draft against the latest release,
+draft.empty,owner-draft,empty,empty,The draft has no changes since the latest release. Edit the case in git to see a diff.,
+draft.norelease,owner-draft,no-release-tag,empty,"No release yet, so there is nothing to compare against.",
+draft.error.network,owner-draft,error-network,error,The draft could not load. Check your connection and reload.,Reload
+draft.section.claims,owner-draft,ideal,label,"Claims added, removed and changed",
+draft.section.defeaters,owner-draft,ideal,label,Defeaters opened and closed,
+draft.section.coverage,owner-draft,ideal,label,Coverage change,
+auth.callback.working,auth-callback,loading,status,Finishing sign-in.,
+auth.callback.error,auth-callback,error,error,Sign-in did not finish. Return to Home and choose Owner sign-in to try again.,Go to Home
+auth.callback.denied,auth-callback,permission-denied,error,"Sign-in worked, but this account is not the owner. Sign out, or return to Home.",Go to Home
+standards.title,standards,ideal,label,Standards,
+standards.notice.illustrative,standards,ideal,notice,This is an illustrative trace of the argument to standard clauses. It is not a conformance assessment. Conformance assessment is out of scope.,
+standards.notice.edition,standards,ideal,notice,Clause numbers for UL 4600: {edition_note}.,
+standards.notice.unchecked,standards,partial,notice,Rows marked table of contents only or secondary source have not been checked against the standard itself.,
+standards.relation.addresses,standards,ideal,label,Addresses,
+standards.relation.partial,standards,ideal,label,Addresses in part,
+standards.relation.gap,standards,ideal,label,Gap,
+standards.level.p,standards,ideal,label,Primary text read,
+standards.level.op,standards,ideal,label,Checked by the operator against a licensed copy,
+standards.level.toc,standards,ideal,label,Table of contents only,
+standards.level.secondary,standards,ideal,label,Secondary source: {source},
+standards.row.none,standards,ideal,empty,No element addresses this clause. It is a gap.,
+standards.empty,standards,empty,empty,No standards trace is available because the snapshot has no references. Open the Argument page.,Open the argument
+standards.error.network,standards,error-network,error,The standards trace could not load. Check your connection and reload.,Reload
+common.offline,all,offline,notice,You are offline. Showing what was loaded last.,
