@@ -141,7 +141,35 @@ def bad_relation(s):
     s["standards"]["refs"][0]["relation"] = "meets"
 
 
-INVALID = [add_prob, add_score, add_conf, leaf_claim_level_prob, no_source, no_run_id, no_cae, bad_cae,
+def partial_params(s):
+    s["meta"]["params"] = {"seed": 1}  # run_id is set: all six params required
+
+
+def no_ess(s):
+    del next(iter(first_leaf(s)["leaf"]["results"].values()))["ess_i"]
+
+
+def no_n_lt1(s):
+    del next(iter(first_leaf(s)["leaf"]["results"].values()))["n_lt1"]
+
+
+def zero_ess(s):
+    next(iter(first_leaf(s)["leaf"]["results"].values()))["ess_i"] = 0
+
+
+def coverage_odd(s):
+    s["coverage"]["odd"] = {}
+
+
+def conforms_caps(s):
+    s["elements"][0]["text"] = "The fleet Conforms To UL 4600."
+
+
+def compliant_upper(s):
+    s["standards"]["notice"] = "COMPLIANT WITH ISO 26262."
+
+
+INVALID = [partial_params, no_ess, no_n_lt1, zero_ess, coverage_odd, conforms_caps, compliant_upper, add_prob, add_score, add_conf, leaf_claim_level_prob, no_source, no_run_id, no_cae, bad_cae,
            ref_no_level, refs_no_level, secondary_null_source, clause_text, row_clause_text, conforms, compliant,
            branch_no_warning, no_params, no_vru, bad_defeater_status, empty_reason, bad_relation]
 
@@ -161,3 +189,10 @@ def test_full_fixture_covers_contract():
     assert {d["status"] for d in s["ledger"]} == {"eliminated", "open", "residual"}
     assert {r["level"] for st in s["standards"]["matrices"].values() for r in st["rows"]} >= {"TOC", "SECONDARY"}
     assert s["meta"]["run_id"] == "fixture-0001"
+
+
+def test_empty_params_only_without_run():
+    assert errors(load("empty")) == []  # run_id null, params {}
+    s = load("empty")
+    s["meta"]["run_id"] = "x-1"
+    assert errors(s)

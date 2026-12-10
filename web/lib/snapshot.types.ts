@@ -84,6 +84,8 @@ export type Leaf = {
   "p_lt1": number;
   "p_gt1": number;
   "mcse": number;
+  "ess_i": number;
+  "n_lt1": number;
   "run_id": string;
 };
 };
@@ -166,7 +168,6 @@ export type Snapshot = {
   "total": number;
   "ratio": number | null;
 };
-  "odd"?: OddMatrix;
 };
   "odd": OddMatrix;
   "vru": {

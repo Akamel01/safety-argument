@@ -35,7 +35,7 @@ microcopy.csv keys: confidence.title, confidence.mn, confidence.mn.none, confide
 |---|---|---|---|---|---|
 | branches[*].m, n, residual ids, defeater coverage | snapshot.branches | ints, ids, ratio or n/a | confidence.mn.none | n/a | confidence.error.network |
 | ledger[*] | snapshot.ledger | id, type, target, status, reason | confidence.ledger.empty | n/a | same |
-| coverage.argument, coverage.odd | snapshot.coverage | ratio, matrix | partial notice | n/a | n/a |
+| coverage.argument, odd | snapshot.coverage, snapshot.odd | ratio, matrix | partial notice | n/a | n/a |
 | miles needed per unsupported claim | snapshot.claims | number or enum | omitted | n/a | n/a |
 
 ## States

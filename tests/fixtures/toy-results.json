@@ -1,4 +1,4 @@
 {
   "run_id": "toy-0001",
-  "params": {}
+  "params": {"ref": "release", "threshold": 0.95, "spreads": [0, 0.2, 0.4], "mu_sd": 1, "tau_scale": 0.5, "seed": 1}
 }

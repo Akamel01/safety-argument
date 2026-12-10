@@ -11,6 +11,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["schema_version", "run_id", "params"],
+      "if": {"properties": {"run_id": {"type": "string"}}, "required": ["run_id"]},
+      "then": {"properties": {"params": {"required": ["ref", "threshold", "spreads", "mu_sd", "tau_scale", "seed"]}}},
       "properties": {
         "schema_version": {"type": "string"},
         "run_id": {"type": ["string", "null"], "description": "null: no published run"},
@@ -19,7 +21,7 @@
         "built_at": {"type": "string"},
         "sources": {"type": "array", "items": {"$ref": "#/$defs/metaSource"}},
         "params": {
-          "description": "FR-062; data-model.md Run parameters. Fields optional so the assemble stub (empty params) validates; a published run carries all six.",
+          "description": "FR-062; data-model.md Run parameters. Empty only when run_id is null (see the if/then on meta).",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -66,8 +68,7 @@
             "total": {"type": "integer", "minimum": 0},
             "ratio": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
           }
-        },
-        "odd": {"$ref": "#/$defs/oddMatrix"}
+        }
       }
     },
     "odd": {"$ref": "#/$defs/oddMatrix"},
@@ -154,7 +155,7 @@
     "text": {
       "description": "Free text. FR-049: never says conforms to / compliant with / complies with / certified.",
       "type": "string",
-      "not": {"pattern": "([Cc]onforms to|[Cc]ompliant with|[Cc]omplies with|[Cc]ertified)"}
+      "not": {"pattern": "([Cc][Oo][Nn][Ff][Oo][Rr][Mm][Ss] [Tt][Oo]|[Cc][Oo][Mm][Pp][Ll][Ii][Aa][Nn][Tt] [Ww][Ii][Tt][Hh]|[Cc][Oo][Mm][Pp][Ll][Ii][Ee][Ss] [Ww][Ii][Tt][Hh]|[Cc][Ee][Rr][Tt][Ii][Ff][Ii][Ee][Dd])"}
     },
     "ids": {"type": "array", "items": {"type": "string"}},
     "relation": {"description": "data-model.md x-std.relation", "enum": ["addresses", "partial", "gap"]},
@@ -270,13 +271,15 @@
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["median", "interval", "p_lt1", "p_gt1", "mcse", "run_id"],
+            "required": ["median", "interval", "p_lt1", "p_gt1", "mcse", "ess_i", "n_lt1", "run_id"],
             "properties": {
               "median": {"type": "number"},
               "interval": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
               "p_lt1": {"type": "number", "minimum": 0, "maximum": 1},
               "p_gt1": {"type": "number", "minimum": 0, "maximum": 1},
               "mcse": {"type": "number", "minimum": 0},
+              "ess_i": {"type": "number", "exclusiveMinimum": 0},
+              "n_lt1": {"type": "integer", "minimum": 0},
               "run_id": {"type": "string", "minLength": 1}
             }
           }
