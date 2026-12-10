@@ -46,10 +46,8 @@ test("J-2 headline on a phone: first screen needs no scrolling (2 steps, 1 is a 
     await expect(el).toBeVisible();
     // boundingBox does not wait, and hydration may swap the prerendered nodes between calls: poll until it measures
     await expect
-      .poll(async () => { const b = await el.boundingBox(); return b ? b.y + b.height : null; }, { message: "element on first screen" })
-      .not.toBeNull();
-    const box = (await el.boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(usable);
+      .poll(async () => { const b = await el.boundingBox(); return b ? b.y + b.height : Infinity; }, { message: "element on first screen" })
+      .toBeLessThanOrEqual(usable);
   }
   await expect(page.locator(".fx")).toHaveCount(0); // home reads the snapshot: no fixture marker
   j.done();
