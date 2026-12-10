@@ -230,10 +230,10 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The serious-injury claim answer is "how many more miles" or "never at this rate"; a deterministic closed-form approximation avoids re-sampling (ADR 0013; FR-017).
 
-**Tasks:** T071 to T072 (2 tasks) | **Risk tier:** T1 (plus operator review: model directory) | **Release:** R1 | **Depends on:** Ticket 13, Ticket 02, Ticket 11 | **Red run:** pending | **Green run:** pending
+**Tasks:** T071 to T072 (2 tasks) | **Risk tier:** T1 (plus operator review: model directory) | **Release:** R1 | **Depends on:** Ticket 13, Ticket 02, Ticket 11 | **Red run:** local, `uv run pytest tests/model/test_miles.py`: 13 failed, 4 passed (the 4 are the no-value cases; no `leaf` exists yet) | **Green run:** local, `uv run pytest tests/model tests/case tests/schema -m "not slow"`: 173 passed, 2 skipped; ruff clean; CI link on the PR
 
-- [ ] T071 [US1] Write failing `tests/model/test_miles.py` first (S1, through `safetycase assemble` on fixture results; the pure function is not tested directly): (when the largest spread is 0, sigma = 0 and case (b) does not apply, so only (a) or (c) can occur) (a) "not attainable at the current rate" when observed r = k/m >= benchmark b; (b) "not attainable: benchmark uncertainty dominates" when Phi(-ln(r/b)/sigma) < threshold with sigma = ln(1 + largest spread); (c) otherwise additional rider-only miles by bisection on the log of the extra miles to 1% relative tolerance, deterministic; exactly one of the three, in that order; a claim unsupported only by an open defeater gets no value. Satisfies: FR-017.
-- [ ] T072 [US1] Create `safetycase/model/miles.py` (pure function, no sampling) and extend `safetycase assemble` so rate-ratio claims carry miles needed or its reason. Satisfies: FR-017.
+- [x] T071 [US1] Write failing `tests/model/test_miles.py` first (S1, through `safetycase assemble` on fixture results; the pure function is not tested directly): (when the largest spread is 0, sigma = 0 and case (b) does not apply, so only (a) or (c) can occur) (a) "not attainable at the current rate" when observed r = k/m >= benchmark b; (b) "not attainable: benchmark uncertainty dominates" when Phi(-ln(r/b)/sigma) < threshold with sigma = ln(1 + largest spread); (c) otherwise additional rider-only miles by bisection on the log of the extra miles to 1% relative tolerance, deterministic; exactly one of the three, in that order; a claim unsupported only by an open defeater gets no value. Satisfies: FR-017.
+- [x] T072 [US1] Create `safetycase/model/miles.py` (pure function, no sampling) and extend `safetycase assemble` so rate-ratio claims carry miles needed or its reason. Satisfies: FR-017.
 
 ### Ticket 15: Snapshot assembly (S1 seam)
 

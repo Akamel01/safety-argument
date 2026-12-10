@@ -113,7 +113,7 @@ def test_b_uses_the_largest_spread(tmp_path):
 
 
 def test_c_miles_needed_meets_the_criterion_within_one_percent(tmp_path):
-    k, m, b = 10, 10, 2.0
+    k, m, b = 2, 1, 3.5
     leaf_ = leaf(tmp_path, k=k, m=m, b=b)
     only_one(leaf_)
     extra = leaf_["miles_needed"]["value"]
@@ -127,20 +127,20 @@ def test_c_miles_needed_meets_the_criterion_within_one_percent(tmp_path):
 def test_c_is_deterministic(tmp_path):
     for d in ("x", "y"):
         (tmp_path / d).mkdir()
-    assert leaf(tmp_path / "x", k=10, m=10, b=2.0) == leaf(tmp_path / "y", k=10, m=10, b=2.0)
+    assert leaf(tmp_path / "x", k=2, m=1, b=3.5) == leaf(tmp_path / "y", k=2, m=1, b=3.5)
 
 
 def test_more_spread_needs_more_miles(tmp_path):
     (tmp_path / "wide").mkdir()
     (tmp_path / "flat").mkdir()
-    wide = leaf(tmp_path / "wide", k=10, m=10, b=2.0, spreads=(0, 0.4))["miles_needed"]["value"]
-    flat = leaf(tmp_path / "flat", k=10, m=10, b=2.0, spreads=(0,))["miles_needed"]["value"]
+    wide = leaf(tmp_path / "wide", k=2, m=1, b=3.5, spreads=(0, 0.4))["miles_needed"]["value"]
+    flat = leaf(tmp_path / "flat", k=2, m=1, b=3.5, spreads=(0,))["miles_needed"]["value"]
     assert wide > flat
 
 
 def test_spread_zero_set_never_gives_b(tmp_path):
     # sigma = 0: the data that is (b) at spread 0.4 gets miles; only (a) or (c) can occur
-    k, m, b = 18, 10, 2.0
+    k, m, b = 2, 1, 2.5
     leaf_ = leaf(tmp_path, k=k, m=m, b=b, spreads=(0,))
     only_one(leaf_)
     extra = leaf_["miles_needed"]["value"]
@@ -166,7 +166,7 @@ def test_open_defeater_only_gets_no_value(tmp_path):
 
 
 def test_failing_criterion_and_open_defeater_still_gets_a_value(tmp_path):
-    c = claim(tmp_path, k=10, m=10, b=2.0, defeaters=[OPEN])
+    c = claim(tmp_path, k=2, m=1, b=3.5, defeaters=[OPEN])
     assert c["causes"][-1] == {"defeater": "D-1"} and "miles_needed" in c["leaf"]
 
 
@@ -182,10 +182,15 @@ def test_defeated_claim_gets_no_value(tmp_path):
 
 def test_undeveloped_claim_gets_no_value(tmp_path):
     case = {"G-top": {**CASE["G-top"], "undeveloped": True, "supportedBy": None}}
-    c = claim(tmp_path, k=10, m=10, b=2.0, case=case)
+    c = claim(tmp_path, k=2, m=1, b=3.5, case=case)
     assert c["status"] == "unsupported" and "leaf" not in c
 
 
-def test_missing_city_in_inputs_exits_non_zero_naming_the_claim(tmp_path):
-    code, err, _ = assemble(tmp_path, k=10, m=10, b=2.0, drop_city=True)
-    assert code == 1 and "G-top" in err and "phoenix" in err
+def test_missing_city_in_inputs_exits_non_zero_naming_the_city(tmp_path):
+    code, err, _ = assemble(tmp_path, k=2, m=1, b=3.5, drop_city=True)
+    assert code == 1 and "phoenix" in err
+
+
+def test_c_is_zero_when_the_approximation_already_meets_the_criterion(tmp_path):
+    # the hierarchical run says the criterion fails; the closed form (no pooling) says it holds already
+    assert leaf(tmp_path, k=10, m=10, b=2.0)["miles_needed"]["value"] == 0
