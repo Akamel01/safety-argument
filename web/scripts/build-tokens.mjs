@@ -9,9 +9,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dir = join(root, "docs/ui/04-system/tokens");
 const out = join(root, "web/styles/tokens.css");
 
-const flatten = (node, prefix = "", acc = {}) => {
-  if (node && typeof node === "object" && "$value" in node) acc[prefix] = node;
-  else for (const [k, v] of Object.entries(node ?? {})) if (!k.startsWith("$")) flatten(v, prefix ? `${prefix}.${k}` : k, acc);
+// a group's $type is inherited by the tokens under it (DTCG)
+const flatten = (node, prefix = "", acc = {}, type) => {
+  if (node && typeof node === "object" && "$value" in node) acc[prefix] = { $type: type, ...node };
+  else for (const [k, v] of Object.entries(node ?? {})) if (!k.startsWith("$")) flatten(v, prefix ? `${prefix}.${k}` : k, acc, node?.$type ?? type);
   return acc;
 };
 
@@ -20,6 +21,10 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
   const set = /dark/i.test(f) ? "dark" : /light/i.test(f) ? "light" : "base";
   Object.assign(sets[set], flatten(JSON.parse(readFileSync(join(dir, f), "utf8"))));
 }
+
+// app-level scale tokens (web/tokens/*.json): same DTCG shape, shared mode, added after the protected design set
+const appDir = join(root, "web/tokens");
+for (const f of readdirSync(appDir).filter((f) => f.endsWith(".json")).sort()) Object.assign(sets.base, flatten(JSON.parse(readFileSync(join(appDir, f), "utf8"))));
 
 const dim = (d) => `${d.value}${d.unit}`;
 const family = (n) => (/\s/.test(n) ? `"${n}"` : n);
@@ -40,12 +45,15 @@ function css(tok, mode) {
   }
 }
 const name = (p) => `--${p.replace(/\./g, "-")}`;
+// font sizes come out in rem (px / 16) so text follows the browser's default font size (WCAG 1.4.4); spacing stays px
+const rem = (p, v) => (p.startsWith("font.size.") ? v.replace(/^(-?[\d.]+)px$/, (_, n) => `${+n / 16}rem`) : v);
 const lines = (tokens, mode, indent) =>
-  Object.keys(tokens).sort().map((p) => `${indent}${name(p)}: ${css(tokens[p], mode)};`).join("\n");
+  Object.keys(tokens).sort().map((p) => `${indent}${name(p)}: ${rem(p, css(tokens[p], mode))};`).join("\n");
 
 const FONTS = [
   ["Source Serif 4", "source-serif-4-latin-wght-normal.woff2"],
   ["Hanken Grotesk", "hanken-grotesk-latin-wght-normal.woff2"],
+  ["Geist Mono", "geist-mono-latin-wght-normal.woff2"],
 ];
 const faces = FONTS.map(([n, f]) => `@font-face {\n  font-family: "${n}";\n  font-style: normal;\n  font-weight: 200 900;\n  font-display: swap;\n  src: url("/fonts/${f}") format("woff2");\n}`).join("\n");
 

@@ -91,6 +91,7 @@ export type Leaf = {
 };
   "miles_needed"?: SourcedValue;
   "not_attainable"?: "not attainable at the current rate" | "not attainable: benchmark uncertainty dominates";
+  "miles_note"?: "met under the single-city estimate; pooling across cities keeps it unsupported";
 };
 
 export type Branch = {

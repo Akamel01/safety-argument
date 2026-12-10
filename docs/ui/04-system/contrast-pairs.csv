@@ -34,3 +34,8 @@ color.border.strong,color.bg.raised,3
 color.input.border,color.input.bg,3
 color.tree.line,color.bg.page,3
 color.input.error,color.input.bg,4.5
+color.button.ghost-fg,color.bg.page,4.5
+color.notice.border,color.notice.bg,3
+color.status.unsupported,color.notice.bg,3
+color.status.defeated,color.notice.bg,3
+color.status.defeated,color.bg.page,3

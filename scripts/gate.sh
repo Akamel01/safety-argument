@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The one gate (Constitution V). Usage: scripts/gate.sh fast|full|slow
 #   fast  ruff, pytest (not slow), tsc, eslint
-#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), UI gate (matrix, contrast, tokens), gsn2x, assemble, next build (prototype), Playwright, plain next build without the state switch, deploy stub
+#   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), UI gate (matrix, contrast, tokens), gsn2x, assemble, next build (prototype), Playwright, plain next build without the state switch or the gallery route, deploy stub
 #   slow  pytest -m slow; first needs >= 10 GB free on / (box only)
 # The Lighthouse step is a placeholder: it prints "SKIPPED (placeholder, ticket 28)" and passes until ticket 28 (T124),
 # which pins @lhci/cli and runs `npx lhci autorun` against lighthouserc.json (T031 defers it there: no Lighthouse CLI is installed yet).
@@ -51,8 +51,8 @@ full() {
   step next-build npm --prefix web run build:proto
   step gitleaks-out gitleaks dir web/out --config .gitleaks.toml --no-banner
   step playwright bash -c 'cd web && npx playwright test'
-  # a plain build must carry no ?state= switch; it also becomes the output the deploy stub ships
-  step plain-build bash -c 'npm --prefix web run build && ! grep -rl "Prototype states for" web/out'
+  # a plain build must carry no ?state= switch and no /gallery route (T037); it also becomes the output the deploy stub ships
+  step plain-build bash -c 'npm --prefix web run build && ! grep -rl "Prototype states for" web/out && ! grep -rl "Primitives gallery" web/out && ! test -e web/out/gallery'
   step deploy-stub deploy/stub-deploy.sh web/out
   step lighthouse echo "SKIPPED (placeholder, ticket 28)"
 }
