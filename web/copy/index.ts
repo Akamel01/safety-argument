@@ -12,8 +12,8 @@ import { draft } from "./draft";
 import { auth } from "./auth";
 import { standards } from "./standards";
 import { state } from "./state";
-import { shell } from "./shell";
 import { data } from "./data";
 import { argview } from "./argview";
+import { shell } from "./shell";
 
-export const copy = { ...common, ...home, ...argument, ...claim, ...confidence, ...methodology, ...sources, ...owner, ...run, ...draft, ...auth, ...standards, ...state, ...shell, ...data, ...argview } as const;
+export const copy = { ...common, ...home, ...argument, ...claim, ...confidence, ...methodology, ...sources, ...owner, ...run, ...draft, ...auth, ...standards, ...state, ...data, ...argview, ...shell } as const;
