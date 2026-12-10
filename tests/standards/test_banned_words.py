@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 BANNED = re.compile(r"conforms to|compliant with|complies with|certified", re.I)
 SKIP = {"node_modules", ".next", "out", "test-results", "playwright-report"}
 BINARY = {".png", ".ico", ".woff", ".woff2", ".jpg", ".svg"}
-FIELDS = {"standard_title", "edition", "clause", "title", "source_url", "level", "edition_note", "licence_note"}
+FIELDS = {"standard_title", "edition", "clause", "title", "source_url", "level", "edition_note", "licence_note",
+          "source_note"}
 
 
 def hits(path):

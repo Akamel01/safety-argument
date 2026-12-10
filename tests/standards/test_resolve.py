@@ -82,3 +82,35 @@ def test_shipped_case_resolves_against_the_shipped_catalogue():
     r = subprocess.run(["uv", "run", "--quiet", "safetycase", "check", str(ROOT)], cwd=ROOT, capture_output=True,
                        text=True)
     assert r.returncode == 0, r.stderr
+
+
+def assemble_without_xstd(tmp_path, drop):
+    """Assemble the shipped case with the x-std removed from one case element or defeater."""
+    case = yaml.safe_load((ROOT / "case.yaml").read_text())
+    defeaters = yaml.safe_load((ROOT / "defeaters.yaml").read_text())
+    for e in [case.get(drop), *[d for d in defeaters if d["id"] == drop]]:
+        if e:
+            del e["x-std"]
+    (tmp_path / "case.yaml").write_text(yaml.safe_dump(case))
+    (tmp_path / "defeaters.yaml").write_text(yaml.safe_dump(defeaters))
+    r = subprocess.run(["uv", "run", "--quiet", "safetycase", "assemble", "--case", str(tmp_path / "case.yaml"),
+                        "--results", str(ROOT / "tests/fixtures/toy-results.json"), "--out", str(tmp_path / "s.json")],
+                       cwd=ROOT, capture_output=True, text=True)
+    return r.returncode, r.stderr
+
+
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("eid", ["G-phx-any", "G-la-serious", "S-inservice", "C-spi-leading", "D-negligent-driving"])
+def test_build_refuses_a_claim_strategy_spi_or_defeater_without_x_std(tmp_path, eid):  # FR-045
+    rc, err = assemble_without_xstd(tmp_path, eid)
+    assert rc != 0
+    assert eid in err and "FR-045" in err and "Traceback" not in err
+
+
+def test_build_accepts_a_context_without_x_std(tmp_path):  # only claims, strategies, defeaters and SPIs need one
+    case = yaml.safe_load((ROOT / "case.yaml").read_text())
+    assert "x-std" in case["C-scope"]
+    rc, err = assemble_without_xstd(tmp_path, "C-scope")
+    assert rc == 0, err

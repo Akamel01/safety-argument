@@ -87,12 +87,57 @@ def test_refs_come_from_elements_and_defeaters_and_match_the_catalogue(std):
         assert ref["relation"] in {"addresses", "partial", "gap"}
 
 
-def test_some_clause_nobody_cites_still_has_a_row(std):  # the catalogue lists relevant clauses, not only cited ones
-    cited = {r["key"] for r in std["refs"]}
-    assert set(std["catalogue"]) - cited
-
-
 def test_catalogue_entries_carry_no_clause_text_field(std):
     allowed = {"standard", "standard_title", "edition", "clause", "title", "source_url", "level", "edition_note",
-               "licence_note"}
+               "licence_note"}  # source_note is folded into the matrix row's source and never published here
     assert all(set(c) <= allowed for c in std["catalogue"].values())
+
+
+def row(std, s, clause):
+    return next(r for r in std["matrices"][s]["rows"] if r["clause"] == clause)
+
+
+def test_literal_rows_of_the_shipped_case(std):  # pinned values, not recomputed from refs
+    r = row(std, "ul4600", "16.2")
+    assert r["addresses"] == ["C-spi-lagging"] and r["gap"] == ["C-spi-leading"] and r["partial"] == []
+    cities = [f"G-{c}-{o}" for c in ("phx", "sf", "la") for o in ("any", "airbag", "serious")]
+    assert row(std, "ul4600", "12.1")["addresses"] == ["G-inservice", *cities]
+    assert row(std, "iso21448", "9")["gap"] == ["G-arch", "G-behav"]
+    assert row(std, "sae-j3016", "all")["partial"] == ["C-scope"]
+
+
+def test_every_claim_strategy_spi_and_defeater_has_a_reference(std):  # FR-045
+    case = yaml.safe_load((ROOT / "case.yaml").read_text())
+    defeaters = yaml.safe_load((ROOT / "defeaters.yaml").read_text())
+    need = {i for i, e in case.items() if i.startswith(("G-", "S-")) or "x-spi" in e} | {d["id"] for d in defeaters}
+    assert need <= {r["element"] for r in std["refs"]}
+
+
+def test_the_catalogue_lists_only_clauses_the_case_cites(std):  # no uncited table-of-contents rows are published
+    assert set(std["catalogue"]) == {r["key"] for r in std["refs"]}
+
+
+def test_ul4600_rows_cite_the_document_their_titles_came_from(std):
+    assert {c["source_url"] for k, c in std["catalogue"].items() if k.startswith("ul4600:")} == {
+        "https://users.ece.cmu.edu/~koopman/ul4600/191213_UL4600_VotingVersion.pdf"}
+
+
+def test_secondary_rows_say_what_the_title_rests_on(std):
+    for s in ("sae-j3016", "ieee2846", "iso-pas-8800"):
+        cite = std["matrices"][s]["rows"][0]["source"]["cite"]
+        assert ";" in cite, cite  # "<standard>, <edition>; <what was actually seen>"
+
+
+def test_build_on_a_synthetic_catalogue():
+    from safetycase.standards import matrix
+    cat = {"a:1": {"standard": "a", "standard_title": "A", "edition": "e", "clause": "1", "title": "One",
+                   "source_url": "u", "level": "TOC"},
+           "a:2": {"standard": "a", "standard_title": "A", "edition": "e", "clause": "2", "title": "Two",
+                   "source_url": "https://x", "level": "SECONDARY", "source_note": "seen in a preview"}}
+    refs = [{"element": "G-1", "key": "a:1", "relation": "partial", "level": "TOC"},
+            {"element": "G-2", "key": "a:1", "relation": "gap", "level": "TOC"}]
+    rows = matrix.build(cat, refs)["a"]["rows"]
+    assert rows[0] == {"clause": "1", "title": "One", "level": "TOC", "addresses": [], "partial": ["G-1"],
+                       "gap": ["G-2"], "source": None}
+    assert rows[1]["addresses"] == rows[1]["partial"] == rows[1]["gap"] == []
+    assert rows[1]["source"] == {"cite": "A, e; seen in a preview", "locator": "clause 2", "url": "https://x"}
