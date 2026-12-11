@@ -3,6 +3,7 @@ import { ClaimStatusBadge, claimStatusWord } from "@/components/argument/ClaimSt
 import { DefeaterStatusChip } from "@/components/argument/DefeaterStatusChip";
 import { SourceLink } from "@/components/argument/SourceLink";
 import { fmt } from "@/components/data/format";
+import { MilesLine } from "@/components/data/MilesLine";
 import { ResultsTable, resultRows } from "@/components/data/ResultsTable";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -10,7 +11,7 @@ import { Link } from "@/components/ui/Link";
 import { copy } from "@/copy";
 import { fill } from "@/lib/fill";
 import "./claim.css";
-import type { ClaimModel, Input, Item, Miles } from "./model";
+import type { ClaimModel, Input, Item } from "./model";
 
 const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
   <section data-section={id}>
@@ -41,35 +42,6 @@ function InputRow({ input }: { input: Input }) {
       {input.source ? <SourceLink {...input.source} /> : input.runId ? fill(copy["claim.input.run"].text, { run_id: input.runId }) : null}
     </li>
   );
-}
-
-function MilesLine({ m }: { m: Miles }) {
-  switch (m.kind) {
-    case "needed":
-      return (
-        <p>
-          {fill(copy["claim.milesneeded.value"].text, { miles: fmt.miles(m.value) })}
-          {m.source ? <> <SourceLink {...m.source} /></> : m.runId ? <> {fill(copy["claim.input.run"].text, { run_id: m.runId })}</> : null}
-        </p>
-      );
-    case "rate":
-      return <p>{copy["claim.milesneeded.notattainable.rate"].text}</p>;
-    case "spread":
-      return <p>{copy["claim.milesneeded.notattainable.spread"].text}</p>;
-    case "note":
-      return (
-        <p>
-          {copy["claim.milesneeded.note"].text}
-          {m.runId ? <> {fill(copy["claim.input.run"].text, { run_id: m.runId })}</> : null}
-        </p>
-      );
-    case "defeater":
-      return <p>{copy["claim.milesneeded.defeater"].text}</p>;
-    case "supported":
-      return <p>{copy["argview.panel.nomiles"].text}</p>;
-    default:
-      return unavailable;
-  }
 }
 
 export function ClaimPage({ model: m }: { model: ClaimModel }) {

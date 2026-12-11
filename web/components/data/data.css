@@ -7,7 +7,7 @@
 .dtable{width:max-content;min-width:100%}
 .dtable th,.dtable td{white-space:nowrap}
 .dtable th[scope=row]{font-weight:var(--font-weight-medium)}
-.dtable td.reason{white-space:normal;min-width:var(--size-measure)}
+.dtable td.reason{white-space:normal;min-width:calc(var(--size-measure) * 0.75);max-width:calc(var(--size-measure) * 0.75)}
 .dtable caption{white-space:normal;contain:inline-size}
 .cov-state{display:inline-flex;align-items:center;gap:var(--space-1-5)}
 .filters{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-2)}

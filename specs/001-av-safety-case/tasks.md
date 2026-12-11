@@ -327,11 +327,11 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The confidence page answers "how confident, and what would change your mind" in four steps (FR-032; `docs/ui/05-screens/confidence.md`).
 
-**Tasks:** T096 to T098 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 21, Ticket 16 | **Red run:** pending | **Green run:** pending
+**Tasks:** T096 to T098 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 21, Ticket 16 | **Red run:** local 2026-12-10: 16 failed, 4 passed (confidence.spec.ts, chromium-desktop) | **Green run:** local 2026-12-10: 365 passed (chromium-desktop proto build), pytest 401 passed, gate fast OK; CI pending
 
-- [ ] T096 [US3] Write failing `web/tests/ui/confidence.spec.ts` (S3) first, one test per cell named exactly by its id: `confidence.ideal`, `confidence.empty`, `confidence.loading`, `confidence.error-network`, `confidence.signed-out`, `confidence.partial`, `confidence.error-validation`, `confidence.permission-denied`, `confidence.offline`, `confidence.extreme-content`. Satisfies: FR-032, SC-003.
-- [ ] T097 [US3] Create `web/app/confidence/page.tsx`: DefeaterLedger, MnCount per branch, residual doubts by branch, miles needed (or its reason) per unsupported claim, CoverageMatrix. Satisfies: FR-032, FR-017, FR-022, FR-024, FR-025, FR-026.
-- [ ] T098 [US3] Remove `test.fixme` from `web/tests/e2e/j3.spec.ts` and make it pass in 4 steps. Satisfies: SC-016.
+- [x] T096 [US3] Write failing `web/tests/ui/confidence.spec.ts` (S3) first, one test per cell named exactly by its id: `confidence.ideal`, `confidence.empty`, `confidence.loading`, `confidence.error-network`, `confidence.signed-out`, `confidence.partial`, `confidence.error-validation`, `confidence.permission-denied`, `confidence.offline`, `confidence.extreme-content`. Satisfies: FR-032, SC-003.
+- [x] T097 [US3] Create `web/app/confidence/page.tsx`: DefeaterLedger, MnCount per branch, residual doubts by branch, miles needed (or its reason) per unsupported claim, CoverageMatrix. Satisfies: FR-032, FR-017, FR-022, FR-024, FR-025, FR-026.
+- [x] T098 [US3] Remove `test.fixme` from `web/tests/e2e/j3.spec.ts` and make it pass in 4 steps. Satisfies: SC-016.
 
 ### Ticket 23: Walkthrough check and rendering
 

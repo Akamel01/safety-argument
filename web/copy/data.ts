@@ -19,6 +19,7 @@ export const data = {
   "data.filter.all": { text: "All" },
   "data.ledger.count": { text: "{shown} of {total} defeaters shown" },
   "data.ledger.nomatch": { text: "No defeater matches these filters." },
+  "data.ledger.showall": { text: "Show all" },
   "data.coverage.argument": { text: "Argument coverage: {covered} of {total} leaf claims with linked evidence" },
   "data.coverage.defeater": { text: "Defeater coverage ({branch}): {m} of {n} eliminated" },
   "data.coverage.defeater.na": { text: "Defeater coverage ({branch}): n/a" },

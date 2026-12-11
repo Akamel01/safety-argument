@@ -1,7 +1,10 @@
 // T012 (S3, SC-016): J-1, J-2, J-3 and J-8 (J-4 is tests/e2e/j4.spec.ts) by clicks only, within each journey's optimal step count.
 // Runs in every project, so at 1280x800 and 375x667 (and the three engines).
 // Budget = optimal steps minus the journey's read steps; gotos and clicks are counted for real (helpers.ts).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { copy } from "../../copy";
 import { DISCLAIMER, isPhone, journey, nav } from "./helpers";
 
 test("J-1 follow the argument to a claim (6 steps, 1 is a read)", async ({ page }) => {
@@ -53,15 +56,32 @@ test("J-2 headline on a phone: first screen needs no scrolling (2 steps, 1 is a 
 });
 
 test("J-3 confidence and what would change my mind (4 steps, 2 are reads)", async ({ page }) => {
+  // the page reads the assembled snapshot, so what it must show is read from the same file, never typed in
+  const snap = JSON.parse(readFileSync(join(process.cwd(), "data/snapshot.json"), "utf8")) as {
+    branches: Record<string, { m: number; n: number }>;
+    claims: Record<string, { leaf?: unknown }>;
+  };
+  const branches = Object.entries(snap.branches);
+  const withResults = Object.keys(snap.claims).filter((id) => snap.claims[id].leaf);
   const j = await journey(page, 4, { reads: 2 });
   await j.goto("/");
   await nav(page, "Confidence");
   await expect(page.getByRole("heading", { level: 1, name: "Confidence" })).toBeVisible();
-  await expect(page.getByText(/Baconian confidence \d+\|\d+: \d+ eliminated out of \d+ identified defeaters/)).toHaveCount(4);
+  // m|n per branch: the long form, with the counts of that branch
+  const mn = page.getByTestId("branch-mn");
+  await expect(mn).toHaveCount(branches.length);
+  for (const [id, b] of branches) {
+    const card = page.locator(`[data-branch="${id}"]`);
+    await expect(card.getByTestId("branch-mn")).toContainText(`${b.m}|${b.n}`);
+    await expect(card.getByTestId("branch-mn").getByText(b.n === 0 ? /no defeaters identified/ : new RegExp(`Baconian confidence ${b.m}\\|${b.n}: ${b.m} eliminated out of ${b.n} identified defeaters`))).toHaveCount(1);
+  }
   await expect(page.getByRole("heading", { name: "Defeater ledger" })).toBeVisible();
+  await expect(page.getByTestId("defeater-ledger").locator("tbody tr").first()).toBeVisible();
+  // miles needed, or the reason it is not attainable or not needed, for every claim that has results (the serious-injury ones included)
   const miles = page.getByRole("region", { name: "Miles needed" });
-  await expect(miles.getByText("G-phx-serious")).toBeVisible();
-  await expect(miles.getByText(/About .* more rider-only miles|Not attainable/).first()).toBeVisible();
+  await expect(miles.getByTestId("claim-miles-needed")).toHaveCount(withResults.length);
+  await expect(miles.getByRole("link", { name: "G-phx-serious", exact: true })).toBeVisible();
+  await expect(miles.getByTestId("claim-miles-needed").filter({ hasText: "G-phx-serious" }).getByText(new RegExp([copy["claim.milesneeded.value"].text.split("{miles}")[0], copy["claim.milesneeded.notattainable.rate"].text, copy["claim.milesneeded.notattainable.spread"].text, copy["argview.panel.nomiles"].text].map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")))).toBeVisible();
   await expect(page.getByRole("heading", { name: /Residual doubts/ }).first()).toBeVisible();
   j.done();
 });
