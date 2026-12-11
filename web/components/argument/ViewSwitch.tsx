@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { copy } from "@/copy";
 import { CLAIM_PARAM, withClaim } from "@/lib/selection";
 import type { View } from "./model";
@@ -11,11 +11,21 @@ import type { View } from "./model";
 const PATHS = { gsn: "/argument/", cae: "/argument/cae/" } as const;
 type Props = { current: View; paths?: Record<View, string> };
 
+// The switch is a route change, so the page remounts and the clicked link is gone. Client navigation keeps this module alive,
+// so a flag set on click lets the new switch take focus back (argument-cae.md, Accessibility: focus stays on the ViewSwitch).
+let switched = false;
+
 function Switch({ current, paths = PATHS, claim }: Props & { claim: string | null }) {
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!switched) return;
+    switched = false;
+    nav.current?.querySelector<HTMLElement>("a[aria-current=page]")?.focus({ preventScroll: true });
+  }, []);
   return (
-    <nav className="switch" aria-label={copy["argview.nav"].text}>
+    <nav ref={nav} className="switch" aria-label={copy["argview.nav"].text}>
       {(["gsn", "cae"] as const).map((v) => (
-        <Link key={v} scroll={false} href={withClaim(paths[v], claim)} aria-current={v === current ? "page" : undefined}>
+        <Link key={v} scroll={false} onClick={() => (switched = v !== current)} href={withClaim(paths[v], claim)} aria-current={v === current ? "page" : undefined}>
           {copy[`argument.switch.${v}`].text}
         </Link>
       ))}

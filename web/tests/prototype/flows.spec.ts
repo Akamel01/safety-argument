@@ -1,8 +1,6 @@
-// T012 (S3, SC-016): J-1, J-2, J-3, J-4 and J-8 by clicks only, within each journey's optimal step count.
+// T012 (S3, SC-016): J-1, J-2, J-3 and J-8 (J-4 is tests/e2e/j4.spec.ts) by clicks only, within each journey's optimal step count.
 // Runs in every project, so at 1280x800 and 375x667 (and the three engines).
 // Budget = optimal steps minus the journey's read steps; gotos and clicks are counted for real (helpers.ts).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { DISCLAIMER, isPhone, journey, nav } from "./helpers";
 
@@ -82,25 +80,6 @@ test("J-3 confidence and what would change my mind (4 steps, 2 are reads)", asyn
   await expect(miles.getByRole("link", { name: "G-phx-serious", exact: true })).toBeVisible();
   await expect(miles.getByTestId("claim-miles-needed").filter({ hasText: "G-phx-serious" }).getByText(/About .* more rider-only miles|Not attainable|No further miles are needed/)).toBeVisible();
   await expect(page.getByRole("heading", { name: /Residual doubts/ }).first()).toBeVisible();
-  j.done();
-});
-
-test("J-4 same argument in CAE (2 steps)", async ({ page }) => {
-  const j = await journey(page, 2);
-  await j.goto("/argument/?claim=G-phx-serious");
-  // claims only (element type from the snapshot, not an id prefix): the CAE prototype also tags its strategies
-  // TODO(ticket 24): /argument/cae still reads fixtures that mirror case.yaml; once it reads the snapshot, compare the full id sets
-  const claimIds: string[] = (JSON.parse(readFileSync(join(process.cwd(), "data/snapshot.json"), "utf8")).elements as { id: string; type: string }[]).filter((e) => e.type === "claim").map((e) => e.id);
-  const ids = () => page.locator("[data-claim-id]").evaluateAll((els, known) => els.map((e) => e.getAttribute("data-claim-id")!).filter((id) => known.includes(id)).sort(), claimIds);
-  await expect(page.locator("[data-claim-id='G-top']")).toBeAttached(); // wait for hydration before reading ids
-  const gsn = await ids();
-  await page.getByRole("link", { name: "CAE view" }).click();
-  await expect(page).toHaveURL(/\/argument\/cae\//);
-  await expect(page.getByText(/Block type: \w+/).first()).toBeAttached(); // CAE content has rendered
-  const cae = await ids();
-  expect(cae).toEqual(gsn);
-  expect(cae.length).toBeGreaterThanOrEqual(9);
-  await expect(page.locator("[data-claim-id='G-phx-serious'][aria-current='true']")).toBeInViewport();
   j.done();
 });
 

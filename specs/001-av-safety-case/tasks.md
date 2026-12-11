@@ -355,11 +355,11 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** Interviewers ask for both notations; the CAE view must show the same claim ids with each strategy's block type and keep the selection (FR-033, FR-011; `docs/ui/05-screens/argument-cae.md`).
 
-**Tasks:** T102 to T104 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 17 | **Red run:** pending | **Green run:** pending
+**Tasks:** T102 to T104 (3 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 17 | **Red run:** 2026-12-10 commit b76825a, local chromium-desktop `playwright test tests/ui/argument-cae.spec.ts tests/e2e/j4.spec.ts`: 13 tests, 9 failed, 4 passed (loading, error-network, empty, permission-denied pass on the old fixture page) | **Green run:** 2026-12-10 local chromium-desktop, same specs plus argument-gsn and tests/prototype: 181 passed; tsc, eslint clean; CI on the PR
 
-- [ ] T102 [P] [US4] Write failing `web/tests/ui/argument-cae.spec.ts` (S3) first, one test per cell named exactly by its id: `argument-cae.ideal`, `argument-cae.empty`, `argument-cae.loading`, `argument-cae.error-network`, `argument-cae.signed-out`, `argument-cae.partial`, `argument-cae.error-validation`, `argument-cae.permission-denied`, `argument-cae.offline`, `argument-cae.extreme-content`. Satisfies: FR-033, FR-011, SC-003.
-- [ ] T103 [P] [US4] Write failing `web/tests/e2e/j4.spec.ts` (S3): from Argument, switch to CAE in 2 steps; the CAE view renders the same set of claim ids as the GSN view, shows each strategy's block type, and a selected claim stays selected and in view after switching. Satisfies: FR-033, FR-011, SC-016.
-- [ ] T104 [US4] Create `web/app/argument/cae/page.tsx` and `web/components/argument/CaeBlockTag.tsx` (block type tag on each strategy). Satisfies: FR-033, FR-011.
+- [x] T102 [P] [US4] Write failing `web/tests/ui/argument-cae.spec.ts` (S3) first, one test per cell named exactly by its id: `argument-cae.ideal`, `argument-cae.empty`, `argument-cae.loading`, `argument-cae.error-network`, `argument-cae.signed-out`, `argument-cae.partial`, `argument-cae.error-validation`, `argument-cae.permission-denied`, `argument-cae.offline`, `argument-cae.extreme-content`. Satisfies: FR-033, FR-011, SC-003.
+- [x] T103 [P] [US4] Write failing `web/tests/e2e/j4.spec.ts` (S3): from Argument, switch to CAE in 2 steps; the CAE view renders the same set of claim ids as the GSN view, shows each strategy's block type, and a selected claim stays selected and in view after switching. Satisfies: FR-033, FR-011, SC-016.
+- [x] T104 [US4] Create `web/app/argument/cae/page.tsx`; the block-type tag on each strategy is rendered in `ArgumentNode.tsx` (no separate `CaeBlockTag` component: it is one span). Satisfies: FR-033, FR-011.
 
 **Checkpoint**: US4 independently testable: CAE view matches GSN claim ids.
 

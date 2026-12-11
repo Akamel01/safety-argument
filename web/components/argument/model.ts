@@ -8,6 +8,9 @@ export type ArgumentData = Pick<Snapshot, "elements" | "claims" | "ledger"> & {
 };
 export type View = "gsn" | "cae";
 
+// Only what the argument patterns read, so the client gets no more of the snapshot than it shows (both views).
+export const argumentData = (s: Snapshot): ArgumentData => ({ elements: s.elements, claims: s.claims, ledger: s.ledger, meta: { params: s.meta.params, sources: s.meta.sources, run_id: s.meta.run_id }, branches: s.branches });
+
 export const claimIds = (els: Element[]) => els.filter((e) => e.type === "claim").map((e) => e.id);
 
 // the one element nothing points at

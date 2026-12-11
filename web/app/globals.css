@@ -120,6 +120,7 @@ tr.chg td,tr.chg th{background:color-mix(in srgb,var(--color-status-unsupported)
  .tree ul ul>li::before{left:calc(-1 * var(--space-4));width:var(--space-3-5)}
  .node{padding:var(--space-2-5) var(--space-3)}.node .r{margin-left:0;flex-basis:100%}
  .cc{padding:var(--space-3) var(--space-3-5)}.cc li{grid-template-columns:repeat(3,1fr)}.cc .o,.cc .s{grid-column:1/-1}
+ .tree a[data-claim-id]{scroll-margin-bottom:var(--size-nav-bottom)}
  .nav-bot{display:block;position:fixed;left:0;right:0;bottom:0;z-index:var(--z-nav);background:var(--color-bg-page);border-top:var(--border-width) solid var(--color-border-default)}
  .nav-bot .bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
  .nav-bot a,.nav-bot button{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--size-nav-bottom);text-decoration:none;font:400 var(--font-size-xs) var(--font-family-body);color:var(--color-text-secondary);background:none;border:0;cursor:pointer}
