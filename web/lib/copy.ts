@@ -41,7 +41,6 @@ export const STATE_COPY: Record<string, Spec> = {
   "argument-gsn.partial": e("notice", "state.argument-gsn.partial", { keep: true }),
   "argument-cae.empty": e("empty", "argument.empty.selection", { keep: true }),
   "argument-cae.partial": e("notice", "state.argument-cae.partial", { keep: true }),
-  "claim.empty": e("empty", "claim.empty.evidence", { vars: { status_word: "Unsupported" }, ...OPEN_ARG }),
   "claim.loading": e("status", "common.loading", { mark: "reading" }),
   "claim.partial": e("notice", "claim.partial", { action: undefined, keep: true }),
   "claim.error-validation": e("error", "claim.error.notfound", OPEN_ARG),

@@ -18,13 +18,12 @@ test("J-1 follow the argument to a claim (6 steps, 1 is a read)", async ({ page 
   await page.getByRole("link", { name: /G-phx-any/ }).click(); // J-1.3: select the claim, the panel fills
   await page.getByRole("link", { name: "Open claim page" }).click(); // J-1.4
   await expect(page.getByRole("heading", { level: 1 })).toContainText("G-phx-any");
-  // J-1.5 read: criterion, evidence (placeholder sources, no links to real ones), results per spread
+  // J-1.5 read: criterion, evidence with its source links, results per spread
   for (const h of ["Acceptance criterion", "Evidence", "Results per benchmark spread", "Defeaters"]) {
     await expect(page.getByRole("heading", { name: h })).toBeVisible();
   }
-  await expect(page.getByRole("region", { name: "Evidence" }).getByText("fixture (placeholder)").first()).toBeVisible();
-  await expect(page.locator("a[href^='https://']")).toHaveCount(0);
-  await expect(page.getByRole("table", { name: "Results per benchmark spread" }).getByRole("row")).toHaveCount(4); // head + 3 spreads
+  await expect(page.locator("[data-section=evidence] a[href^='https://']").first()).toBeVisible();
+  await expect(page.locator("[data-section=results] tbody tr")).toHaveCount(3); // 3 spreads
   await page.getByRole("link", { name: /residual doubts/i }).click(); // J-1.6
   await expect(page).toHaveURL(/\/confidence\/#/);
   await expect(page.getByRole("heading", { name: /Residual doubts/ }).first()).toBeVisible();
