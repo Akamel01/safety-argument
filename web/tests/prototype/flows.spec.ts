@@ -1,7 +1,10 @@
 // T012 (S3, SC-016): J-1, J-2, J-3 and J-8 (J-4 is tests/e2e/j4.spec.ts) by clicks only, within each journey's optimal step count.
 // Runs in every project, so at 1280x800 and 375x667 (and the three engines).
 // Budget = optimal steps minus the journey's read steps; gotos and clicks are counted for real (helpers.ts).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { copy } from "../../copy";
 import { DISCLAIMER, isPhone, journey, nav } from "./helpers";
 
 test("J-1 follow the argument to a claim (6 steps, 1 is a read)", async ({ page }) => {
@@ -78,7 +81,7 @@ test("J-3 confidence and what would change my mind (4 steps, 2 are reads)", asyn
   const miles = page.getByRole("region", { name: "Miles needed" });
   await expect(miles.getByTestId("claim-miles-needed")).toHaveCount(withResults.length);
   await expect(miles.getByRole("link", { name: "G-phx-serious", exact: true })).toBeVisible();
-  await expect(miles.getByTestId("claim-miles-needed").filter({ hasText: "G-phx-serious" }).getByText(/About .* more rider-only miles|Not attainable|No further miles are needed/)).toBeVisible();
+  await expect(miles.getByTestId("claim-miles-needed").filter({ hasText: "G-phx-serious" }).getByText(new RegExp([copy["claim.milesneeded.value"].text.split("{miles}")[0], copy["claim.milesneeded.notattainable.rate"].text, copy["claim.milesneeded.notattainable.spread"].text, copy["argview.panel.nomiles"].text].map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")))).toBeVisible();
   await expect(page.getByRole("heading", { name: /Residual doubts/ }).first()).toBeVisible();
   j.done();
 });

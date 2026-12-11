@@ -5,7 +5,7 @@
 .conf-main{min-width:0;display:grid;gap:var(--space-7)}
 .conf-main h2{font-size:var(--font-size-md);margin-bottom:var(--space-2)}
 .conf-cards{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;gap:var(--space-3)}
-.conf-branch{min-width:0}
+.conf-branch{min-width:0;scroll-margin-top:var(--space-6)}
 .conf-branch h3{font-size:var(--font-size-base);margin:0;overflow-wrap:anywhere}
 .conf-branch h4{font-size:var(--font-size-sm);margin:var(--space-3) 0 var(--space-1);color:var(--color-text-secondary);scroll-margin-top:var(--space-6)}
 .conf-branch p{margin:var(--space-1) 0 0;overflow-wrap:anywhere}
@@ -23,4 +23,9 @@
  .conf-rail{position:sticky;top:var(--space-6)}
  .conf-rail ul{display:grid;gap:var(--space-2)}
  .conf-cards{grid-template-columns:minmax(0,1fr)}
+}
+.conf-ledger{min-width:0}
+.conf-ledger h2{font-size:var(--font-size-md);margin-bottom:var(--space-2)}
+@media (min-width:1024px){
+ .conf-ledger{grid-column:1/-1}
 }

@@ -57,6 +57,7 @@ confidence.mn,confidence,ideal,label,Baconian confidence {m}|{n}: {m} eliminated
 confidence.mn.none,confidence,empty,empty,No defeaters identified for this branch. Baconian confidence is zero out of zero. Read the other branches or open the Argument page.,Open the argument
 confidence.ledger.title,confidence,ideal,label,Defeater ledger,
 confidence.branches.title,confidence,ideal,label,Branches,
+confidence.miles.nounsupported,confidence,ideal,status,No claim with results is unsupported so no further miles are needed.,
 confidence.ledger.empty,confidence,empty,empty,The defeater ledger is empty because no published run is available. Reload later or open the Argument page.,Reload
 confidence.residual.title,confidence,ideal,label,Residual doubts,
 confidence.residual.none,confidence,empty,empty,No open or residual defeaters on this branch.,

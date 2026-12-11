@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { DefeaterStatusChip } from "@/components/argument/DefeaterStatusChip";
 import { Button } from "@/components/ui/Button";
+import { Link } from "@/components/ui/Link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LivingMarkStatus } from "@/components/ui/LivingMarkStatus";
 import { Notice } from "@/components/ui/Notice";
@@ -18,8 +19,8 @@ const reload = () => window.location.reload();
 
 // Columns id, type, target, status chip, reason. Filter by branch and status with native selects; rows arrive sorted
 // (see ledgerRows). The count sits in a polite live region. loading shows the mark, error a notice with Reload.
-// `limit` shows only the first rows until "Show all"; `initialBranch` and `initialStatus` preset the filters, and a value that is not an option is ignored.
-export function DefeaterLedger({ rows, branches, state = "default", limit, initialBranch, initialStatus }: { rows: LedgerRow[]; branches: string[]; state?: "default" | "loading" | "error"; limit?: number; initialBranch?: string; initialStatus?: string }) {
+// `linkTargets` are the ids of targets that have a claim page: they link to it. `limit` shows only the first rows until "Show all"; `initialBranch` and `initialStatus` preset the filters, and a value that is not an option is ignored.
+export function DefeaterLedger({ rows, branches, state = "default", limit, initialBranch, initialStatus, linkTargets }: { rows: LedgerRow[]; branches: string[]; state?: "default" | "loading" | "error"; limit?: number; initialBranch?: string; initialStatus?: string; linkTargets?: string[] }) {
   const [branch, setBranch] = useState(initialBranch && branches.includes(initialBranch) ? initialBranch : "");
   const [status, setStatus] = useState(initialStatus && (STATUSES as readonly string[]).includes(initialStatus) ? initialStatus : "");
   const [all, setAll] = useState(false);
@@ -75,7 +76,7 @@ export function DefeaterLedger({ rows, branches, state = "default", limit, initi
                 <tr key={r.id}>
                   <th scope="row">{r.id}</th>
                   <td>{r.type}</td>
-                  <td>{r.target}</td>
+                  <td>{linkTargets?.includes(r.target) ? <Link href={`/claims/${r.target}/`}>{r.target}</Link> : r.target}</td>
                   <td><DefeaterStatusChip status={r.status} /></td>
                   <td className="reason">{r.reason}</td>
                 </tr>

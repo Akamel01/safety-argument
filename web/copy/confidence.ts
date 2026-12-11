@@ -5,6 +5,7 @@ export const confidence = {
   "confidence.mn.none": { text: "No defeaters identified for this branch. Baconian confidence is zero out of zero. Read the other branches or open the Argument page.", action: "Open the argument" },
   "confidence.ledger.title": { text: "Defeater ledger" },
   "confidence.branches.title": { text: "Branches" },
+  "confidence.miles.nounsupported": { text: "No claim with results is unsupported so no further miles are needed." },
   "confidence.ledger.empty": { text: "The defeater ledger is empty because no published run is available. Reload later or open the Argument page.", action: "Reload" },
   "confidence.residual.title": { text: "Residual doubts" },
   "confidence.residual.none": { text: "No open or residual defeaters on this branch." },

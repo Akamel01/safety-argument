@@ -2,32 +2,15 @@ import { DefeaterStatusChip } from "@/components/argument/DefeaterStatusChip";
 import { MnCount } from "@/components/argument/MnCount";
 import { CoverageMatrix } from "@/components/data/CoverageMatrix";
 import { DefeaterLedger } from "@/components/data/DefeaterLedger";
-import { fmt } from "@/components/data/format";
+import { MilesLine } from "@/components/data/MilesLine";
 import { Link } from "@/components/ui/Link";
 import { Notice } from "@/components/ui/Notice";
 import { copy } from "@/copy";
-import { fill } from "@/lib/fill";
-import { withClaim } from "@/lib/selection";
 import "./confidence.css";
-import type { BranchCard, ConfidenceModel, MilesRow } from "./model";
+import type { BranchCard, ConfidenceModel } from "./model";
 
 const slug = (id: string) => id.toLowerCase();
 const LEDGER_LIMIT = 20;
-
-function milesText(r: MilesRow): string {
-  switch (r.kind) {
-    case "value":
-      return fill(copy["claim.milesneeded.value"].text, { miles: fmt.int(r.miles ?? 0) });
-    case "rate":
-      return copy["claim.milesneeded.notattainable.rate"].text;
-    case "spread":
-      return copy["claim.milesneeded.notattainable.spread"].text;
-    case "supported":
-      return copy["argview.panel.nomiles"].text;
-    default:
-      return copy["data.unavailable"].text;
-  }
-}
 
 function Branch({ b }: { b: BranchCard }) {
   return (
@@ -53,7 +36,7 @@ function Branch({ b }: { b: BranchCard }) {
                 <span className="uid">{d.id}</span> <DefeaterStatusChip status={d.status} />
                 <p>{d.reason}</p>
                 <p className="mute">
-                  {copy["data.col.target"].text}: {d.targetIsClaim ? <Link href={withClaim("/argument/", d.target)}>{d.target}</Link> : <span className="uid">{d.target}</span>}
+                  {copy["data.col.target"].text}: {d.targetIsClaim ? <Link href={`/claims/${d.target}/`}>{d.target}</Link> : <span className="uid">{d.target}</span>}
                 </p>
               </li>
             ))}
@@ -94,24 +77,29 @@ export function ConfidencePage({ model, filter }: { model: ConfidenceModel; filt
             {model.miles.length === 0 ? (
               <Notice variant="caution">{copy["data.unavailable"].text}</Notice>
             ) : (
-              <ul className="conf-miles">
-                {model.miles.map((r) => (
-                  <li key={r.id} data-testid="claim-miles-needed">
-                    <Link href={`/claims/${r.id}/`}>{r.id}</Link>
-                    <p>{milesText(r)}</p>
-                  </li>
-                ))}
-              </ul>
+              <>
+                {model.miles.some((r) => !r.supported) ? null : <p className="mute">{copy["confidence.miles.nounsupported"].text}</p>}
+                <ul className="conf-miles">
+                  {model.miles.map((r) => (
+                    <li key={r.id} data-testid="claim-miles-needed">
+                      <Link href={`/claims/${r.id}/`}>{r.id}</Link>
+                      {r.lines.map((m, i) => (
+                        <MilesLine key={i} m={m} />
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </section>
           <section aria-labelledby="conf-coverage">
             <h2 id="conf-coverage">{copy["confidence.coverage.title"].text}</h2>
             <CoverageMatrix argument={model.coverage.argument} branches={model.coverage.branches} odd={model.coverage.odd} />
           </section>
-          <div className="conf-ledger">
-            <h2>{copy["confidence.ledger.title"].text}</h2>
-            <DefeaterLedger rows={model.ledger} branches={model.ledgerBranches} limit={LEDGER_LIMIT} initialBranch={filter?.branch} initialStatus={filter?.status} />
-          </div>
+        </div>
+        <div className="conf-ledger">
+          <h2>{copy["confidence.ledger.title"].text}</h2>
+          <DefeaterLedger rows={model.ledger} branches={model.ledgerBranches} limit={LEDGER_LIMIT} initialBranch={filter?.branch} initialStatus={filter?.status} linkTargets={model.claimIds} />
         </div>
       </div>
     </div>

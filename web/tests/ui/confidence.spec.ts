@@ -4,8 +4,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { buildClaimModel } from "../../components/claim/model";
+import { buildConfidenceModel } from "../../components/confidence/model";
 import { copy } from "../../copy";
 import { fill } from "../../lib/fill";
+import type { Snapshot } from "../../lib/snapshot.types";
 
 type Branch = { m: number; n: number; open: string[]; residual: string[]; coverage: number | "n/a" };
 type Def = { id: string; type: string; target: string; status: "open" | "residual" | "eliminated"; reason: string };
@@ -89,26 +92,54 @@ test("confidence.ideal: the ledger holds every defeater of the snapshot with typ
   }
 });
 
-test("confidence.ideal: miles needed per claim with results, or the reason, in a labelled region", async ({ page }) => {
+test("confidence.ideal: miles needed rows are the claim page's own answers, in a labelled region", async ({ page }) => {
   await go(page);
   const region = main(page).getByRole("region", { name: text("claim.section.milesneeded") });
   await expect(region).toBeVisible();
-  const leaves = Object.entries(SNAP.claims).filter(([, c]) => c.leaf);
-  expect(leaves.length, "the toy snapshot has claims with results").toBeGreaterThan(0);
-  await expect(milesRows(page)).toHaveCount(leaves.length);
-  for (const [id, c] of leaves) {
+  const ids = Object.keys(SNAP.claims).filter((id) => buildClaimModel(SNAP as unknown as Snapshot, id)!.miles.length > 0);
+  expect(ids.length, "the toy snapshot has claims with results").toBeGreaterThan(0);
+  await expect(milesRows(page)).toHaveCount(ids.length);
+  for (const id of ids) {
     const row = milesRows(page).filter({ has: page.getByRole("link", { name: id, exact: true }) });
     await expect(row).toHaveCount(1);
-    const l = c.leaf!;
-    const want = l.miles_needed
-      ? fill(text("claim.milesneeded.value"), { miles: int(l.miles_needed.value) })
-      : l.not_attainable
-        ? text(l.not_attainable === "not attainable at the current rate" ? "claim.milesneeded.notattainable.rate" : "claim.milesneeded.notattainable.spread")
-        : c.status === "supported"
-          ? text("argview.panel.nomiles")
-          : text("data.unavailable");
-    await expect(row).toContainText(want);
     await expect(row.getByRole("link", { name: id, exact: true })).toHaveAttribute("href", `/claims/${id}/`);
+  }
+  // nothing unsupported has results here: the page says so before the supported rows
+  const anyUnsupported = ids.some((id) => SNAP.claims[id].status !== "supported");
+  await expect(region.getByText(text("confidence.miles.nounsupported"))).toHaveCount(anyUnsupported ? 0 : 1);
+});
+
+// every FR-017 case, from fixture leaves: the confidence rows must be the claim page's answers (milesOf), not a copy of its logic
+test("confidence.ideal: miles rows give every FR-017 case, unsupported first, equal to the claim page's answers (fixture leaves)", () => {
+  const FIX: Snapshot = JSON.parse(readFileSync(join(process.cwd(), "../tests/fixtures/snapshot.full.json"), "utf8"));
+  const note = "met under the single-city estimate; pooling across cities keeps it unsupported" as const;
+  const withLeaf = (id: string, leaf: Record<string, unknown>, causes: unknown[]): Snapshot => {
+    const s = structuredClone(FIX);
+    const { miles_needed: _, ...base } = s.claims[id].leaf!; // eslint-disable-line @typescript-eslint/no-unused-vars
+    s.claims[id] = { ...s.claims[id], causes: causes as never, leaf: { ...base, ...leaf } };
+    return s;
+  };
+  const rowsOf = (s: Snapshot) => Object.fromEntries(buildConfidenceModel(s).miles.map((r) => [r.id, r]));
+  const kinds = (s: Snapshot, id: string) => rowsOf(s)[id]?.lines.map((l) => l.kind);
+  // the fixture as it is: a figure with its run id, both not-attainable reasons, a defeated claim with no row
+  const base = rowsOf(FIX);
+  expect(kinds(FIX, "G-rr-4")).toEqual(["needed"]);
+  expect(kinds(FIX, "G-rr-7")).toEqual(["rate"]);
+  expect(kinds(FIX, "G-rr-8")).toEqual(["spread"]);
+  expect(base["G-rr-6"], "a defeated claim has no miles row").toBeUndefined();
+  expect(kinds(FIX, "G-rr-1")).toEqual(["supported"]);
+  // the note alone, never "about 0 more miles"
+  expect(kinds(withLeaf("G-rr-4", { miles_needed: { value: 0, run_id: "fixture-0001" }, miles_note: note }, [{ spread: 0.4 }]), "G-rr-4")).toEqual(["note"]);
+  // held only by an open defeater: no figure, and the reason
+  expect(kinds(withLeaf("G-rr-4", {}, [{ defeater: "D-open" }]), "G-rr-4")).toEqual(["defeater"]);
+  // a spread cause beside the defeater: nothing to say
+  expect(kinds(withLeaf("G-rr-4", {}, [{ spread: 0.4 }, { defeater: "D-open" }]), "G-rr-4")).toEqual(["unavailable"]);
+  // every row equals the claim page's answer for that claim, in every variant; unsupported rows come before supported ones
+  for (const s of [FIX, withLeaf("G-rr-4", {}, [{ defeater: "D-open" }]), withLeaf("G-rr-4", { miles_needed: { value: 0, run_id: "r" }, miles_note: note }, [{ spread: 0.4 }])]) {
+    const rows = buildConfidenceModel(s).miles;
+    for (const r of rows) expect(r.lines, r.id).toEqual(buildClaimModel(s, r.id)!.miles);
+    const firstSupported = rows.findIndex((r) => r.supported);
+    if (firstSupported >= 0) expect(rows.slice(firstSupported).every((r) => r.supported), "supported rows come last").toBe(true);
   }
 });
 
@@ -281,5 +312,31 @@ test("confidence.ideal: the claim page's branch link lands on that branch, whose
     const li = card.getByTestId("branch-residual-doubts").locator("li", { hasText: d.id });
     await expect(li.locator('[data-status="open"]')).toBeVisible();
     await expect(li).toContainText(d.reason);
+  }
+});
+
+test("confidence.ideal: the ledger table fits its container (reasons wrap) at 1280 and at 375", async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [375, 667]] as const) {
+    await page.setViewportSize({ width, height });
+    await go(page);
+    const m = await page.getByTestId("defeater-ledger").evaluate((root) => {
+      const region = root.querySelector(".scroll")!;
+      const table = region.querySelector("table")!;
+      const reason = region.querySelector("td.reason")!;
+      return { table: table.getBoundingClientRect().width, region: region.clientWidth, reason: reason.getBoundingClientRect().width, page: document.documentElement.scrollWidth <= window.innerWidth };
+    });
+    if (width >= 1024) expect(m.table, `table ${m.table} fits its region ${m.region} at ${width}`).toBeLessThanOrEqual(m.region);
+    expect(m.reason, `a reason cell is at most 720 wide at ${width}`).toBeLessThanOrEqual(720);
+    expect(m.page, `no sideways page scroll at ${width}`).toBe(true);
+  }
+});
+
+test("confidence.ideal: defeater targets that are claims link to their claim page, in the ledger and in the doubts", async ({ page }) => {
+  await go(page);
+  const withClaim = SNAP.ledger.filter((d) => d.target in SNAP.claims);
+  expect(withClaim.length, "the toy ledger has a defeater that targets a claim").toBeGreaterThan(0);
+  for (const d of withClaim) {
+    const row = ledgerRows(page).filter({ has: page.getByRole("rowheader", { name: d.id, exact: true }) });
+    await expect(row.getByRole("link", { name: d.target, exact: true })).toHaveAttribute("href", `/claims/${d.target}/`);
   }
 });
