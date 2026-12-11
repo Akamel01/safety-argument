@@ -15,3 +15,4 @@ playwright-report/
 web/data/snapshot.json
 web/public/snapshot.json
 /results/
+docs/walkthrough.md
