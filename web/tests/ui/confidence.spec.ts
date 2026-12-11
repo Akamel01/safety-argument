@@ -262,3 +262,24 @@ test("confidence.extreme-content: 40 defeaters, the first 20 shown with Show all
   await expect(ledgerRows(page)).toHaveCount(40);
   await expect(root.getByRole("button", { name: text("data.ledger.showall") })).toHaveCount(0);
 });
+
+test("confidence.ideal: the claim page's branch link lands on that branch, whose open defeaters are named", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const [id, b] = BRANCHES.find(([, x]) => x.open.length > 0)!;
+  // the claim page links to /confidence/#<branch id>: follow a real one from a claim under that branch
+  await page.goto("/claims/G-phx-any/");
+  const href = await main(page).getByRole("link", { name: text("claim.link.branch"), exact: true }).getAttribute("href");
+  expect(href).toMatch(/^\/confidence\/#G-/);
+  const linked = href!.split("#")[1];
+  expect(SNAP.branches[linked], "the claim's branch is a branch of the snapshot").toBeDefined();
+  await main(page).getByRole("link", { name: text("claim.link.branch"), exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/confidence/#${linked}$`));
+  await expect(page.locator(`[id="${linked}"]`)).toBeInViewport();
+  // an open defeater is named on its branch with its status and reason
+  const card = page.locator(`[data-branch="${id}"]`);
+  for (const d of SNAP.ledger.filter((l) => b.open.includes(l.id))) {
+    const li = card.getByTestId("branch-residual-doubts").locator("li", { hasText: d.id });
+    await expect(li.locator('[data-status="open"]')).toBeVisible();
+    await expect(li).toContainText(d.reason);
+  }
+});

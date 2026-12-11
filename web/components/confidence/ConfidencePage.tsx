@@ -31,7 +31,7 @@ function milesText(r: MilesRow): string {
 
 function Branch({ b }: { b: BranchCard }) {
   return (
-    <li id={`branch-${slug(b.id)}`} className="card card-plain conf-branch" data-branch={b.id}>
+    <li id={b.id} className="card card-plain conf-branch" data-branch={b.id}>
       <h3>{b.id}</h3>
       <p className="conf-text">{b.text}</p>
       <div data-testid="branch-mn" className="conf-mn">
@@ -75,7 +75,7 @@ export function ConfidencePage({ model, filter }: { model: ConfidenceModel; filt
           <ul>
             {model.branches.map((b) => (
               <li key={b.id}>
-                <a className="lnk" href={`#branch-${slug(b.id)}`}>{b.id}</a>
+                <a className="lnk" href={`#${b.id}`}>{b.id}</a>
               </li>
             ))}
           </ul>
