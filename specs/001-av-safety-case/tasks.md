@@ -337,11 +337,11 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The owner persona needs a walkthrough of every node, and its numbers must come from the snapshot, not typed by hand (FR-044; `docs/walkthrough.md` is part of the product).
 
-**Tasks:** T099 to T101 (3 tasks) | **Risk tier:** T1 (plus operator review of the rationale and probe text at stage 11) | **Release:** R1 | **Depends on:** Ticket 21 | **Red run:** pending | **Green run:** pending
+**Tasks:** T099 to T101 (3 tasks) | **Risk tier:** T1 (plus operator review of the rationale and probe text at stage 11) | **Release:** R1 | **Depends on:** Ticket 21 | **Red run:** 2026-12-10 `uv run pytest tests/walkthrough` before the code exists: collection error (no `safetycase.walkthrough`), 0 of 15 tests ran | **Green run:** 2026-12-10 `uv run pytest tests/walkthrough`: 15 passed; full `tests -m "not slow"`: 416 passed, 3 skipped; ruff clean; CI link on the PR
 
-- [ ] T099 [US3] Write failing `tests/walkthrough/test_walkthrough.py` (S1) first: `docs/walkthrough.md` has a `### <id>` heading for every developed claim, strategy and defeater id, each followed by a `**Rationale:**` line and at least one `**Probe:**` line; a hand-typed figure fails; missing id exits non-zero (FR-044). Satisfies: FR-044.
-- [ ] T100 [US3] Create `safetycase/walkthrough.py` (renders `docs/walkthrough.md` from `docs/walkthrough.tmpl.md` with snapshot references; check run by `assemble`). Satisfies: FR-044.
-- [ ] T101 [US3] Author `docs/walkthrough.tmpl.md` with a section per developed claim, strategy and defeater id; numbers appear only as snapshot references. Satisfies: FR-044.
+- [x] T099 [US3] Write failing `tests/walkthrough/test_walkthrough.py` (S1) first: `docs/walkthrough.md` has a `### <id>` heading for every developed claim, strategy and defeater id, each followed by a `**Rationale:**` line and at least one `**Probe:**` line; a hand-typed figure fails; missing id exits non-zero (FR-044). Satisfies: FR-044.
+- [x] T100 [US3] Create `safetycase/walkthrough.py` (renders `docs/walkthrough.md` from `docs/walkthrough.tmpl.md` with snapshot references; check run by `assemble`, render with `--walkthrough-out`, which `scripts/build-site.sh` passes; the rendered file is gitignored). Satisfies: FR-044.
+- [x] T101 [US3] Author `docs/walkthrough.tmpl.md` with a section per developed claim, strategy and defeater id; numbers appear only as snapshot references. Satisfies: FR-044.
 
 **Checkpoint**: US3 independently testable: confidence page shows ledger, m|n, residual doubts, miles needed.
 

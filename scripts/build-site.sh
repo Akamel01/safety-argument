@@ -8,7 +8,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 results=${1:-data/runs/$(tr -d '[:space:]' < data/runs/BASELINE).json}
-uv run safetycase assemble --results "$results" --out web/data/snapshot.json ${RELEASE:+--release "$RELEASE"}
+uv run safetycase assemble --results "$results" --out web/data/snapshot.json --walkthrough-out docs/walkthrough.md ${RELEASE:+--release "$RELEASE"}
 mkdir -p web/public
 cp web/data/snapshot.json web/public/snapshot.json
 npm --prefix web run build

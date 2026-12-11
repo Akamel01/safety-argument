@@ -7,7 +7,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
-from safetycase import standards
+from safetycase import standards, walkthrough
 from safetycase.case import branches, coverage, ledger, loader
 from safetycase.case import status as claim_status
 from safetycase.inputs import loader as inputs_loader
@@ -191,8 +191,18 @@ def assemble(case_path, results_path, inputs_path, release=None):
     }
 
 
-def write(case_path, results_path, out_path, inputs_path, release=None):
+def write(case_path, results_path, out_path, inputs_path, release=None, tmpl=None, walkthrough_out=None):
+    """FR-044: the walkthrough template is checked against the snapshot before anything is written. Default
+    template: docs/walkthrough.tmpl.md beside the case, skipped if absent (fixture cases have none)."""
     snap = assemble(case_path, results_path, inputs_path, release)  # raises before any write
+    c = Path(case_path)
+    tmpl = Path(tmpl) if tmpl else (c if c.is_dir() else c.parent) / "docs/walkthrough.tmpl.md"
+    if tmpl.exists():
+        text = walkthrough.build(tmpl, snap)
+        if walkthrough_out:
+            Path(walkthrough_out).write_text(text)
+    elif walkthrough_out:
+        raise ValueError(f"{tmpl}: walkthrough template not found")
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp")  # replace, so an interrupted write never leaves a truncated snapshot

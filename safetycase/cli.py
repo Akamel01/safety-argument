@@ -29,7 +29,8 @@ def check(args):
 
 def assemble(args):
     try:
-        snapshot.write(args.case, args.results, args.out, args.inputs, args.release)
+        snapshot.write(args.case, args.results, args.out, args.inputs, args.release,
+                       args.walkthrough, args.walkthrough_out)
     except (OSError, ValueError) as e:
         print(f"assemble: {e}", file=sys.stderr)
         return 1
@@ -76,6 +77,8 @@ def main(argv=None):
     a.add_argument("--out", default="web/data/snapshot.json")
     a.add_argument("--inputs", default="data/inputs.yaml")
     a.add_argument("--release")  # the release tag; default: the latest git tag, else "unreleased"
+    a.add_argument("--walkthrough")  # template; default docs/walkthrough.tmpl.md beside the case, if present
+    a.add_argument("--walkthrough-out")  # render the walkthrough here (the build writes docs/walkthrough.md)
     a.set_defaults(fn=assemble)
     i = sub.add_parser("inputs")
     i.add_argument("path", nargs="?", default="data/inputs.yaml")
