@@ -142,8 +142,14 @@ test("confidence.ideal: at 375 there is no sideways page scroll and the ledger i
   await page.setViewportSize({ width: 375, height: 667 });
   await go(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll at 375").toBe(true);
-  const y = (name: string) => main(page).getByRole("heading", { level: 2, name, exact: true }).evaluate((h) => h.getBoundingClientRect().top + window.scrollY);
-  expect(await y(text("confidence.ledger.title"))).toBeGreaterThan(await y(text("confidence.coverage.title")));
+  // document order, which is the stacking order at 375 (one column)
+  const after = await main(page)
+    .getByRole("heading", { level: 2, name: text("confidence.ledger.title"), exact: true })
+    .evaluate((ledger, coverage) => {
+      const c = [...document.querySelectorAll("main h2")].find((h) => h.textContent === coverage)!;
+      return !!(c.compareDocumentPosition(ledger) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }, text("confidence.coverage.title"));
+  expect(after, "the ledger follows coverage").toBe(true);
 });
 
 test("confidence.ideal: at 1280 a jump list links each branch to its card", async ({ page }) => {
@@ -217,9 +223,12 @@ test("confidence.error-validation: an unknown ?branch= or ?status= is ignored an
 test("confidence.error-validation: filtering by status updates the rows and announces the count", async ({ page }) => {
   await go(page);
   const ledger = page.getByTestId("defeater-ledger");
-  await ledger.getByLabel(text("data.col.status")).selectOption("residual");
   const n = SNAP.ledger.filter((d) => d.status === "residual").length;
-  await expect(ledgerRows(page)).toHaveCount(n);
+  // retried: a change made before the page has hydrated is lost
+  await expect(async () => {
+    await ledger.getByLabel(text("data.col.status")).selectOption("residual");
+    await expect(ledgerRows(page)).toHaveCount(n, { timeout: 1000 });
+  }).toPass();
   await expect(ledger.locator("[data-count]")).toHaveText(fill(text("data.ledger.count"), { shown: int(n), total: int(SNAP.ledger.length) }));
 });
 
