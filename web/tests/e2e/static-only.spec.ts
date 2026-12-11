@@ -1,4 +1,4 @@
-// S3 static-only (T088, US2, FR-034, SC-012): browsing every guest route issues only same-origin static GETs, none to
+// S3 static-only (T088, US2, FR-034, SC-012): browsing every guest route issues only same-origin static reads, none to
 // an API URL; no Set-Cookie on any response and nothing in cookies or storage.
 import { expect, test } from "@playwright/test";
 
@@ -36,7 +36,7 @@ test("every guest journey is same-origin static, cookie-free and storage-free", 
 
   for (const r of requests) {
     expect(new URL(r.url).origin, `${r.method} ${r.url} is same-origin`).toBe(origin);
-    expect(r.method, r.url).toBe("GET");
+    expect(["GET", "HEAD"], `${r.method} ${r.url} is a read`).toContain(r.method); // static hosting answers reads only
     expect(new URL(r.url).pathname, `${r.url} is not an API URL`).not.toMatch(/^\/api(\/|$)/);
   }
   expect(cookieHeaders).toEqual([]);

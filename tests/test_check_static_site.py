@@ -1,5 +1,5 @@
-"""S1: scripts/check_static_site.py fails a web/out that carries an API URL, fixture data, the state switch, the gallery,
-a Set-Cookie, or an owner chunk in guest HTML (T090, FR-034, SC-004, SC-012)."""
+"""S1: scripts/check_static_site.py fails a web/out that carries an API URL, fixture data, the state switch,
+the gallery, a Set-Cookie, or an owner chunk in guest HTML (T090, FR-034, SC-004, SC-012)."""
 import subprocess
 import sys
 from pathlib import Path
@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def check(out):
-    return subprocess.run([sys.executable, "-I", str(ROOT / "scripts/check_static_site.py"), str(out)], capture_output=True, text=True)
+    script = str(ROOT / "scripts/check_static_site.py")
+    return subprocess.run([sys.executable, "-I", script, str(out)], capture_output=True, text=True)
 
 
 @pytest.fixture
