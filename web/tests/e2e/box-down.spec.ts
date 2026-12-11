@@ -28,4 +28,9 @@ test("site serves with the API unreachable and snapshot.json matches the publish
   const served = createHash("sha256").update(await res.body()).digest("hex");
   const published = createHash("sha256").update(readFileSync(join(process.cwd(), "data/snapshot.json"))).digest("hex");
   expect(served).toBe(published);
+  // TODO(T127): compare with the deployed /snapshot.sha256. Until then, prove the pages render from the served snapshot:
+  // the run id the home page prints is the one in the served snapshot.
+  const runId = (JSON.parse(await res.text()) as { meta: { run_id: string } }).meta.run_id;
+  await page.goto("/");
+  await expect(page.getByText(`Published run ${runId}`)).toBeVisible();
 });

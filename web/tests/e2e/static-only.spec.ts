@@ -9,9 +9,13 @@ test("every guest journey is same-origin static, cookie-free and storage-free", 
   const requests: { url: string; method: string }[] = [];
   const cookieHeaders: string[] = [];
   page.on("request", (r) => requests.push({ url: r.url(), method: r.method() }));
-  page.on("response", async (r) => {
-    const h = await r.allHeaders().catch(() => ({}) as Record<string, string>);
-    if (h["set-cookie"]) cookieHeaders.push(`${r.url()}: ${h["set-cookie"]}`);
+  const pending: Promise<void>[] = [];
+  page.on("response", (r) => {
+    pending.push(
+      r.allHeaders().then((h) => {
+        if (h["set-cookie"]) cookieHeaders.push(`${r.url()}: ${h["set-cookie"]}`);
+      }, () => undefined),
+    );
   });
 
   // crawl every guest route reachable by links from home
@@ -39,6 +43,7 @@ test("every guest journey is same-origin static, cookie-free and storage-free", 
     expect(["GET", "HEAD"], `${r.method} ${r.url} is a read`).toContain(r.method); // static hosting answers reads only
     expect(new URL(r.url).pathname, `${r.url} is not an API URL`).not.toMatch(/^\/api(\/|$)/);
   }
+  await Promise.all(pending); // every response header read is in before asserting
   expect(cookieHeaders).toEqual([]);
   expect(await context.cookies()).toEqual([]);
   const stored = await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie }));

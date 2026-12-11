@@ -296,7 +296,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** The recruiter decides in seconds, and the guest site must keep working with the box down and make no API or cookie traffic (FR-028, FR-034, SC-004, SC-012; ADR 0008).
 
-**Tasks:** T087 to T091 (5 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 16, Ticket 18, Ticket 19 | **Red run:** local 2026-12-10: 9 failed, 2 passed (check_static_site tests; the three e2e specs already held on the existing home, so T091 needed no fix) | **Green run:** local 2026-12-10: 11 passed (check_static_site), 16 passed (chromium e2e + flows J-2); CI pending
+**Tasks:** T087 to T091 (5 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 16, Ticket 18, Ticket 19 | **Red run:** local 2026-12-10: 9 failed, 2 passed (check_static_site tests; the three e2e specs already held on the existing home, so T091 needed no fix; mutation red, reviewer run: injecting fetch("/api/runs") and localStorage.setItem into out/argument/index.html turned static-only and box-down red) | **Green run:** local 2026-12-10: 27 passed (check_static_site), 16 passed (chromium e2e + flows J-2); CI pending
 
 - [x] T087 [P] [US2] Write failing `web/tests/e2e/j2-phone.spec.ts` (S3) first: at 375x667 and at 1280x800 the first viewport shows what the case is, the framed top-claim status, the results line and the disclaimer without scrolling; J-2 completes in 2 steps. Satisfies: FR-028, SC-016.
 - [x] T088 [P] [US2] Write failing `web/tests/e2e/static-only.spec.ts` (S3): browsing every R1 journey issues only same-origin static requests and none to an API URL (FR-034); no `Set-Cookie` header on any guest response and nothing in storage (SC-012). Satisfies: FR-034, SC-012.
