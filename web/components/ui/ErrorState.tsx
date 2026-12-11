@@ -11,6 +11,7 @@ const V = {
   confidence: { key: "confidence.error.network", href: undefined },
   sourcesEmpty: { key: "sources.empty", href: undefined },
   notfound: { key: "common.error.notfound", href: "/" },
+  claimNotfound: { key: "claim.error.notfound", href: "/argument/" },
   failed: { key: "run.state.failed", href: "/owner/" },
   denied: { key: "owner.denied", href: undefined },
 } as const;

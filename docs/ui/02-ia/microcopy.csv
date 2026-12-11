@@ -35,7 +35,7 @@ claim.section.evidence,claim,ideal,label,Evidence,
 claim.section.results,claim,ideal,label,Results per benchmark spread,
 claim.section.defeaters,claim,ideal,label,Defeaters,
 claim.section.milesneeded,claim,ideal,label,Miles needed,
-claim.milesneeded.value,claim,ideal,status,About {miles} more rider-only miles are needed if the observed fleet rate continues.,
+claim.milesneeded.value,claim,ideal,status,About {miles} million more rider-only miles are needed if the observed fleet rate continues.,
 claim.milesneeded.notattainable.rate,claim,ideal,status,Not attainable at the current rate: the observed fleet rate is not below the human benchmark.,
 claim.milesneeded.notattainable.spread,claim,ideal,status,Not attainable: benchmark uncertainty dominates. More miles alone cannot meet the criterion.,
 claim.empty.evidence,claim,empty,empty,This claim cites no evidence. It is {status_word}. See why under Defeaters or open the Argument page.,Open the argument
@@ -44,6 +44,13 @@ claim.undeveloped,claim,empty,empty,This claim is undeveloped on purpose: no sub
 claim.error.notfound,claim,error-notfound,error,No claim with this id exists in the published case. Open the Argument page and select a claim.,Open the argument
 claim.partial,claim,partial,notice,Results for this claim are not available in the published run. Evidence and defeaters are shown. Try the Confidence page.,Open confidence
 claim.source.link,claim,ideal,label,Open source,
+claim.section.inputs,claim,ideal,label,"Counts, miles and benchmark",
+claim.input.run,claim,ideal,label,Computed in run {run_id},
+claim.milesneeded.note,claim,ideal,status,The single-city estimate already meets the criterion. Pooling across cities keeps the claim unsupported.,
+claim.milesneeded.defeater,claim,ideal,status,No miles figure: this claim is unsupported only because of an open defeater. More miles would not change that.,
+claim.outline.title,claim,ideal,label,Claims in this branch,
+claim.link.outline,claim,ideal,label,Show this claim in the argument,
+claim.link.branch,claim,ideal,label,Open this branch's residual doubts,
 confidence.title,confidence,ideal,label,Confidence,
 confidence.mn,confidence,ideal,label,Baconian confidence {m}|{n}: {m} eliminated out of {n} identified defeaters,
 confidence.mn.none,confidence,empty,empty,No defeaters identified for this branch. Baconian confidence is zero out of zero. Read the other branches or open the Argument page.,Open the argument
