@@ -18,7 +18,7 @@ type Props = { cells: Cell[]; model: ClaimModel };
 
 function Body({ state, cells, model }: Props & { state: string }) {
   // the two data states are the ideal claim with the part removed: no evidence and no defeaters; no results
-  const shown = state === "empty" ? { ...model, evidence: [], sources: [], defeaters: [] } : state === "partial" ? { ...model, results: undefined } : model;
+  const shown = state === "empty" ? { ...model, evidence: [], sources: [], defeaters: [], inputs: model.inputs.map((i) => ({ ...i, source: undefined })) } : state === "partial" ? { ...model, results: undefined, miles: [] } : model;
   const page = (
     <>
       {state === "extreme-content" ? <div className="page"><Extreme on /></div> : null}
@@ -43,6 +43,7 @@ function Body({ state, cells, model }: Props & { state: string }) {
   } else if (state === "error-validation") {
     body = (
       <div className="page">
+        <h1 className="vh">{copy["claim.error.notfound"].text}</h1>
         <ErrorState variant="claimNotfound" />
       </div>
     );

@@ -57,7 +57,12 @@ function MilesLine({ m }: { m: Miles }) {
     case "spread":
       return <p>{copy["claim.milesneeded.notattainable.spread"].text}</p>;
     case "note":
-      return <p>{copy["claim.milesneeded.note"].text}</p>;
+      return (
+        <p>
+          {copy["claim.milesneeded.note"].text}
+          {m.runId ? <> {fill(copy["claim.input.run"].text, { run_id: m.runId })}</> : null}
+        </p>
+      );
     case "defeater":
       return <p>{copy["claim.milesneeded.defeater"].text}</p>;
     case "supported":
@@ -113,35 +118,40 @@ export function ClaimPage({ model: m }: { model: ClaimModel }) {
                 <ul>
                   {m.supports.map((k) => (
                     <li key={k.id}>
-                      <Link href={`/claims/${k.id}/`}>{k.id}</Link> {k.text}
+                      <Link href={`/claims/${k.id}/`}>{k.id}</Link> <ClaimStatusBadge status={k.status} /> {k.text}
                     </li>
                   ))}
                 </ul>
               </Section>
             ) : null}
             {m.hasLeaf ? (
+              <Section id="criterion" title={copy["claim.section.criterion"].text}>
+                {m.threshold === undefined ? unavailable : <p>{fill(copy["argview.panel.criterion"].text, { threshold: fmt.prob(m.threshold) })}</p>}
+              </Section>
+            ) : null}
+            {m.hasLeaf || m.evidence.length ? (
+              <Section id="evidence" title={copy["claim.section.evidence"].text}>
+                {m.evidence.length || m.sources.length ? (
+                  <>
+                    <Items items={m.evidence} />
+                    <ul>
+                      {m.sources.map((s) => (
+                        <li key={`${s.url}${s.locator}`}>
+                          <SourceLink {...s} />
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p>{fill(copy["claim.empty.evidence"].text, { status_word: claimStatusWord(m.status).toLowerCase() })}</p>
+                )}
+              </Section>
+            ) : null}
+            {m.hasLeaf ? (
               <>
-                <Section id="criterion" title={copy["claim.section.criterion"].text}>
-                  {m.threshold === undefined ? unavailable : <p>{fill(copy["argview.panel.criterion"].text, { threshold: fmt.prob(m.threshold) })}</p>}
-                </Section>
-                <Section id="evidence" title={copy["claim.section.evidence"].text}>
-                  {m.evidence.length || m.sources.length ? (
-                    <>
-                      <Items items={m.evidence} />
-                      <ul>
-                        {m.sources.map((s) => (
-                          <li key={`${s.url}${s.locator}`}>
-                            <SourceLink {...s} />
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <p>{fill(copy["claim.empty.evidence"].text, { status_word: claimStatusWord(m.status) })}</p>
-                  )}
-                </Section>
                 <Section id="inputs" title={copy["claim.section.inputs"].text}>
                   <ul className="inputs">{m.inputs.map((i) => <InputRow key={i.key} input={i} />)}</ul>
+                  <p className="mute">{copy["home.outline.unit"].text}</p>
                 </Section>
                 <Section id="results" title={copy["claim.section.results"].text}>
                   <ResultsTable rows={m.results ? resultRows(m.results, m.spreadStatus) : []} />
@@ -149,7 +159,7 @@ export function ClaimPage({ model: m }: { model: ClaimModel }) {
               </>
             ) : null}
             {defeaters}
-            {m.hasLeaf ? (
+            {m.hasLeaf && m.miles.length ? (
               <Section id="milesneeded" title={copy["claim.section.milesneeded"].text}>
                 {m.miles.map((x, i) => <MilesLine key={i} m={x} />)}
               </Section>
@@ -163,7 +173,7 @@ export function ClaimPage({ model: m }: { model: ClaimModel }) {
           <h2 id="claim-outline-title">{copy["claim.outline.title"].text}</h2>
           <ul>
             {m.branchClaims.map((k) => (
-              <li key={k.id}>
+              <li key={k.id} aria-current={k.id === m.id ? "page" : undefined} className={k.id === m.id ? "here" : undefined}>
                 <Link href={`/claims/${k.id}/`}>{k.id}</Link>
               </li>
             ))}

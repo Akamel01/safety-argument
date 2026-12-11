@@ -106,6 +106,13 @@ test("claim.ideal: miles needed, all cases (FR-017)", async ({ page }) => {
   await go(page, undefined, "G-rr-4");
   const v = FIXTURE.claims["G-rr-4"].leaf!.miles_needed!.value;
   await expect(section(page, "milesneeded")).toContainText(text("claim.milesneeded.value").replace("{miles}", miles(v)));
+  // miles_needed of zero with the note: the note alone, never "About 0 million more miles"
+  await go(page, undefined, "G-rr-note");
+  await expect(section(page, "milesneeded")).toContainText(text("claim.milesneeded.note"));
+  await expect(section(page, "milesneeded")).not.toContainText(text("claim.milesneeded.value").split("{miles}")[0]);
+  // a defeated claim: FR-017 does not apply, so no miles section at all (and no "not available")
+  await go(page, undefined, "G-rr-6");
+  await expect(main(page).locator("[data-section=milesneeded]")).toHaveCount(0);
   // both not-attainable reasons
   await go(page, undefined, "G-rr-7");
   await expect(section(page, "milesneeded")).toContainText(text("claim.milesneeded.notattainable.rate"));
@@ -122,7 +129,7 @@ test("claim.ideal: miles cases the fixtures lack (miles_note, held only by an op
   };
   const note = "met under the single-city estimate; pooling across cities keeps it unsupported" as const;
   const m1 = buildClaimModel(withLeaf({ miles_needed: { value: 0, run_id: "fixture-0001" }, miles_note: note }, [{ spread: 0.4 }]), "G-rr-4")!;
-  expect(m1.miles.map((x) => x.kind)).toEqual(["needed", "note"]);
+  expect(m1.miles.map((x) => x.kind)).toEqual(["note"]); // the note alone, never "about 0 more miles"
   const m2 = buildClaimModel(withLeaf({}, [{ defeater: "D-open" }]), "G-rr-4")!;
   expect(m2.miles.map((x) => x.kind)).toEqual(["defeater"]);
   const m3 = buildClaimModel(withLeaf({}, [{ spread: 0.4 }, { defeater: "D-open" }]), "G-rr-4")!;
@@ -145,7 +152,7 @@ test("claim.ideal: defeaters show their status chip and reason; the open one of 
 test("claim.empty: no evidence and no defeaters read their own sentences; a count of zero is not a finding of safety", async ({ page }) => {
   await go(page, "empty");
   const root = cell(page, "empty");
-  await expect(root.getByText(text("claim.empty.evidence").replace("{status_word}", claimStatusWord("supported")), { exact: true })).toBeVisible();
+  await expect(root.getByText(text("claim.empty.evidence").replace("{status_word}", claimStatusWord("supported").toLowerCase()), { exact: true })).toBeVisible();
   await expect(root.getByText(text("claim.empty.defeaters"), { exact: true })).toBeVisible();
 });
 
@@ -199,9 +206,13 @@ test("claim.error-validation: an unknown claim id (the proto state, and the app'
   const root = cell(page, "error-validation");
   await expect(root.getByRole("alert").filter({ hasText: text("claim.error.notfound") })).toBeVisible();
   await expect(root.getByRole("link", { name: "Open the argument" })).toHaveAttribute("href", "/argument/");
-  // the 404 page the host serves for any unknown path
-  await page.goto("/404.html");
-  await expect(page.getByRole("alert").filter({ hasText: text("common.error.notfound") })).toBeVisible();
+  // the page the host serves (as 404.html) for an unknown /claims/ id reads the claim's own sentence; with scripts off it is the generic one
+  const html = readFileSync(join(process.cwd(), "out/404.html"), "utf8");
+  await page.route("**/claims/does-not-exist/", (r) => r.fulfill({ status: 404, contentType: "text/html", body: html }));
+  await page.goto("/claims/does-not-exist/");
+  await expect(page.getByRole("alert").filter({ hasText: text("claim.error.notfound") })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  expect(html).toContain(text("common.error.notfound"));
 });
 
 test("claim.permission-denied: N/A (every role may read): the ideal page, no cell of its own", async ({ page }) => {
@@ -245,4 +256,28 @@ test("claim.prerendered: the static HTML holds the claim, its criterion, inputs 
 test("claim: vru.cities is not shown on a claim page", async ({ page }) => {
   await go(page);
   await expect(main(page).getByText(/test fixture/i)).toHaveCount(0);
+});
+
+test("claim: the badge is the snapshot's status, even where the argument tree sits on an undeveloped strategy", async ({ page }) => {
+  for (const [id, c] of Object.entries(IDEAL.claims)) {
+    const el = IDEAL.elements.find((e) => e.id === id)!;
+    if (el.undeveloped) continue;
+    await go(page, undefined, id);
+    await expect(main(page).locator(".claim-badge").first()).toHaveText(claimStatusWord(c.label ? "too-close-to-call" : c.status));
+  }
+});
+
+test("claim.ideal: rates carry their unit; a claim above the leaves that links evidence shows it", async ({ page }) => {
+  await go(page);
+  await expect(section(page, "inputs")).toContainText(text("home.outline.unit"));
+  await go(page, undefined, "G-collision");
+  await expect(section(page, "evidence")).toContainText("Sn-ev");
+  await expect(main(page).locator("[data-section=results]")).toHaveCount(0);
+});
+
+test("claim.ideal: the outline marks the current claim, and a supporting claim carries its status", async ({ page }) => {
+  await go(page);
+  await expect(main(page).locator(".claim-outline [aria-current=page]")).toContainText(ID);
+  await go(page, undefined, "G-inservice");
+  await expect(main(page).locator("[data-section=supports] .claim-badge").first()).toBeVisible();
 });
