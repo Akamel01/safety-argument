@@ -197,10 +197,9 @@ def write(case_path, results_path, out_path, inputs_path, release=None, tmpl=Non
     snap = assemble(case_path, results_path, inputs_path, release)  # raises before any write
     c = Path(case_path)
     tmpl = Path(tmpl) if tmpl else (c if c.is_dir() else c.parent) / "docs/walkthrough.tmpl.md"
+    text = None
     if tmpl.exists():
         text = walkthrough.build(tmpl, snap)
-        if walkthrough_out:
-            Path(walkthrough_out).write_text(text)
     elif walkthrough_out:
         raise ValueError(f"{tmpl}: walkthrough template not found")
     out = Path(out_path)
@@ -208,3 +207,5 @@ def write(case_path, results_path, out_path, inputs_path, release=None, tmpl=Non
     tmp = out.with_name(out.name + ".tmp")  # replace, so an interrupted write never leaves a truncated snapshot
     tmp.write_text(json.dumps(snap, indent=2, sort_keys=True) + "\n")
     os.replace(tmp, out)
+    if walkthrough_out and text is not None:  # after the snapshot, so it never describes one that was not written
+        Path(walkthrough_out).write_text(text)

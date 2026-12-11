@@ -67,8 +67,29 @@ def test_missing_probe_is_reported():
 
 
 def test_rationale_of_the_next_section_does_not_count():
-    t = GOOD.replace("**Rationale:** Split by risk kind.\n", "")
+    t = GOOD.replace("**Rationale:** Split by risk kind.\n", "").replace("### D-one\n", "### D-one\n**Rationale:** x\n")
     assert any("S-top" in p and "Rationale" in p for p in problems(t))
+
+
+def test_empty_rationale_and_duplicate_heading_are_reported():
+    assert any("S-top" in p and "Rationale" in p for p in problems(GOOD.replace("Split by risk kind.", "")))
+    assert any("G-top" in p and "more than one" in p for p in problems(GOOD + "\n### G-top\n"))
+
+
+@pytest.mark.parametrize("bad", ["{{claims.G-top.status}", "{{ claims.G-top status }}", "claims.G-top.status }}"])
+def test_malformed_reference_fails_the_check(bad):
+    assert any("malformed" in p for p in problems(GOOD.replace("Split by risk kind.", bad)))
+
+
+def test_minus_one_takes_the_largest_key_of_a_dict():
+    snap = {"r": {"0": {"p": 1}, "0.4": {"p": 3}, "0.2": {"p": 2}}}
+    assert walkthrough.render("{{ r.-1.p }}", snap) == "3"
+
+
+def test_non_scalar_and_bad_format_raise_value_error():
+    for ref in ("{{ claims.G-top }}", "{{ claims.G-top:.3f }}", "{{ claims.G-top.leaf.observed.value:zz }}"):
+        with pytest.raises(ValueError):
+            walkthrough.render(ref, SNAP)
 
 
 def test_hand_typed_figure_fails():
@@ -123,6 +144,32 @@ def test_shipped_template_covers_the_shipped_case_and_renders(monkeypatch, tmp_p
     for i in walkthrough.required_ids(snap):
         assert f"### {i}\n" in text
     assert "{{" not in text
+
+
+def test_assemble_exits_non_zero_on_an_unresolved_reference(monkeypatch, tmp_path):
+    monkeypatch.chdir(ROOT)
+    t = tmp_path / "t.md"
+    t.write_text((ROOT / "docs/walkthrough.tmpl.md").read_text().replace("{{ claims.G-top.status }}",
+                                                                          "{{ claims.G-top.nope }}"))
+    out = tmp_path / "s.json"
+    code, err = assemble("--out", str(out), "--walkthrough", str(t))
+    assert code == 1 and "claims.G-top.nope" in err and not out.exists()
+
+
+def test_every_leaf_section_names_its_run_and_its_sources(monkeypatch, tmp_path):  # CLAUDE.md: every number is cited
+    monkeypatch.chdir(ROOT)
+    code, err = assemble("--out", str(tmp_path / "s.json"), "--walkthrough-out", str(tmp_path / "w.md"))
+    assert code == 0, err
+    snap = json.loads((tmp_path / "s.json").read_text())
+    run = snap["meta"]["run_id"]
+    text = (tmp_path / "w.md").read_text()
+    assert f"Run {run}" in text
+    leaves = [i for i, c in snap["claims"].items() if "leaf" in c]
+    assert leaves
+    sections = text.split("\n### ")
+    for i in leaves:
+        sec = next(x for x in sections if x.startswith(i + "\n"))
+        assert "**Source:**" in sec and f"run {run}" in sec, i
 
 
 def test_assemble_exits_non_zero_when_an_id_is_missing(monkeypatch, tmp_path):  # FR-044

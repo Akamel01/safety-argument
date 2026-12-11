@@ -36,11 +36,18 @@ def test_snapshot_has_no_banned_words(tmp_path):
     assert not hits(out)
 
 
-def test_walkthrough_and_catalogue_have_no_banned_words():
-    for p in (ROOT / "docs/walkthrough.md", ROOT / "data/standards.yaml"):
-        if p.exists():
-            assert not hits(p)
-    assert (ROOT / "data/standards.yaml").exists()
+def test_rendered_walkthrough_has_no_banned_words(tmp_path):  # the render is not committed, so CI renders it here
+    out = tmp_path / "w.md"
+    r = subprocess.run(["uv", "run", "--quiet", "safetycase", "assemble", "--results",
+                        str(ROOT / "tests/fixtures/toy-results.json"), "--out", str(tmp_path / "s.json"),
+                        "--walkthrough-out", str(out)], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert out.read_text() and not hits(out)
+    assert not hits(ROOT / "docs/walkthrough.tmpl.md")
+
+
+def test_catalogue_has_no_banned_words():
+    assert not hits(ROOT / "data/standards.yaml")
 
 
 def test_catalogue_holds_clause_number_and_title_only():

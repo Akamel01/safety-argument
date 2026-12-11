@@ -61,7 +61,7 @@ Re-check after Phase 1 design (this file, `data-model.md`, `contracts/`): no new
 ## Commands (the S1 seam)
 - `safetycase check <path>`: schema and well-formedness of the case at a path (the worker exports a ref to a directory first) (FR-001 to FR-006). Fast.
 - `safetycase run --params p.json`: the model only (slow, 180 s at 3 spreads and 300 s at 5, box only). Writes `results/<run_id>.json`.
-- `safetycase assemble --results <file>`: case, inputs and a results file go in; the snapshot JSON and rendered walkthrough come out. Fast, no sampling. The Mac, CI and the web build use only this, with the committed baseline `data/runs/<baseline_run_id>.json`.
+- `safetycase assemble --results <file>`: case, inputs and a results file go in; the snapshot JSON comes out, and with `--walkthrough-out` the rendered walkthrough (generated at build time, gitignored, not published; the check of `docs/walkthrough.tmpl.md` always runs). Fast, no sampling. The Mac, CI and the web build use only this, with the committed baseline `data/runs/<baseline_run_id>.json`.
 - `safetycase diff <refA> <refB>`: the draft diff (FR-042).
 
 ## Modules and interfaces
@@ -129,7 +129,7 @@ web/                     # Next.js static export, copy/*.ts, owner pages (R2)
 deploy/                  # compose services, wrangler config (T2 path)
 tests/                   # unit (S1), integration (S2), e2e (S3 in web/)
 scripts/                 # gate.sh, release.sh, file_tickets.py, check_ac_migration.py, ui_gate.py
-docs/                    # adr/, model-spec.md, ui/, walkthrough.md, i2p/
+docs/                    # adr/, model-spec.md, ui/, walkthrough.tmpl.md (walkthrough.md is generated, gitignored), i2p/
 ```
 
 **Structure Decision**: web application plus a Python package, mirroring road-digital-twin (ADR 0010). The API and the worker are two compose services so the Cloudflare token never sits in the API container.
