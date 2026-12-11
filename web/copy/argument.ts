@@ -6,4 +6,5 @@ export const argument = {
   "argument.legend.undeveloped": { text: "Undeveloped: deliberately not yet supported by sub-claims or evidence." },
   "argument.empty.selection": { text: "No claim is selected. Select a claim in the tree to see its details." },
   "argument.cae.blocktype": { text: "Block type: {block_type}" },
+  "argument.cae.unset": { text: "Block type: not set" },
 } as const;

@@ -56,11 +56,11 @@ function NodeText({ id, href, selected, children }: { id?: string; href?: string
 export function ArgumentNode({ el, view, status, href, selected, toggle }: { el: Element; view: View; status?: ClaimStatus; href?: string; selected?: boolean; toggle?: ReactNode }) {
   const claim = el.type === "claim";
   return (
-    <div className={`node${el.undeveloped ? " und" : ""}`}>
+    <div className={`node${el.undeveloped ? " und" : ""}`} data-el-id={el.id}>
       <span className="t">{copy[`argview.type.${view}.${el.type}`].text}</span>
       {toggle}
       <NodeText id={claim ? el.id : undefined} href={claim ? href : undefined} selected={selected}>{el.text}</NodeText>
-      {view === "cae" && el["x-cae-block"] ? <span className="tag">{fill(copy["argument.cae.blocktype"].text, { block_type: el["x-cae-block"] })}</span> : null}
+      {view === "cae" && el.type === "strategy" ? <span className="tag">{el["x-cae-block"] ? fill(copy["argument.cae.blocktype"].text, { block_type: el["x-cae-block"] }) : copy["argument.cae.unset"].text}</span> : null}
       {status ? <ClaimStatusBadge status={status} /> : el.undeveloped ? <ClaimStatusBadge status="undeveloped" /> : null /* flagged undeveloped, not a claim: word and icon, never colour alone */}
     </div>
   );

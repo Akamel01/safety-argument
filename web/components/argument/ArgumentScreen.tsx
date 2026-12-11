@@ -1,5 +1,5 @@
 "use client";
-// Argument (GSN view) in the state named by ?state= (prototype switch). Root carries data-cell="argument-gsn.<state>".
+// Argument (GSN or CAE view) in the state named by ?state= (prototype switch). Root carries data-cell="argument-<view>.<state>".
 // Same shape as HomeScreen: Body is pure, so the plain build prerenders the whole page; ?state= is read only in the proto build.
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -14,22 +14,22 @@ import type { Cell } from "@/lib/cells";
 import { parseState, SWITCH_ON } from "@/lib/state";
 import { ArgumentTree } from "./ArgumentTree";
 import { DetailPanel, PanelJump } from "./DetailPanel";
-import type { ArgumentData } from "./model";
+import type { ArgumentData, View } from "./model";
 import { ViewSwitch } from "./ViewSwitch";
 
 export type ArgumentModels = { ideal: ArgumentData; partial?: ArgumentData };
 
-function Body({ state, cells, models }: { state: string; cells: Cell[]; models: ArgumentModels }) {
+function Body({ state, cells, models, view }: { state: string; cells: Cell[]; models: ArgumentModels; view: View }) {
   const data = (state === "partial" ? models.partial : undefined) ?? models.ideal;
   const page = (
     <div className="page wide">
       <h1>{copy["argument.title"].text}</h1>
-      <ViewSwitch current="gsn" />
+      <ViewSwitch current={view} />
       <p className="legend">{copy["argument.legend.undeveloped"].text}</p>
       <Extreme on={state === "extreme-content"} />
       <PanelJump data={data} />
       <div className="arg-layout">
-        <ArgumentTree data={data} view="gsn" />
+        <ArgumentTree data={data} view={view} />
         <DetailPanel data={data} />
       </div>
     </div>
@@ -61,30 +61,30 @@ function Body({ state, cells, models }: { state: string; cells: Cell[]; models: 
     body = (
       <>
         <div className="page">
-          <Notice>{copy["state.argument-gsn.partial"].text}</Notice>
+          <Notice>{copy[`state.argument-${view}.partial`].text}</Notice>
         </div>
         {page}
       </>
     );
   }
   return (
-    <div data-cell={`argument-gsn.${state}`} data-mark={mark || undefined}>
+    <div data-cell={`argument-${view}.${state}`} data-mark={mark || undefined}>
       {body}
-      <StateSwitch screen="argument-gsn" cells={cells} active={state} />
+      <StateSwitch screen={`argument-${view}`} cells={cells} active={state} />
     </div>
   );
 }
 
-function Inner({ cells, models }: { cells: Cell[]; models: ArgumentModels }) {
+function Inner({ cells, models, view }: { cells: Cell[]; models: ArgumentModels; view: View }) {
   const state = parseState(useSearchParams().get("state"), cells.map((c) => c.state));
-  return <Body state={state} cells={cells} models={models} />;
+  return <Body state={state} cells={cells} models={models} view={view} />;
 }
 
-export function ArgumentScreen(props: { cells: Cell[]; models: ArgumentModels }) {
+export function ArgumentScreen(props: { cells: Cell[]; models: ArgumentModels; view: View }) {
   // a plain build has no ?state= switch (SWITCH_ON is folded at build): the ideal page, nothing to read on the client
-  if (!SWITCH_ON) return <Body state="ideal" cells={[]} models={props.models} />;
+  if (!SWITCH_ON) return <Body state="ideal" cells={[]} models={props.models} view={props.view} />;
   return (
-    <Suspense fallback={<Body state="ideal" cells={props.cells} models={props.models} />}>
+    <Suspense fallback={<Body state="ideal" cells={props.cells} models={props.models} view={props.view} />}>
       <Inner {...props} />
     </Suspense>
   );
