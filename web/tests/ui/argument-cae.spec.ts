@@ -20,7 +20,7 @@ const go = (page: Page, query = "") => page.goto(`/argument/cae/${query}`);
 const link = (page: Page, id: string) => main(page).locator(`.tree a[data-claim-id="${id}"]`);
 const prompt = (page: Page) => main(page).getByText(text("argument.empty.selection"), { exact: true });
 const tag = (block: string) => fill(text("argument.cae.blocktype"), { block_type: block });
-const nodeOf = (page: Page, el: El) => main(page).locator(".tree .node").filter({ hasText: el.text }).first();
+const nodeOf = (page: Page, el: El) => main(page).locator(`.tree .node[data-el-id="${el.id}"]`);
 
 test("argument-cae.ideal: the same claim ids as the snapshot, every strategy with its block type, CAE labels, CAE view selected", async ({ page }) => {
   expect(STRATEGIES.length).toBeGreaterThan(0);

@@ -359,7 +359,7 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 - [x] T102 [P] [US4] Write failing `web/tests/ui/argument-cae.spec.ts` (S3) first, one test per cell named exactly by its id: `argument-cae.ideal`, `argument-cae.empty`, `argument-cae.loading`, `argument-cae.error-network`, `argument-cae.signed-out`, `argument-cae.partial`, `argument-cae.error-validation`, `argument-cae.permission-denied`, `argument-cae.offline`, `argument-cae.extreme-content`. Satisfies: FR-033, FR-011, SC-003.
 - [x] T103 [P] [US4] Write failing `web/tests/e2e/j4.spec.ts` (S3): from Argument, switch to CAE in 2 steps; the CAE view renders the same set of claim ids as the GSN view, shows each strategy's block type, and a selected claim stays selected and in view after switching. Satisfies: FR-033, FR-011, SC-016.
-- [x] T104 [US4] Create `web/app/argument/cae/page.tsx` and `web/components/argument/CaeBlockTag.tsx` (block type tag on each strategy). Satisfies: FR-033, FR-011.
+- [x] T104 [US4] Create `web/app/argument/cae/page.tsx`; the block-type tag on each strategy is rendered in `ArgumentNode.tsx` (no separate `CaeBlockTag` component: it is one span). Satisfies: FR-033, FR-011.
 
 **Checkpoint**: US4 independently testable: CAE view matches GSN claim ids.
 

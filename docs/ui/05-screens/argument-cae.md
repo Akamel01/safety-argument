@@ -17,7 +17,7 @@ Show the same argument in CAE notation so a reader who thinks in claims, argumen
 - 1280: As argument-gsn.
 
 ## Content and copy
-microcopy.csv keys: argument.title, argument.switch.cae, argument.cae.blocktype, argument.empty.selection, argument.legend.undeveloped. No lorem; numbers come from the snapshot or API only (AC-13).
+microcopy.csv keys: argument.title, argument.switch.cae, argument.cae.blocktype, argument.cae.unset, argument.empty.selection, argument.legend.undeveloped. No lorem; numbers come from the snapshot or API only (AC-13).
 
 ## Components
 | Component (from components.md) | Variant | States used |
