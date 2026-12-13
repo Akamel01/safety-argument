@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { copy } from "../../copy";
 import { DISCLAIMER, isPhone, journey, nav } from "./helpers";
+import { box } from "../box";
 
 test("J-1 follow the argument to a claim (6 steps, 1 is a read)", async ({ page }) => {
   const j = await journey(page, 6, { reads: 1 });
@@ -35,7 +36,7 @@ test("J-2 headline on a phone: first screen needs no scrolling (2 steps, 1 is a 
   const j = await journey(page, 2, { reads: 1 });
   await j.goto("/");
   const bottomNav = page.getByRole("navigation", { name: "Main (phone)", exact: true });
-  const usable = (page.viewportSize()?.height ?? 0) - ((await bottomNav.isVisible()) ? ((await bottomNav.boundingBox())?.height ?? 0) : 0);
+  const usable = (page.viewportSize()?.height ?? 0) - ((await bottomNav.isVisible()) ? (await box(bottomNav)).height : 0);
   const main = page.locator("main");
   for (const el of [
     main.getByRole("heading", { level: 1, name: /Safety argument for an illustrative robotaxi fleet/ }),
@@ -46,10 +47,8 @@ test("J-2 headline on a phone: first screen needs no scrolling (2 steps, 1 is a 
     main.getByRole("link", { name: "Open the argument" }),
   ]) {
     await expect(el).toBeVisible();
-    // boundingBox does not wait, and hydration may swap the prerendered nodes between calls: poll until it measures
-    await expect
-      .poll(async () => { const b = await el.boundingBox(); return b ? b.y + b.height : Infinity; }, { message: "element on first screen" })
-      .toBeLessThanOrEqual(usable);
+    const b = await box(el);
+    expect(b.y + b.height, "element on first screen").toBeLessThanOrEqual(usable);
   }
   await expect(page.locator(".fx")).toHaveCount(0); // home reads the snapshot: no fixture marker
   j.done();
