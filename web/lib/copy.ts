@@ -52,6 +52,9 @@ export const STATE_COPY: Record<string, Spec> = {
   "sources.empty": e("empty", "sources.empty"),
   "sources.error-network": e("error", "sources.error.network"),
   "sources.partial": e("notice", "state.sources.partial", { keep: true }),
+  "standards.empty": e("empty", "standards.empty", OPEN_ARG),
+  "standards.error-network": e("error", "standards.error.network"),
+  "standards.partial": e("notice", "standards.notice.unchecked", { keep: true }),
 
   "owner-panel.empty": e("empty", "owner.run.empty"),
   "owner-panel.loading": e("status", "state.owner-panel.loading", { mark: "loading" }),

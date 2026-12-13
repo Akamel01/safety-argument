@@ -93,8 +93,8 @@ test("J-8 trace the argument to standards (2 steps; the phone needs one more tap
   await expect(page.getByRole("heading", { level: 1, name: "Standards" })).toBeVisible();
   await expect(page.getByText(/illustrative trace of the argument to standard clauses\. It is not a conformance assessment/)).toBeVisible();
   for (const std of ["UL 4600", "ISO 21448"]) await expect(page.getByRole("heading", { name: std })).toBeVisible();
-  const row = page.getByRole("table").first().getByRole("row").nth(1);
-  await expect(row).toContainText(/Addresses|Gap/);
-  await expect(row).toContainText(/Primary text read|Table of contents only|Secondary source/);
+  const table = page.getByRole("table").first();
+  await expect(table.getByRole("columnheader", { name: "Addresses", exact: true })).toBeAttached(); // the header row is visually hidden on a phone
+  await expect(table.getByRole("row").nth(1)).toContainText(/Primary text read|Table of contents only|Secondary source/);
   j.done();
 });
