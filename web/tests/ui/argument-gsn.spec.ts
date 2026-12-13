@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { isUndeveloped, statusOf } from "../../components/argument/model";
 import { copy } from "../../copy";
+import { box } from "../box";
 
 type El = { id: string; type: string; text: string; undeveloped: boolean; supportedBy?: string[]; inContextOf?: string[] };
 type Snap = { meta: { run_id: string | null }; elements: El[]; claims: Record<string, { status: string }> };
@@ -56,8 +57,8 @@ test("argument-gsn.ideal: selecting a claim fills the panel with a claim-page li
     await expect(panel.getByRole("heading", { level: 2 })).toContainText(DEV.id);
     await expect(panel.getByRole("heading", { level: 2 })).toBeFocused();
     await expect(panel.getByRole("link", { name: text("argview.panel.claimpage"), exact: true })).toHaveAttribute("href", `/claims/${DEV.id}/`);
-    const t = (await main(page).locator(".tree").first().boundingBox())!;
-    const p = (await panel.boundingBox())!;
+    const t = (await box(main(page).locator(".tree").first()));
+    const p = (await box(panel));
     if (beside) expect(p.x, "panel to the right of the tree").toBeGreaterThanOrEqual(t.x + t.width - 1);
     else expect(p.y, "panel below the tree").toBeGreaterThanOrEqual(t.y + t.height - 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `no sideways scroll at ${width}`).toBe(true);

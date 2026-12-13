@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { copy } from "../../copy";
+import { box } from "../box";
 
 type Src = { cite: string; locator: string; url: string; secondary: boolean };
 type Snap = { meta: { sources?: Src[] }; claims: Record<string, unknown>; odd: unknown; vru: unknown };
@@ -80,10 +81,10 @@ test("sources.ideal: at 375 each source is a group of labelled lines, not a scro
   // the caption is a line or two across the page, not one letter per line (it once collapsed to the width of one cell)
   const cap = main(page).locator("#sources-cap");
   await expect(cap).toBeVisible();
-  const box = (await cap.boundingBox())!;
+  const b = await box(cap);
   const line = await cap.evaluate((c) => parseFloat(getComputedStyle(c).lineHeight) || parseFloat(getComputedStyle(c).fontSize) * 1.5);
-  expect(box.height, "caption height").toBeLessThan(line * 3);
-  expect(box.width, "caption width").toBeGreaterThan(200);
+  expect(b.height, "caption height").toBeLessThan(line * 3);
+  expect(b.width, "caption width").toBeGreaterThan(200);
   // the used-by ids do not break at their hyphens
   const ids = await main(page).locator(".uid").evaluateAll((els) => els.filter((e) => e.getClientRects().length > 1).map((e) => e.textContent));
   expect(ids).toEqual([]);

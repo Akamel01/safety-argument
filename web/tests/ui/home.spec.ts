@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { copy } from "../../copy";
 import { fill } from "../../lib/fill";
+import { box } from "../box";
 
 type El = { id: string; type: string; undeveloped: boolean; supportedBy?: string[] };
 type Snap = {
@@ -63,11 +64,11 @@ const go = (page: Page, state?: string) => page.goto(state ? `/?state=${state}` 
 
 async function onFirstScreen(page: Page, locators: ReturnType<Page["locator"]>[]) {
   const nav = page.getByRole("navigation", { name: "Main (phone)", exact: true });
-  const usable = page.viewportSize()!.height - ((await nav.isVisible()) ? ((await nav.boundingBox())?.height ?? 0) : 0);
+  const usable = page.viewportSize()!.height - ((await nav.isVisible()) ? (await box(nav)).height : 0);
   for (const el of locators) {
     await expect(el).toBeVisible();
-    const box = (await el.boundingBox())!;
-    expect(box.y + box.height, await el.innerText()).toBeLessThanOrEqual(usable);
+    const b = await box(el);
+    expect(b.y + b.height, await el.innerText()).toBeLessThanOrEqual(usable);
   }
 }
 
