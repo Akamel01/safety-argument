@@ -33,7 +33,7 @@ export type ClaimModel = {
 const SPREAD: Record<string, ClaimStatus> = { supported: "supported", unsupported: "unsupported", defeated: "defeated", "too close to call": "too-close-to-call" };
 const item = (e: Element): Item => ({ id: e.id, text: e.text });
 
-function milesOf(claim: Snapshot["claims"][string]): Miles[] {
+export function milesOf(claim: Snapshot["claims"][string]): Miles[] {
   const leaf = claim.leaf;
   if (!leaf) return [];
   if (claim.status === "defeated") return []; // FR-017 covers unsupported claims only: nothing to show
