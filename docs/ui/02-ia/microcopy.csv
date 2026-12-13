@@ -124,6 +124,11 @@ standards.level.secondary,standards,ideal,label,Secondary source: {source},
 standards.row.none,standards,ideal,empty,No element addresses this clause. It is a gap.,
 standards.empty,standards,empty,empty,No standards trace is available because the snapshot has no references. Open the Argument page.,Open the argument
 standards.error.network,standards,error-network,error,The standards trace could not load. Check your connection and reload.,Reload
+standards.nav,standards,ideal,label,Standards in this trace,
+standards.col.clause,standards,ideal,label,Clause,
+standards.col.title,standards,ideal,label,Title,
+standards.col.level,standards,ideal,label,Verification level,
+standards.toggle,standards,ideal,label,Show or hide the clauses of {standard},
 common.offline,all,offline,notice,You are offline. Showing what was loaded last.,
 common.prototype,all,ideal,notice,"Prototype: every number and status on these pages is a hand-made fixture, not a result of any run.",
 common.status.close,all,ideal,status,Too close to call,

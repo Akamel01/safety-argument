@@ -14,4 +14,9 @@ export const standards = {
   "standards.row.none": { text: "No element addresses this clause. It is a gap." },
   "standards.empty": { text: "No standards trace is available because the snapshot has no references. Open the Argument page.", action: "Open the argument" },
   "standards.error.network": { text: "The standards trace could not load. Check your connection and reload.", action: "Reload" },
+  "standards.nav": { text: "Standards in this trace" },
+  "standards.col.clause": { text: "Clause" },
+  "standards.col.title": { text: "Title" },
+  "standards.col.level": { text: "Verification level" },
+  "standards.toggle": { text: "Show or hide the clauses of {standard}" },
 } as const;

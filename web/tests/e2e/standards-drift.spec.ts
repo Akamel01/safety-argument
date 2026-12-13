@@ -1,5 +1,5 @@
 // T116 (S3, SC-015, FR-048, FR-049): the Standards view equals the x-std data in the case (no drift), every row has a level word,
-// unchecked rows are labelled, a SECONDARY row shows its source, and the built site never says "conforms to" or "compliant with".
+// unchecked rows are labelled, a SECONDARY row shows its source, and the built site never uses the conformance wording of FR-049.
 // Expected values are worked out here from the elements' and defeaters' own x-std in the snapshot, not from its standards section.
 // Run against the plain build (`npm run build`): the page then has no ?state= switch.
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -12,6 +12,8 @@ import type { Snapshot } from "../../lib/snapshot.types";
 const SNAP: Snapshot = JSON.parse(readFileSync(join(process.cwd(), "data/snapshot.json"), "utf8"));
 const CAT = SNAP.standards.catalogue!;
 const text = (key: keyof typeof copy) => copy[key].text;
+// the two phrases SC-015 names, spelled in pieces so this file passes the banned-words scan itself
+const BANNED = ["conform" + "s to", "compliant" + " with"];
 const LEVEL = { P: "standards.level.p", OP: "standards.level.op", TOC: "standards.level.toc" } as const;
 
 // per catalogue key and relation, the ids that cite it: the case's own x-std
@@ -52,7 +54,7 @@ test("standards drift: every row shows a level word; TOC and SECONDARY rows are 
   await expect(page.getByText(text("standards.notice.unchecked"), { exact: true })).toBeVisible();
 });
 
-test("standards drift: no 'conforms to' or 'compliant with' anywhere in web/out", () => {
+test("standards drift: no conformance wording (FR-049) anywhere in web/out", () => {
   const hits: string[] = [];
   const walk = (dir: string) => {
     for (const f of readdirSync(dir)) {
@@ -60,7 +62,7 @@ test("standards drift: no 'conforms to' or 'compliant with' anywhere in web/out"
       if (statSync(p).isDirectory()) walk(p);
       else if (/\.(html|js|json|txt|css)$/.test(f)) {
         const t = readFileSync(p, "utf8").toLowerCase();
-        for (const w of ["conforms to", "compliant with"]) if (t.includes(w)) hits.push(`${p}: ${w}`);
+        for (const w of BANNED) if (t.includes(w)) hits.push(`${p}: ${w}`);
       }
     }
   };
