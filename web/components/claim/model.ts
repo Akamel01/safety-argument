@@ -1,4 +1,5 @@
 import type { ClaimStatus } from "@/components/argument/ClaimStatusBadge";
+import { isUndeveloped } from "@/components/argument/model";
 import type { Element, Leaf, Snapshot, Source } from "@/lib/snapshot.types";
 
 // What the claim page shows for one claim, worked out at build from the snapshot (plain objects: they cross to the client).
@@ -13,6 +14,7 @@ export type ClaimModel = {
   text: string;
   status: ClaimStatus;
   undeveloped: boolean;
+  marked: boolean; // claims.<id>.undeveloped (or the element's own flag): shown beside the status, which stays the snapshot's
   threshold?: number;
   hasLeaf: boolean;
   inputs: Input[];
@@ -81,6 +83,7 @@ export function buildClaimModel(snap: Snapshot, id: string): ClaimModel | undefi
     text: el.text,
     status: statusIn(el, snap),
     undeveloped: el.undeveloped,
+    marked: isUndeveloped(el, snap.claims),
     threshold: snap.meta.params.threshold,
     hasLeaf: !!leaf,
     inputs,

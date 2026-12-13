@@ -281,3 +281,16 @@ test("claim.ideal: the outline marks the current claim, and a supporting claim c
   await go(page, undefined, "G-inservice");
   await expect(main(page).locator("[data-section=supports] .claim-badge").first()).toBeVisible();
 });
+
+// #80: the badge stays the snapshot's status; the undeveloped marker (same word and icon as the argument page) comes from claims.<id>.undeveloped
+test("claim: a claim the snapshot flags undeveloped shows the marker beside its unchanged status badge", async ({ page }) => {
+  const flagged = Object.entries(IDEAL.claims as Record<string, { status: string; label?: string; undeveloped?: true }>).filter(([id, c]) => c.undeveloped && !IDEAL.elements.find((e) => e.id === id)!.undeveloped);
+  expect(flagged.length, "a claim flagged by assemble, not by case.yaml").toBeGreaterThan(0);
+  for (const [id, c] of flagged) {
+    await go(page, undefined, id);
+    const badges = main(page).locator(".claim-badge");
+    await expect(badges.nth(0)).toHaveText(claimStatusWord(c.label ? "too-close-to-call" : (c.status as never)));
+    await expect(badges.nth(1)).toHaveText(claimStatusWord("undeveloped"));
+    await expect(badges.nth(1)).toHaveAttribute("data-status", "undeveloped");
+  }
+});

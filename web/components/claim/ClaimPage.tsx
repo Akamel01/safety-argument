@@ -74,7 +74,7 @@ export function ClaimPage({ model: m }: { model: ClaimModel }) {
           {copy["claim.title"].text.replace("{claim_id}", m.id)} <span className="claim-text">{m.text}</span>
         </h1>
         <p className="claim-links">
-          <ClaimStatusBadge status={m.status} /> <Link href={`/argument/?claim=${m.id}`}>{copy["claim.link.outline"].text}</Link>
+          <ClaimStatusBadge status={m.status} /> {m.marked && m.status !== "undeveloped" ? <><ClaimStatusBadge status="undeveloped" />{" "}</> : null}<Link href={`/argument/?claim=${m.id}`}>{copy["claim.link.outline"].text}</Link>
           {m.branch ? <> <Link href={`/confidence/#${m.branch}`}>{copy["claim.link.branch"].text}</Link></> : null}
         </p>
         {m.undeveloped ? (
