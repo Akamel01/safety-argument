@@ -61,12 +61,22 @@ def test_thresholds_are_the_constants_and_the_spec_cites_them(snap):
     assert f"`target_accept` {constants.TARGET_ACCEPT}" in spec
     assert f"`target_accept` {constants.RETRY_TARGET_ACCEPT}" in spec
     assert re.search(rf"{constants.CHAINS} chains", spec)
+    assert f"{constants.TUNE:,} tuning steps" in spec and f"{constants.DRAWS:,} draws" in spec
+    assert constants.DIVERGENCES_MAX == 0 and "Zero divergences" in spec
 
 
 def test_results_without_diagnostics_give_thresholds_only(tmp_path):
     res = {k: v for k, v in json.loads(TOY.read_text()).items() if k != "diagnostics"}
     (tmp_path / "r.json").write_text(json.dumps(res))
     assert set(build(tmp_path / "r.json")["meta"]["diagnostics"]) == {"thresholds"}
+
+
+def test_a_fit_missing_a_key_drops_the_per_fit_summary(tmp_path):
+    res = json.loads(TOY.read_text())
+    del res["diagnostics"]["fits"]["airbag@0.2"]["rhat_max"]
+    (tmp_path / "r.json").write_text(json.dumps(res))
+    d = build(tmp_path / "r.json")["meta"]["diagnostics"]
+    assert "fits" not in d and "sampler" in d
 
 
 def test_output_with_diagnostics_validates(snap):

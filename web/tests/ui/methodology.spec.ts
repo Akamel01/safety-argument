@@ -19,8 +19,9 @@ const D = IDEAL.meta.diagnostics!;
 const NA = copy["methodology.diag.na"].text;
 const samplerLine = (d?: Diag) => {
   const v = { ...d?.sampler, ...d?.thresholds } as Record<string, number | undefined>;
+  const grouped = ["chains", "tune", "draws", "ess_bulk_min", "ess_tail_min"];
   const keys = ["chains", "tune", "draws", "target_accept", "retry_target_accept", "seed", "rhat_max", "ess_bulk_min", "ess_tail_min", "divergences_max"];
-  return fill(copy["methodology.model.sampler"].text, Object.fromEntries(keys.map((k) => [k, v[k] === undefined ? NA : String(v[k])])));
+  return fill(copy["methodology.model.sampler"].text, Object.fromEntries(keys.map((k) => [k, v[k] === undefined ? NA : grouped.includes(k) ? new Intl.NumberFormat("en-US").format(v[k]!) : String(v[k])])));
 };
 const text = (key: keyof typeof copy) => copy[key].text;
 
@@ -211,15 +212,16 @@ test("methodology.ideal: the sampler sentence carries the snapshot's settings an
   const line = samplerLine(D);
   expect(line).not.toContain("{");
   expect(line).not.toContain(NA);
-  for (const v of [...Object.values(D.sampler!), ...Object.values(D.thresholds)]) expect(line).toContain(String(v));
+  for (const v of [...Object.values(D.sampler!), ...Object.values(D.thresholds)]) expect(line).toContain(new Intl.NumberFormat("en-US").format(v));
   await expect(m.getByText(line, { exact: true })).toBeVisible();
   const rows = m.locator("table.fits tbody tr");
   await expect(rows).toHaveCount(Object.keys(D.fits!).length);
   for (const [i, [key, f]] of Object.entries(D.fits!).entries()) {
     const row = rows.nth(i);
     await expect(row.getByRole("rowheader")).toHaveText(key);
-    await expect(row.locator("td").nth(0)).toHaveText(f.rhat_max.toFixed(4));
+    await expect(row.locator("td").nth(0)).toHaveText(f.rhat_max.toFixed(8).slice(0, -4));
     await expect(row.locator("td").nth(3)).toHaveText(new Intl.NumberFormat("en-US").format(f.divergences));
+    await expect(row.locator("td").nth(1)).toHaveText(new Intl.NumberFormat("en-US").format(Math.floor(f.ess_bulk_min)));
     await expect(row.locator("td").nth(4)).toHaveText(copy[f.retried ? "methodology.diag.yes" : "methodology.diag.no"].text);
   }
 });

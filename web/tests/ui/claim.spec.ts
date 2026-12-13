@@ -294,3 +294,16 @@ test("claim: a claim the snapshot flags undeveloped shows the marker beside its 
     await expect(badges.nth(1)).toHaveAttribute("data-status", "undeveloped");
   }
 });
+
+// #80 review B1: every list of claims shows the marker; G-top's supporting list holds G-monitor, which assemble flags
+test("claim: G-top's supporting list marks a supporter the snapshot flags undeveloped, and leaves the others alone", async ({ page }) => {
+  const claims = IDEAL.claims as Record<string, { undeveloped?: true }>;
+  const top = IDEAL.elements.find((e) => e.id === "G-top")!;
+  const supporters = (top.supportedBy ?? []).flatMap((i) => IDEAL.elements.find((e) => e.id === i)!.supportedBy ?? []).filter((i) => IDEAL.elements.find((e) => e.id === i)!.type === "claim");
+  expect(supporters.some((i) => claims[i]?.undeveloped)).toBe(true);
+  await go(page, undefined, "G-top");
+  for (const id of supporters) {
+    const row = main(page).locator('[data-section="supports"] li').filter({ has: page.locator(`a[href$="/claims/${id}/"]`) });
+    await expect(row.locator('.claim-badge[data-status="undeveloped"]'), id).toHaveCount(claims[id]?.undeveloped || IDEAL.elements.find((e) => e.id === id)!.undeveloped ? 1 : 0);
+  }
+});

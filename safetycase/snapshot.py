@@ -89,7 +89,7 @@ def diagnostics(results):
     if (sampler := d.get("sampler")) and all(k in sampler for k in SAMPLER_KEYS):
         out["sampler"] = {**{k: sampler[k] for k in SAMPLER_KEYS}, **({"seed": results["params"]["seed"]}
                                                                     if "seed" in results.get("params", {}) else {})}
-    if fits := d.get("fits"):
+    if (fits := d.get("fits")) and all(k in f for f in fits.values() for k in FIT_KEYS):  # whole or not at all
         out["fits"] = {key: {k: f[k] for k in FIT_KEYS} for key, f in sorted(fits.items())}
     return out
 

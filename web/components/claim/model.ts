@@ -5,7 +5,7 @@ import type { Element, Leaf, Snapshot, Source } from "@/lib/snapshot.types";
 // What the claim page shows for one claim, worked out at build from the snapshot (plain objects: they cross to the client).
 // Nothing here is defaulted: a value the snapshot lacks stays undefined and the page says "not available".
 export type Item = { id: string; text: string };
-export type Supporter = Item & { status: ClaimStatus };
+export type Supporter = Item & { status: ClaimStatus; marked: boolean };
 export type Input = { key: "events" | "miles" | "benchmark" | "observed"; value: number; source?: Source; runId?: string };
 // every case of FR-017, plus the two no-figure cases: held only by an open defeater, and a claim that is supported
 export type Miles = { kind: "needed"; value: number; runId?: string; source?: Source } | { kind: "note"; runId?: string } | { kind: "rate" | "spread" | "defeater" | "supported" | "unavailable" };
@@ -14,7 +14,6 @@ export type ClaimModel = {
   text: string;
   status: ClaimStatus;
   undeveloped: boolean;
-  marked: boolean; // claims.<id>.undeveloped (or the element's own flag): shown beside the status, which stays the snapshot's
   threshold?: number;
   hasLeaf: boolean;
   inputs: Input[];
@@ -82,8 +81,7 @@ export function buildClaimModel(snap: Snapshot, id: string): ClaimModel | undefi
     id,
     text: el.text,
     status: statusIn(el, snap),
-    undeveloped: el.undeveloped,
-    marked: isUndeveloped(el, snap.claims),
+    undeveloped: isUndeveloped(el, snap.claims), // the snapshot's flag: the body, and a marker beside the status, which stays the snapshot's
     threshold: snap.meta.params.threshold,
     hasLeaf: !!leaf,
     inputs,
@@ -91,7 +89,7 @@ export function buildClaimModel(snap: Snapshot, id: string): ClaimModel | undefi
     spreadStatus: Object.fromEntries(Object.entries(leaf?.results ?? {}).map(([s, r]) => [s, SPREAD[r.status]])),
     evidence: [...new Set(evidenceIds)].map((i) => els.get(i)!).filter((e) => e.type === "evidence").map(item),
     sources: inputs.flatMap((i) => (i.source ? [i.source] : [])).filter((s, i, all) => all.findIndex((t) => t.url === s.url && t.locator === s.locator) === i),
-    supports: claimsBelow(el).map((k) => ({ ...item(k), status: statusIn(k, snap) })),
+    supports: claimsBelow(el).map((k) => ({ ...item(k), status: statusIn(k, snap), marked: isUndeveloped(k, snap.claims) })),
     defeaters: snap.ledger.filter((d) => d.target === id).map((d) => ({ id: d.id, status: d.status, reason: d.reason })),
     miles: claim ? milesOf(claim) : [],
     context: around("context"),

@@ -6,12 +6,11 @@ import { copy } from "@/copy";
 import { fill } from "@/lib/fill";
 import { Formula } from "./Formula";
 import "./info.css";
-import type { DiagVars, MethodologyModel } from "./model";
+import { DIAG_KEYS, type MethodologyModel } from "./model";
 import { Toc } from "./Toc";
 
 const SECTIONS = ["model", "data", "priors", "rule", "spreads", "miles", "repro", "sources"] as const;
 type Id = (typeof SECTIONS)[number];
-const DIAG_KEYS = ["chains", "tune", "draws", "target_accept", "retry_target_accept", "seed", "rhat_max", "ess_bulk_min", "ess_tail_min", "divergences_max"] as const satisfies readonly (keyof DiagVars)[];
 const heading = (id: Id) => copy[`methodology.section.${id}` as const].text;
 
 // The heading takes focus when the contents list jumps to it (tabIndex -1: focusable by fragment or script, not in the tab order).

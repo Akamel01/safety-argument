@@ -266,5 +266,6 @@ test("argument-gsn.undeveloped-flag: a claim the snapshot flags reads Undevelope
   for (const c of flagged) {
     const node = link(page, c.id).locator("xpath=ancestor::div[contains(@class,'node')][1]");
     await expect(node.locator(".claim-badge").filter({ hasText: text("common.status.undeveloped") }), c.id).toHaveCount(1);
+    await expect(node, c.id).toHaveClass(/\bund\b/); // styled from the flag too, not only badged
   }
 });

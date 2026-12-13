@@ -8,7 +8,7 @@ import { ArgumentNode } from "./ArgumentNode";
 import { claimStatusWord } from "./ClaimStatusBadge";
 import { DisclosureToggle } from "./DisclosureToggle";
 import { MnCount } from "./MnCount";
-import { claimIds, rootId, statusOf, type ArgumentData, type View } from "./model";
+import { claimIds, isUndeveloped, rootId, statusOf, type ArgumentData, type View } from "./model";
 
 type Ctx = { els: Map<string, ArgumentData["elements"][number]>; data: ArgumentData; view: View; selected: string | null; base: string };
 type Props = { data: ArgumentData; view: View };
@@ -26,6 +26,7 @@ function Item({ id, ctx }: { id: string; ctx: Ctx }) {
         el={el}
         view={ctx.view}
         status={claim ? statusOf(el, ctx.data.claims, ctx.data.meta.run_id) : undefined}
+        undeveloped={isUndeveloped(el, ctx.data.claims)}
         href={claim ? withClaim(ctx.base, id) : undefined}
         selected={ctx.selected === id}
         toggle={kids ? <DisclosureToggle open={open} onToggle={() => setOpen(!open)} controls={`sub-${id}`} label={`${copy["argview.supports"].text} ${id}`} /> : null}
