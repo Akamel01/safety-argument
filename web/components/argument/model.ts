@@ -19,17 +19,14 @@ export function rootId(els: Element[]) {
   return els.find((e) => !child.has(e.id))!.id;
 }
 
-// undeveloped when flagged, or when everything that supports it is (a claim whose only support is an undeveloped strategy)
-export function isUndeveloped(el: Element, elements: Element[]): boolean {
-  const by = new Map(elements.map((e) => [e.id, e]));
-  const walk = (e: Element): boolean => e.undeveloped || ((e.supportedBy ?? []).length > 0 && e.supportedBy!.every((id) => walk(by.get(id)!)));
-  return walk(el);
-}
+// Undeveloped is the snapshot's call (claims.<id>.undeveloped, decided by assemble from case.yaml); an element the case flags
+// itself carries `undeveloped` too. Nothing here walks the argument to work it out.
+export const isUndeveloped = (el: Element, claims: ArgumentData["claims"]): boolean => el.undeveloped || claims[el.id]?.undeveloped === true;
 
 // No published run (meta.run_id null): "no-run" for every developed claim, the one rule home also uses.
 // With a run, a missing result is "Status unavailable", never a guess.
-export function statusOf(el: Element, claims: ArgumentData["claims"], elements: Element[], runId?: string | null): ClaimStatus {
-  if (isUndeveloped(el, elements)) return "undeveloped";
+export function statusOf(el: Element, claims: ArgumentData["claims"], runId?: string | null): ClaimStatus {
+  if (isUndeveloped(el, claims)) return "undeveloped";
   if (runId === null) return "no-run";
   const c = claims[el.id];
   if (!c) return "error";

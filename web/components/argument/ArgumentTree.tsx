@@ -25,7 +25,7 @@ function Item({ id, ctx }: { id: string; ctx: Ctx }) {
       <ArgumentNode
         el={el}
         view={ctx.view}
-        status={claim ? statusOf(el, ctx.data.claims, ctx.data.elements, ctx.data.meta.run_id) : undefined}
+        status={claim ? statusOf(el, ctx.data.claims, ctx.data.meta.run_id) : undefined}
         href={claim ? withClaim(ctx.base, id) : undefined}
         selected={ctx.selected === id}
         toggle={kids ? <DisclosureToggle open={open} onToggle={() => setOpen(!open)} controls={`sub-${id}`} label={`${copy["argview.supports"].text} ${id}`} /> : null}
@@ -61,7 +61,7 @@ function Selected({ data, view, base }: Props & { base: string }) {
   const first = useRef(true);
   useEffect(() => {
     const el = data.elements.find((e) => e.id === selected);
-    const claim = el ? `${el.id}, ${claimStatusWord(statusOf(el, data.claims, data.elements, data.meta.run_id))}` : "";
+    const claim = el ? `${el.id}, ${claimStatusWord(statusOf(el, data.claims, data.meta.run_id))}` : "";
     // arriving says which view this is (the switch is a navigation); a later selection says only the claim
     setSaid(first.current ? [copy[`argument.switch.${view}`].text, claim].filter(Boolean).join(". ") : claim);
     first.current = false;

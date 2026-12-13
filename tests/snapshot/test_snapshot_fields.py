@@ -63,9 +63,10 @@ def test_thresholds_are_the_constants_and_the_spec_cites_them(snap):
     assert re.search(rf"{constants.CHAINS} chains", spec)
 
 
-def test_results_without_diagnostics_give_thresholds_only():
-    assert "diagnostics" not in json.loads(TOY.read_text())
-    assert set(build(TOY)["meta"]["diagnostics"]) == {"thresholds"}
+def test_results_without_diagnostics_give_thresholds_only(tmp_path):
+    res = {k: v for k, v in json.loads(TOY.read_text()).items() if k != "diagnostics"}
+    (tmp_path / "r.json").write_text(json.dumps(res))
+    assert set(build(tmp_path / "r.json")["meta"]["diagnostics"]) == {"thresholds"}
 
 
 def test_output_with_diagnostics_validates(snap):
@@ -96,7 +97,7 @@ def test_flag_is_true_for_every_claim_the_case_flags(snap):
 
 
 def test_a_claim_supported_only_by_an_undeveloped_strategy_is_flagged(snap):
-    """G-monitor is not flagged in case.yaml; its only support, S-monitor, is. The flag is decided here, not in the UI."""
+    """G-monitor is not flagged in case.yaml; its only support, S-monitor, is. Assemble decides, not the UI."""
     case, _ = loader.load(ROOT)
     assert not case["G-monitor"].get("undeveloped") and case["S-monitor"]["undeveloped"] is True
     assert snap["claims"]["G-monitor"]["undeveloped"] is True
@@ -111,12 +112,12 @@ def test_developed_claims_carry_no_flag(snap):
 def test_flag_propagates_up_only_when_every_support_is_undeveloped(tmp_path):
     case = {
         "G-top": {"text": "Top.", "supportedBy": ["S-a", "S-b"], "x-std": STD},
-        "S-a": {"text": "Argue a.", "supportedBy": ["G-und", "G-dev"], "x-cae-block": "decomposition"},
-        "S-b": {"text": "Argue b.", "supportedBy": "G-und2", "x-cae-block": "decomposition"},
+        "S-a": {"text": "Argue a.", "supportedBy": ["G-und", "G-dev"], "x-cae-block": "decomposition", "x-std": STD},
+        "S-b": {"text": "Argue b.", "supportedBy": "G-und2", "x-cae-block": "decomposition", "x-std": STD},
         "G-und": {"text": "Und.", "undeveloped": True, "x-std": STD},
         "G-dev": {"text": "Dev.", "supportedBy": "Sn-e", "x-std": STD},
         "G-und2": {"text": "Und2.", "supportedBy": "S-c", "x-std": STD},
-        "S-c": {"text": "Argue c.", "undeveloped": True, "x-cae-block": "decomposition"},
+        "S-c": {"text": "Argue c.", "undeveloped": True, "x-cae-block": "decomposition", "x-std": STD},
         "Sn-e": {"text": "Evidence."},
     }
     (tmp_path / "case.yaml").write_text(yaml.safe_dump(case))

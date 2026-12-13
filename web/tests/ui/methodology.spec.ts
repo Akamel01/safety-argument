@@ -8,11 +8,20 @@ import { copy } from "../../copy";
 import { fill } from "../../lib/fill";
 
 type Src = { cite: string; locator: string; url: string; secondary: boolean };
-type Snap = { meta: { run_id: string | null; sources?: Src[]; params: { threshold?: number; spreads?: number[]; mu_sd?: number; tau_scale?: number; seed?: number } } };
+type Diag = { thresholds: Record<string, number>; sampler?: Record<string, number>; fits?: Record<string, { rhat_max: number; ess_bulk_min: number; ess_tail_min: number; divergences: number; retried: boolean }> };
+type Snap = { meta: { run_id: string | null; diagnostics?: Diag; sources?: Src[]; params: { threshold?: number; spreads?: number[]; mu_sd?: number; tau_scale?: number; seed?: number } } };
 const read = (p: string): Snap => JSON.parse(readFileSync(join(process.cwd(), p), "utf8"));
 const IDEAL = read("data/snapshot.json");
 const P = IDEAL.meta.params;
 const SOURCES = IDEAL.meta.sources!;
+const D = IDEAL.meta.diagnostics!;
+// the sampler sentence as the page fills it: every value is the snapshot's own (#79), a missing one reads "not available"
+const NA = copy["methodology.diag.na"].text;
+const samplerLine = (d?: Diag) => {
+  const v = { ...d?.sampler, ...d?.thresholds } as Record<string, number | undefined>;
+  const keys = ["chains", "tune", "draws", "target_accept", "retry_target_accept", "seed", "rhat_max", "ess_bulk_min", "ess_tail_min", "divergences_max"];
+  return fill(copy["methodology.model.sampler"].text, Object.fromEntries(keys.map((k) => [k, v[k] === undefined ? NA : String(v[k])])));
+};
 const text = (key: keyof typeof copy) => copy[key].text;
 
 const main = (page: Page) => page.locator("main");
@@ -50,7 +59,7 @@ test("methodology.ideal: the model, the priors and the threshold come from the s
   await expect(rule.getByText(fill(text("methodology.rule.threshold"), { threshold: P.threshold! }), { exact: true })).toBeVisible();
   await expect(rule.getByText(text("methodology.rule.close"), { exact: true })).toBeVisible();
   await expect(rule.getByText(text("methodology.rule.parents"), { exact: true })).toBeVisible();
-  await expect(section(page, "model").getByText(text("methodology.model.sampler"), { exact: true })).toBeVisible();
+  await expect(section(page, "model").getByText(samplerLine(D), { exact: true })).toBeVisible();
   await expect(rule.getByRole("region", { name: text("methodology.rule.formula.label") })).toContainText("MCSE");
 });
 
@@ -192,4 +201,33 @@ test("methodology.prerendered: the static HTML holds the sections, the numbers a
   await expect(main(page).getByRole("heading", { level: 1, name: text("methodology.title") })).toBeVisible();
   await expect(section(page, "sources").locator("li")).toHaveCount(SOURCES.length);
   await ctx.close();
+});
+
+// #79: the sampler settings, thresholds and per-fit summary come from meta.diagnostics, never from copy
+test("methodology.ideal: the sampler sentence carries the snapshot's settings and thresholds, and every fit has a row", async ({ page }) => {
+  expect(D.sampler, "the toy results carry sampler settings").toBeDefined();
+  await go(page);
+  const m = section(page, "model");
+  const line = samplerLine(D);
+  expect(line).not.toContain("{");
+  expect(line).not.toContain(NA);
+  for (const v of [...Object.values(D.sampler!), ...Object.values(D.thresholds)]) expect(line).toContain(String(v));
+  await expect(m.getByText(line, { exact: true })).toBeVisible();
+  const rows = m.locator("table.fits tbody tr");
+  await expect(rows).toHaveCount(Object.keys(D.fits!).length);
+  for (const [i, [key, f]] of Object.entries(D.fits!).entries()) {
+    const row = rows.nth(i);
+    await expect(row.getByRole("rowheader")).toHaveText(key);
+    await expect(row.locator("td").nth(0)).toHaveText(f.rhat_max.toFixed(4));
+    await expect(row.locator("td").nth(3)).toHaveText(new Intl.NumberFormat("en-US").format(f.divergences));
+    await expect(row.locator("td").nth(4)).toHaveText(copy[f.retried ? "methodology.diag.yes" : "methodology.diag.no"].text);
+  }
+});
+
+test("methodology.partial: diagnostics missing from the snapshot read 'not available', never a number", async ({ page }) => {
+  await go(page, "partial");
+  const m = section(page, "model");
+  await expect(m.getByText(samplerLine(undefined), { exact: true })).toBeVisible();
+  await expect(m.getByText(text("methodology.diag.fits.none"), { exact: true })).toBeVisible();
+  await expect(m.locator("table.fits")).toHaveCount(0);
 });

@@ -1,9 +1,15 @@
+import { fmt } from "@/components/data/format";
 import type { MetaSource, Snapshot } from "@/lib/snapshot.types";
 
 // What the methodology and sources screens show, worked out once at build from the snapshot (plain objects: they cross to the client).
 // Numbers are the snapshot's own, written out as they are (String), never rounded or recomputed.
 export type SourceRow = MetaSource & { usedBy: string[]; areas: ("odd" | "vru")[] };
+// The placeholders of methodology.model.sampler; a key the snapshot lacks is left out and the page reads "not available".
+export type DiagVars = Partial<Record<"chains" | "tune" | "draws" | "target_accept" | "retry_target_accept" | "seed" | "rhat_max" | "ess_bulk_min" | "ess_tail_min" | "divergences_max", string>>;
+export type FitRow = { key: string; rhat: string; bulk: string; tail: string; divergences: string; retried: boolean };
 export type MethodologyModel = {
+  diag: DiagVars;
+  fits: FitRow[]; // empty: no per-fit summary in the snapshot
   hasParams: boolean; // false: no published run, the parameter lines read "none yet"
   muSd?: string;
   tauScale?: string;
@@ -40,10 +46,27 @@ function sourceRows(snap: Snapshot): SourceRow[] {
 }
 
 const str = (v: number | undefined) => (v === undefined ? undefined : String(v));
+const RHAT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+
+function diagOf(snap: Snapshot): Pick<MethodologyModel, "diag" | "fits"> {
+  const d = snap.meta.diagnostics;
+  const vars: Record<string, number | undefined> = { ...d?.sampler, ...d?.thresholds };
+  const diag = Object.fromEntries(Object.entries(vars).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)]]))) as DiagVars;
+  const fits = Object.entries(d?.fits ?? {}).map(([key, f]) => ({
+    key,
+    rhat: RHAT.format(f.rhat_max),
+    bulk: fmt.int(f.ess_bulk_min),
+    tail: fmt.int(f.ess_tail_min),
+    divergences: fmt.int(f.divergences),
+    retried: f.retried,
+  }));
+  return { diag, fits };
+}
 
 export function buildMethodologyModel(snap: Snapshot): MethodologyModel {
   const p = snap.meta.params;
   return {
+    ...diagOf(snap),
     hasParams: p.mu_sd !== undefined && p.tau_scale !== undefined && p.threshold !== undefined && (p.spreads?.length ?? 0) > 0,
     muSd: str(p.mu_sd),
     tauScale: str(p.tau_scale),

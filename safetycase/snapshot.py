@@ -12,7 +12,7 @@ from safetycase.case import branches, coverage, ledger, loader
 from safetycase.case import status as claim_status
 from safetycase.inputs import loader as inputs_loader
 from safetycase.inputs import sgo
-from safetycase.model import miles
+from safetycase.model import constants, miles
 
 # gsn2x prefix order matters: CG and CSn before G and C, Sn before S (research/09)
 TYPES = (("CG", "counter-goal"), ("CSn", "counter-solution"), ("G", "claim"), ("Sn", "evidence"),
@@ -74,6 +74,38 @@ def add_leaves(claims, rate_ratio, inputs, results):
             leaf.update({"not_attainable": reason} if reason else {"miles_needed": {"value": extra, "run_id": run_id}})
             if extra == 0.0:  # the closed form is met but the hierarchical run is not: a bare 0 would mislead
                 leaf["miles_note"] = miles.MET_AT_ZERO
+
+
+SAMPLER_KEYS = ("chains", "tune", "draws", "target_accept", "retry_target_accept")
+FIT_KEYS = ("rhat_max", "ess_bulk_min", "ess_tail_min", "divergences", "retried")
+
+
+def diagnostics(results):
+    """#79: `meta.diagnostics`. Thresholds come from the constants module the model spec cites; the sampler settings
+    and per-fit summary come from the results file (and its seed from the run params). Absent there: absent here."""
+    out = {"thresholds": {"rhat_max": constants.RHAT_MAX, "ess_bulk_min": constants.ESS_MIN,
+                          "ess_tail_min": constants.ESS_MIN, "divergences_max": constants.DIVERGENCES_MAX}}
+    d = results.get("diagnostics") or {}
+    if (sampler := d.get("sampler")) and all(k in sampler for k in SAMPLER_KEYS):
+        out["sampler"] = {**{k: sampler[k] for k in SAMPLER_KEYS}, **({"seed": results["params"]["seed"]}
+                                                                    if "seed" in results.get("params", {}) else {})}
+    if fits := d.get("fits"):
+        out["fits"] = {key: {k: f[k] for k in FIT_KEYS} for key, f in sorted(fits.items())}
+    return out
+
+
+def mark_undeveloped(elements, claims):
+    """#80: `claims.<id>.undeveloped: true` for a claim case.yaml flags, or whose every support is undeveloped (a claim
+    held only by an undeveloped strategy). Decided here so the viewer never derives it."""
+    by_id = {e["id"]: e for e in elements}
+
+    def und(e, seen=()):
+        sup = [by_id[i] for i in e["supportedBy"] if i in by_id]
+        return e["undeveloped"] or (bool(sup) and e["id"] not in seen and all(und(s, (*seen, e["id"])) for s in sup))
+
+    for cid, c in claims.items():
+        if und(by_id[cid]):
+            c["undeveloped"] = True
 
 
 def _hand_made(node):
@@ -169,6 +201,7 @@ def assemble(case_path, results_path, inputs_path, release=None):
     ]
     rate_ratio = {i: e["x-rate-ratio"] for i, e in case.items() if "x-rate-ratio" in e}
     claims = claim_status.compute(elements, rate_ratio, defeaters, results)
+    mark_undeveloped(elements, claims)
     inputs = inputs_loader.load(inputs_path)  # raises, naming the path, on a value without a source (FR-012)
     add_leaves(claims, rate_ratio, inputs, results)
     section = vru(inputs, release is not None)
@@ -182,6 +215,7 @@ def assemble(case_path, results_path, inputs_path, release=None):
             "built_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "sources": sources_of([inputs, claims, section]),
             "params": results.get("params", {}),
+            "diagnostics": diagnostics(results),
         },
         "elements": elements,
         "claims": claims,

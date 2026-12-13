@@ -8,7 +8,7 @@ import { isUndeveloped, statusOf } from "../../components/argument/model";
 import { copy } from "../../copy";
 
 type El = { id: string; type: string; text: string; undeveloped: boolean; supportedBy?: string[]; inContextOf?: string[] };
-type Snap = { meta: { run_id: string | null }; elements: El[]; claims: Record<string, { status: string }> };
+type Snap = { meta: { run_id: string | null }; elements: El[]; claims: Record<string, { status: string; undeveloped?: true }> };
 const read = (p: string): Snap => JSON.parse(readFileSync(join(process.cwd(), p), "utf8"));
 const IDEAL = read("data/snapshot.json");
 const EMPTY = read("../tests/fixtures/snapshot.empty.json");
@@ -217,7 +217,7 @@ test("argument-gsn.ideal: every element flagged undeveloped, strategies included
 test("argument-gsn.partial: with no run every developed claim reads No run yet, and the panel shows no verdict and no numbers", async ({ page }) => {
   await go(page, "?state=partial");
   const root = cell(page, "partial");
-  const developed = claims(EMPTY).filter((c) => !isUndeveloped(c as never, EMPTY.elements as never));
+  const developed = claims(EMPTY).filter((c) => !isUndeveloped(c as never, EMPTY.claims as never));
   expect(developed.length).toBeGreaterThan(1);
   for (const c of developed) {
     await expect(root.locator(`.tree a[data-claim-id="${c.id}"]`).locator("xpath=ancestor::div[contains(@class,'node')][1]").locator(".claim-badge")).toHaveText(new RegExp(text("common.status.norun")));
@@ -240,14 +240,31 @@ test("argument-gsn.partial: with no run every developed claim reads No run yet, 
 
 // statusOf, the one rule for both screens: run_id null is no run; with a run, a claim the snapshot lacks is "Status unavailable"
 test("argument-gsn.status-rule: no run reads no-run for developed claims; a claim missing from a run reads error; undeveloped stays undeveloped", () => {
-  const els = (s: Snap) => s.elements as never;
   for (const c of claims(EMPTY)) {
-    const want = isUndeveloped(c as never, els(EMPTY)) ? "undeveloped" : "no-run";
-    expect(statusOf(c as never, EMPTY.claims as never, els(EMPTY), EMPTY.meta.run_id), c.id).toBe(want);
+    const want = isUndeveloped(c as never, EMPTY.claims as never) ? "undeveloped" : "no-run";
+    expect(statusOf(c as never, EMPTY.claims as never, EMPTY.meta.run_id), c.id).toBe(want);
   }
   // a developed claim the run has no entry for (made by dropping one from the partial fixture)
-  const [lost, ...kept] = claims(PARTIAL).filter((c) => c.id in PARTIAL.claims && !isUndeveloped(c as never, els(PARTIAL)));
+  const [lost, ...kept] = claims(PARTIAL).filter((c) => c.id in PARTIAL.claims && !isUndeveloped(c as never, PARTIAL.claims as never));
   const without = Object.fromEntries(Object.entries(PARTIAL.claims).filter(([id]) => id !== lost.id));
-  expect(statusOf(lost as never, without as never, els(PARTIAL), PARTIAL.meta.run_id), lost.id).toBe("error");
-  for (const c of kept) expect(statusOf(c as never, PARTIAL.claims as never, els(PARTIAL), PARTIAL.meta.run_id), c.id).not.toMatch(/^(no-run|error)$/);
+  expect(statusOf(lost as never, without as never, PARTIAL.meta.run_id), lost.id).toBe("error");
+  for (const c of kept) expect(statusOf(c as never, PARTIAL.claims as never, PARTIAL.meta.run_id), c.id).not.toMatch(/^(no-run|error)$/);
+});
+
+// #80: assemble decides it; the UI reads the flag. G-monitor is not flagged in case.yaml (only its strategy is), so the page can only know from claims.
+test("argument-gsn.undeveloped-flag: a claim the snapshot flags reads Undeveloped, one it does not flag does not, whatever its supports are", async ({ page }) => {
+  const flagged = CLAIMS.filter((c) => IDEAL.claims[c.id]?.undeveloped);
+  const derived = flagged.filter((c) => !c.undeveloped);
+  expect(derived.length, "a claim flagged by assemble though case.yaml does not flag it").toBeGreaterThan(0);
+  expect(flagged.length).toBeGreaterThanOrEqual(UNDEV.length);
+  const isFlagged = (c: El, claims: Snap["claims"]) => isUndeveloped(c as never, claims as never);
+  for (const c of CLAIMS) expect(isFlagged(c, IDEAL.claims), c.id).toBe(c.undeveloped || !!IDEAL.claims[c.id]?.undeveloped);
+  // the flag removed: the same claim no longer reads Undeveloped (the rule is not re-derived from its supports)
+  const bare = Object.fromEntries(Object.entries(IDEAL.claims).map(([id, v]) => [id, { ...v, undeveloped: undefined }]));
+  for (const c of derived) expect(statusOf(c as never, bare as never, IDEAL.meta.run_id), c.id).not.toBe("undeveloped");
+  await go(page);
+  for (const c of flagged) {
+    const node = link(page, c.id).locator("xpath=ancestor::div[contains(@class,'node')][1]");
+    await expect(node.locator(".claim-badge").filter({ hasText: text("common.status.undeveloped") }), c.id).toHaveCount(1);
+  }
 });

@@ -356,5 +356,35 @@
     "n_lt1": 9900
    }
   }
+ },
+ "diagnostics": {
+  "sampler": {
+   "chains": 4,
+   "cores": 1,
+   "draws": 2500,
+   "retry_target_accept": 0.99,
+   "target_accept": 0.95,
+   "tune": 2000
+  },
+  "fits": {
+   "any_injury@0": {
+    "divergences": 0,
+    "ess_bulk_min": 3000.5,
+    "ess_tail_min": 2900.25,
+    "passed": true,
+    "retried": false,
+    "rhat_max": 1.0012,
+    "target_accept": 0.95
+   },
+   "airbag@0.2": {
+    "divergences": 0,
+    "ess_bulk_min": 2500.0,
+    "ess_tail_min": 2400.0,
+    "passed": true,
+    "retried": true,
+    "rhat_max": 1.0031,
+    "target_accept": 0.99
+   }
+  }
  }
 }

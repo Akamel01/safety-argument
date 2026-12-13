@@ -59,7 +59,34 @@ export type Element = {
   "x-note"?: Text;
 };
 
+export type Diagnostics = {
+  "thresholds": {
+  "rhat_max": number;
+  "ess_bulk_min": number;
+  "ess_tail_min": number;
+  "divergences_max": number;
+};
+  "sampler"?: {
+  "chains": number;
+  "tune": number;
+  "draws": number;
+  "target_accept": number;
+  "retry_target_accept": number;
+  "seed"?: number;
+};
+  "fits"?: {
+  [key: string]: {
+  "rhat_max": number;
+  "ess_bulk_min": number;
+  "ess_tail_min": number;
+  "divergences": number;
+  "retried": boolean;
+};
+};
+};
+
 export type Claim = {
+  "undeveloped"?: true;
   "status": "supported" | "unsupported" | "defeated";
   "label"?: "too close to call at this run size";
   "causes"?: (({
@@ -155,6 +182,7 @@ export type Snapshot = {
   "tau_scale"?: number;
   "seed"?: number;
 };
+  "diagnostics"?: Diagnostics;
 };
   "elements": (Element)[];
   "claims": {

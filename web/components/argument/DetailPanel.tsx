@@ -10,7 +10,7 @@ import type { Element } from "@/lib/snapshot.types";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 import { DefeaterStatusChip } from "./DefeaterStatusChip";
 import { SourceLink } from "./SourceLink";
-import { claimIds, statusOf, type ArgumentData } from "./model";
+import { claimIds, isUndeveloped, statusOf, type ArgumentData } from "./model";
 
 const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
   <section data-section={id}>
@@ -30,7 +30,7 @@ function PanelView({ data, selected }: { data: ArgumentData; selected: string | 
   const els = new Map(data.elements.map((e) => [e.id, e]));
   const el = selected ? els.get(selected) : undefined;
   const claim = el ? data.claims[el.id] : undefined;
-  const status = el ? statusOf(el, data.claims, data.elements, data.meta.run_id) : undefined;
+  const status = el ? statusOf(el, data.claims, data.meta.run_id) : undefined;
   const around = (type: string) => (el?.inContextOf ?? []).map((i) => els.get(i)!).filter((e) => e.type === type);
   const leaf = claim?.leaf;
   const unavailable = <p>{copy["data.unavailable"].text}</p>;
@@ -71,7 +71,7 @@ function PanelView({ data, selected }: { data: ArgumentData; selected: string | 
             <ClaimStatusBadge status={status} /> <Link href={`/claims/${el.id}/`}>{copy["argview.panel.claimpage"].text}</Link>{" "}
             <button type="button" className="more" onClick={back}>{copy["argview.back"].text}</button>
           </p>
-          {el.undeveloped ? (
+          {isUndeveloped(el, data.claims) ? (
             <p>{copy["claim.undeveloped"].text}</p>
           ) : (
             <>

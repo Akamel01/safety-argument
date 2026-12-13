@@ -2,7 +2,7 @@
 import numpy as np
 import pymc as pm
 
-CHAINS, TUNE, DRAWS, TARGET_ACCEPT, RETRY_TARGET_ACCEPT = 4, 2000, 2500, 0.95, 0.99
+from safetycase.model.constants import CHAINS, DRAWS, RETRY_TARGET_ACCEPT, TARGET_ACCEPT, TUNE  # noqa: F401
 
 
 def sample(miles, counts, bench, spread, mu_sd, tau_scale, seed, target_accept=TARGET_ACCEPT,
