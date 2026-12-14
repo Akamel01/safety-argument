@@ -18,5 +18,6 @@ export const standards = {
   "standards.col.clause": { text: "Clause" },
   "standards.col.title": { text: "Title" },
   "standards.col.level": { text: "Verification level" },
+  "standards.showall": { text: "Show all" },
   "standards.toggle": { text: "Show or hide the clauses of {standard}" },
 } as const;

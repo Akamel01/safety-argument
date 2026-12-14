@@ -42,7 +42,7 @@ export function StandardSection({ section, open: open0 }: { section: Section; op
         <StandardsMatrix section={section} limit={cut ? ROW_LIMIT : undefined} />
         {cut ? (
           <Button variant="secondary" onClick={() => setAll(true)}>
-            {copy["data.ledger.showall"].text}
+            {copy["standards.showall"].text}
           </Button>
         ) : null}
       </div>

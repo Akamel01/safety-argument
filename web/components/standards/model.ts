@@ -18,7 +18,8 @@ export type Section = { std: string; name: string; editionNote?: string; credits
 export type StandardsModel = { sections: Section[]; unchecked: boolean };
 
 export function buildStandardsModel(snap: Snapshot): StandardsModel {
-  const cat = snap.standards.catalogue ?? {};
+  if (snap.standards.matrices && !snap.standards.catalogue) throw new Error("snapshot has standards matrices but no catalogue"); // a broken snapshot fails the build
+  const cat = snap.standards.catalogue ?? {}; // none at all: the empty state
   const els = new Map(snap.elements.map((e) => [e.id, e]));
   const defeaters = new Set(snap.ledger.map((d) => d.id));
   // the claim an element belongs to: itself, else the first claim above it (support or context), through strategies

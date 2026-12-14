@@ -51,6 +51,7 @@ test("standards.ideal: H1, the illustrative notice first, and one matrix per sta
   await expect(main(page).getByRole("heading", { level: 1, name: text("standards.title"), exact: true })).toBeVisible();
   await expect(page.getByTestId("standards-notice")).toHaveText(new RegExp(text("standards.notice.illustrative").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   // the notice comes before the first section
+  // polled: the first paint is the Suspense fallback and swaps to the client page; the static-HTML order is covered by the prerendered test below
   await expect
     .poll(() => page.evaluate(() => !!(document.querySelector("[data-testid=standards-notice]")!.compareDocumentPosition(document.querySelector("[data-standard]")!) & Node.DOCUMENT_POSITION_FOLLOWING)), { message: "the notice is above the matrices" })
     .toBe(true);
@@ -142,6 +143,13 @@ test("standards.ideal: at 375 the first standard is open, the rest collapsed, an
   expect(await noSideways(page), "no sideways scroll with a section open").toBe(true);
   await second.click();
   await expect(second).toHaveAttribute("aria-expanded", "false");
+});
+
+test("standards.ideal: no sideways page scroll at 1024, where the rail gives way to a full-width table", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await go(page);
+  await expect(page.getByTestId("standards-matrix").first()).toBeVisible();
+  expect(await noSideways(page), "no sideways scroll at 1024").toBe(true);
 });
 
 test("standards.ideal: at 1280 a jump list links each standard to its section", async ({ page }) => {
@@ -255,8 +263,8 @@ test("standards.extreme-content: 40 or more rows, the first 20 shown with Show a
   const counts = await sec.locator("[data-col=addresses]").evaluateAll((els) => els.map((e) => e.querySelectorAll("[data-element]").length));
   expect(Math.max(...counts), "a clause with ten linked elements").toBeGreaterThanOrEqual(10);
   await expect(sec.locator("[data-col=addresses]").nth(counts.indexOf(Math.max(...counts)))).toBeVisible();
-  await sec.getByRole("button", { name: text("data.ledger.showall") }).click();
+  await sec.getByRole("button", { name: text("standards.showall") }).click();
   await expect(rowsOf(sec).locator("visible=true")).toHaveCount(total);
-  await expect(sec.getByRole("button", { name: text("data.ledger.showall") })).toHaveCount(0);
+  await expect(sec.getByRole("button", { name: text("standards.showall") })).toHaveCount(0);
   expect(await noSideways(page), "no sideways scroll with every row shown").toBe(true);
 });

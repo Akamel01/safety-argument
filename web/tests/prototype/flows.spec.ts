@@ -95,6 +95,9 @@ test("J-8 trace the argument to standards (2 steps; the phone needs one more tap
   for (const std of ["UL 4600", "ISO 21448"]) await expect(page.getByRole("heading", { name: std })).toBeVisible();
   const table = page.getByRole("table").first();
   await expect(table.getByRole("columnheader", { name: "Addresses", exact: true })).toBeAttached(); // the header row is visually hidden on a phone
-  await expect(table.getByRole("row").nth(1)).toContainText(/Primary text read|Table of contents only|Secondary source/);
+  const row = table.getByRole("row").nth(1);
+  // the row says what addresses, partly addresses or leaves a gap in the clause: at least one of the three cells has content
+  await expect(row.locator("[data-col=addresses], [data-col=partial], [data-col=gap]").filter({ hasText: /\S/ }).first()).toBeAttached();
+  await expect(row).toContainText(/Primary text read|Table of contents only|Secondary source/);
   j.done();
 });

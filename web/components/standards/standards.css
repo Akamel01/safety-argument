@@ -24,10 +24,13 @@
  .std-table td[data-label]::before{content:attr(data-label);display:block;font-size:var(--font-size-13);color:var(--color-text-secondary)}
 }
 @media (min-width:1024px){
- .std-grid{grid-template-columns:minmax(0,var(--size-form)) minmax(0,1fr);gap:var(--space-12);align-items:start}
- .std-rail{position:sticky;top:var(--space-6)}
- .std-rail ul{display:grid;gap:var(--space-2)}
  .std-head .dtog{display:none}
  .std-panel[hidden]{display:block}
  .std-table th[scope=col]{white-space:nowrap}
+}
+/* the rail beside the table needs the room: below this the table has the full width (a 6-column table overflowed at 1024 with the rail) */
+@media (min-width:1100px){
+ .std-grid{grid-template-columns:minmax(0,var(--size-form)) minmax(0,1fr);gap:var(--space-12);align-items:start}
+ .std-rail{position:sticky;top:var(--space-6)}
+ .std-rail ul{display:grid;gap:var(--space-2)}
 }
