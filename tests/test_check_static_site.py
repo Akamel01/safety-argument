@@ -30,6 +30,14 @@ def test_clean_site_passes(site):
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+@pytest.mark.parametrize("route", ["owner", "skeleton"])
+def test_plain_build_has_no_owner_or_skeleton_route(site, route):
+    (site / route).mkdir()
+    (site / route / "index.html").write_text(PAGE)
+    r = check(site)
+    assert r.returncode == 1 and f"{route}/" in r.stdout
+
+
 @pytest.mark.parametrize("name,text,needle", [
     ("api.js", "fetch('https://api.example.com/v1/runs')", "API"),
     ("api2.js", "fetch('/api/runs')", "API"),

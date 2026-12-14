@@ -50,6 +50,9 @@ def main(out):
         for name, rx in CHECKS.items():
             if rx.search(text):
                 bad.append(f"{rel}: {name}")
+    for r2 in ("owner", "skeleton"):  # R2 and prototype-only routes: the plain build must not emit them
+        if (out / r2).exists():
+            bad.append(f"{r2}/: {r2} route in a plain build")
     for g in out.rglob("gallery"):
         bad.append(f"{g.relative_to(out).as_posix()}: gallery route")
     owner_chunks = {f"/{p.relative_to(out).as_posix()}" for p in files if p.suffix == ".js" and OWNER_MARK in read(p)}
