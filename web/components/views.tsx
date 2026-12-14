@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
-  BRANCHES, CLAIMS, DRAFT, MN, NEW_RUN, RUNS, STANDARDS, THRESHOLDS, RUN_ID, claimById,
+  BRANCHES, CLAIMS, DRAFT, MN, NEW_RUN, RUNS, THRESHOLDS, RUN_ID, claimById,
 } from "@/lib/fixtures/prototype";
 import { Extreme } from "./Extreme";
 import { Tree } from "./Tree";
@@ -126,39 +126,6 @@ export function ConfidenceView({ extreme }: ViewProps) {
   );
 }
 
-const REL = { addresses: "Addresses", partial: "Addresses in part", gap: "Gap" } as const;
-const LVL = { p: "Primary text read", op: "Checked by the operator against a licensed copy", toc: "Table of contents only", secondary: "Secondary source: CMU summary" } as const;
-
-export function StandardsView({ extreme }: ViewProps) {
-  return (
-    <div className="page">
-      <h1>Standards</h1>
-      <Extreme on={extreme} />
-      <Notice>This is an illustrative trace of the argument to standard clauses. It is not a conformance assessment. Conformance assessment is out of scope.</Notice>
-      {STANDARDS.map((s) => (
-        <details key={s.name} open className="std">
-          <summary><h2>{s.name}</h2></summary>
-          {s.note ? <p className="mute">Clause numbers for {s.name}: {s.note}.</p> : null}
-          <div className="scroll" tabIndex={0} role="region" aria-label={`${s.name} coverage`}>
-            <table aria-label={`${s.name} coverage matrix`}>
-              <thead><tr><th scope="col">Clause</th><th scope="col">Title</th><th scope="col">Elements</th><th scope="col">Relation</th><th scope="col">Verification</th></tr></thead>
-              <tbody>
-                {s.rows.map((r) => (
-                  <tr key={r.clause}>
-                    <th scope="row">{r.clause}</th><td>{r.title}</td>
-                    <td>{r.addressed.length ? r.addressed.map((id) => <Link key={id} href={`/claims/${id}/`}>{id} </Link>) : "No element addresses this clause. It is a gap."}</td>
-                    <td>{REL[r.relation]}</td><td>{LVL[r.level]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      ))}
-    </div>
-  );
-}
-
 export function OwnerPanelView({ extreme }: ViewProps) {
   const [threshold, setThreshold] = useState("0.95");
   const [started, setStarted] = useState(false);
@@ -263,7 +230,6 @@ export const VIEWS: Record<string, (p: ViewProps) => ReactNode> = {
   "argument-cae": (p) => <ArgumentView variant="cae" extreme={p.extreme} />,
   claim: ClaimView,
   confidence: ConfidenceView,
-  standards: StandardsView,
   "owner-panel": OwnerPanelView,
   "owner-run": OwnerRunView,
   "owner-draft": OwnerDraftView,

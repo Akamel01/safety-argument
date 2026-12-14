@@ -73,7 +73,7 @@ export function DefeaterLedger({ rows, branches, state = "default", limit, initi
               <tr><td colSpan={5}>{copy["data.ledger.nomatch"].text}</td></tr>
             ) : (
               shown.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} id={r.id}>
                   <th scope="row">{r.id}</th>
                   <td>{r.type}</td>
                   <td>{linkTargets?.includes(r.target) ? <Link href={`/claims/${r.target}/`}>{r.target}</Link> : r.target}</td>

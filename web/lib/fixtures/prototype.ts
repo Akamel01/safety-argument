@@ -93,26 +93,6 @@ export const RUNS = ["fx-run-0003", "fx-run-0002", "fx-run-0001"];
 export const NEW_RUN = "fx-run-0004";
 export const THRESHOLDS = ["0.90", "0.95", "0.99"];
 
-export const STANDARDS = [
-  {
-    name: "UL 4600",
-    note: "edition 3, clause numbers as listed in the fixture",
-    rows: [
-      { clause: "4.2", title: "Safety case structure", addressed: ["G-phx-any"], relation: "addresses", level: "p" },
-      { clause: "8.3", title: "Field data and in-service monitoring", addressed: ["G-phx-any", "G-sf-any"], relation: "partial", level: "toc" },
-      { clause: "10.1", title: "Metrics for safety performance", addressed: [], relation: "gap", level: "secondary" },
-    ],
-  },
-  {
-    name: "ISO 21448",
-    note: "",
-    rows: [
-      { clause: "6.1", title: "Specification of the intended functionality", addressed: [], relation: "gap", level: "toc" },
-      { clause: "10.2", title: "Evaluation of residual risk", addressed: ["G-la-serious"], relation: "partial", level: "op" },
-    ],
-  },
-] as const;
-
 export const DRAFT = {
   claims: [
     { id: "G-sf-serious", change: "changed", note: "Acceptance criterion tightened" },
