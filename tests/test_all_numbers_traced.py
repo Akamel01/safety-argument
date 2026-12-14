@@ -40,7 +40,8 @@ def test_every_input_value_has_a_source_and_every_output_a_run_id(snap):
             quantities += 1
             src = n.get("source")
             run_id = n.get("run_id")
-            ok = (isinstance(src, dict) and src.get("cite") and src.get("locator")) or (isinstance(run_id, str) and run_id)
+            sourced = isinstance(src, dict) and src.get("cite") and src.get("locator")
+            ok = sourced or (isinstance(run_id, str) and run_id)
             assert ok, f"{path}: number without source or run_id"
         if OUTPUT_KEYS & n.keys():
             quantities += 1

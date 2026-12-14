@@ -24,7 +24,8 @@ for (const route of ROUTES) {
 for (const route of ["/argument/", "/argument/cae/"]) {
   test(`a11y-all.tab-order ${route}: view switch, every claim node, then the detail panel, each with a focus ring`, async ({ page }) => {
     await page.goto(`${route}?claim=${CLAIMS[1]}`);
-    await expect(page.locator(`.tree a[data-claim-id="${CLAIMS[1]}"][aria-current="true"]`)).toBeAttached(); // hydrated
+    await expect(page.getByRole("status")).toContainText(/(GSN|CAE) view/); // hydrated: the Show more buttons have been measured
+    await expect(page.locator(`.tree a[data-claim-id="${CLAIMS[1]}"][aria-current="true"]`)).toBeAttached(); // the selection has arrived
     const expected = await page.evaluate(() => {
       const vis = (e: Element) => (e as HTMLElement).offsetParent !== null;
       const pick = (sel: string) => [...document.querySelectorAll(sel)].filter(vis);

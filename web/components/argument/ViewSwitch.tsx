@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Suspense, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { copy } from "@/copy";
 import { useClaimParam, withClaim } from "@/lib/selection";
 import type { View } from "./model";
@@ -38,9 +38,5 @@ function WithClaim(props: Props) {
 
 // ?claim= is client-only, so the static HTML carries the plain links and the claim is added on hydration
 export function ViewSwitch(props: Props) {
-  return (
-    <Suspense fallback={<Switch {...props} claim={null} />}>
-      <WithClaim {...props} />
-    </Suspense>
-  );
+  return <WithClaim {...props} />;
 }

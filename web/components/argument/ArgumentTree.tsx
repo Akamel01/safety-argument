@@ -1,7 +1,7 @@
 "use client";
 // The argument outline: plain nested <ul> in static HTML (ADR 0020), one component for the GSN and CAE views.
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copy } from "@/copy";
 import { CLAIM_PARAM, pickClaim, useSelectedClaim, withClaim } from "@/lib/selection";
 import { ArgumentNode } from "./ArgumentNode";
@@ -54,8 +54,8 @@ function TreeView({ data, view, selected, base, said }: Props & { selected: stri
   );
 }
 
-// Reads ?claim= (a client-only value), so it sits in a Suspense boundary whose fallback is the same tree without a selection:
-// the static HTML is the whole outline, and the selection is applied once the page hydrates.
+// Reads ?claim= (a client-only value) without a Suspense boundary: the server snapshot is "no selection", so the static HTML is the outline and
+// the selection is applied once the page hydrates.
 function Selected({ data, view, base }: Props & { base: string }) {
   const selected = useSelectedClaim(claimIds(data.elements));
   const [said, setSaid] = useState("");
@@ -78,8 +78,6 @@ function Selected({ data, view, base }: Props & { base: string }) {
 export function ArgumentTree(props: Props) {
   const base = usePathname();
   return (
-    <Suspense fallback={<TreeView {...props} selected={null} base={base} said="" />}>
-      <Selected {...props} base={base} />
-    </Suspense>
+    <Selected {...props} base={base} />
   );
 }
