@@ -1,16 +1,16 @@
 "use client";
 // Wraps a screen's ideal view in the state named by ?state=. Root carries data-cell="<screen>.<state>" (T014).
-import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import type { Cell } from "@/lib/cells";
 import { STATE_COPY } from "@/lib/copy";
 import { parseState } from "@/lib/state";
+import { useStateParam } from "@/lib/use-state-param";
 import { StateSwitch } from "./StateSwitch";
 import { ActionLink, LivingMarkStatus, Notice } from "./ui";
 import { VIEWS } from "./views";
 
 function Inner({ id, cells, param }: { id: string; cells: Cell[]; param?: string }) {
-  const state = parseState(useSearchParams().get("state"), cells.map((c) => c.state));
+  const state = parseState(useStateParam(), cells.map((c) => c.state));
   const View = VIEWS[id];
   const ideal = <View param={param} extreme={state === "extreme-content"} />;
   const spec = state === "ideal" ? undefined : (STATE_COPY[`${id}.${state}`] ?? STATE_COPY[state]);

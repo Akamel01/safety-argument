@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { copy } from "@/copy";
-import { useSelectedClaim, withClaim } from "@/lib/selection";
+import { CLAIM_PARAM, pickClaim, useSelectedClaim, withClaim } from "@/lib/selection";
 import { ArgumentNode } from "./ArgumentNode";
 import { claimStatusWord } from "./ClaimStatusBadge";
 import { DisclosureToggle } from "./DisclosureToggle";
@@ -59,14 +59,18 @@ function TreeView({ data, view, selected, base, said }: Props & { selected: stri
 function Selected({ data, view, base }: Props & { base: string }) {
   const selected = useSelectedClaim(claimIds(data.elements));
   const [said, setSaid] = useState("");
-  const first = useRef(true);
+  const announced = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    const el = data.elements.find((e) => e.id === selected);
+    document.querySelector(".tree a[aria-current=true]")?.scrollIntoView({ block: "nearest" }); // instant, no animation
+    // the first pass runs before the claim in the URL has reached this component (it hydrates as "nothing selected"): read it directly
+    const arriving = announced.current === undefined;
+    const id = arriving ? pickClaim(new URLSearchParams(location.search).get(CLAIM_PARAM), claimIds(data.elements)) : selected;
+    if (!arriving && id === announced.current) return; // the same claim again, once the selection has caught up
+    announced.current = id;
+    const el = data.elements.find((e) => e.id === id);
     const claim = el ? `${el.id}, ${claimStatusWord(statusOf(el, data.claims, data.meta.run_id))}` : "";
     // arriving says which view this is (the switch is a navigation); a later selection says only the claim
-    setSaid(first.current ? [copy[`argument.switch.${view}`].text, claim].filter(Boolean).join(". ") : claim);
-    first.current = false;
-    document.querySelector(".tree a[aria-current=true]")?.scrollIntoView({ block: "nearest" }); // instant, no animation
+    setSaid(arriving ? [copy[`argument.switch.${view}`].text, claim].filter(Boolean).join(". ") : claim);
   }, [selected, data, view]);
   return <TreeView data={data} view={view} selected={selected} base={base} said={said} />;
 }

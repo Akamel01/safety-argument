@@ -3,8 +3,8 @@
 #   fast  ruff, pytest (not slow), tsc, eslint
 #   full  fast + gitleaks (repo, history, web/out), osv-scanner (HIGH/CRITICAL), UI gate (matrix, contrast, tokens), gsn2x, assemble, next build (prototype), Playwright, plain next build without the state switch or the gallery route, deploy stub
 #   slow  pytest -m slow; first needs >= 10 GB free on / (box only)
-# The Lighthouse step is a placeholder: it prints "SKIPPED (placeholder, ticket 28)" and passes until ticket 28 (T124),
-# which pins @lhci/cli and runs `npx lhci autorun` against lighthouserc.json (T031 defers it there: no Lighthouse CLI is installed yet).
+# The Lighthouse step runs `lhci autorun` (@lhci/cli pinned in web/package.json) on the plain build in web/out against lighthouserc.json
+# (3 runs per page, mobile preset, LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1). Chrome comes from the Playwright install (CHROME_PATH).
 # gsn2x check command (research/09, pinned release v4.3.1, exit 1 on errors, warnings pass):
 #   gsn2x -c case.yaml
 # Install: pre-built binary from github.com/jonasthewolf/gsn2x/releases/tag/v4.3.1 (CI does this in gate.yml).
@@ -56,8 +56,10 @@ full() {
   step static-site python3 -I scripts/check_static_site.py web/out
   # T087-T091 specs against the plain build already in web/out (playwright serves out as-is); chromium only, no rebuild
   step plain-e2e bash -c 'cd web && npx playwright test --project=chromium-desktop --project=chromium-mobile tests/e2e/j2-phone.spec.ts tests/e2e/static-only.spec.ts tests/e2e/box-down.spec.ts'
+  # T120, T121, T123 (ticket 28): axe and tab order, journey step counts, 320 px reflow, on the plain build, in every browser project
+  step plain-r1 bash -c 'cd web && npx playwright test tests/e2e/a11y-all.spec.ts tests/e2e/journeys-r1.spec.ts tests/e2e/reflow.spec.ts'
   step deploy-stub deploy/stub-deploy.sh web/out
-  step lighthouse echo "SKIPPED (placeholder, ticket 28)"
+  step lighthouse bash -c 'CHROME_PATH=$(cd web && node -p "require(\"@playwright/test\").chromium.executablePath()") npm --prefix web exec -- lhci autorun --config=lighthouserc.json' 
 }
 
 slow() {

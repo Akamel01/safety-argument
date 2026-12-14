@@ -1,7 +1,6 @@
 "use client";
 // Claim, in the state named by ?state= (prototype switch, T015). The root carries data-cell="claim.<state>".
 // Same shape as HomeScreen: Body is pure, so the plain build prerenders the whole page; ?state= is read only in the proto build.
-import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Extreme } from "@/components/Extreme";
 import { StateSwitch } from "@/components/StateSwitch";
@@ -11,6 +10,7 @@ import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { copy } from "@/copy";
 import type { Cell } from "@/lib/cells";
 import { parseState, SWITCH_ON } from "@/lib/state";
+import { useStateParam } from "@/lib/use-state-param";
 import { ClaimPage } from "./ClaimPage";
 import type { ClaimModel } from "./model";
 
@@ -65,7 +65,7 @@ function Body({ state, cells, model }: Props & { state: string }) {
 }
 
 function Inner(props: Props) {
-  const state = parseState(useSearchParams().get("state"), props.cells.map((c) => c.state));
+  const state = parseState(useStateParam(), props.cells.map((c) => c.state));
   return <Body {...props} state={state} />;
 }
 

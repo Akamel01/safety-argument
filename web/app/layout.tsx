@@ -8,6 +8,12 @@ export const metadata = { title: "Safety argument for an illustrative robotaxi f
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        {/* the text faces load with the page (font-display: optional): no late swap that moves the layout or restarts LCP */}
+        {["source-serif-4", "hanken-grotesk"].map((f) => (
+          <link key={f} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={`/fonts/${f}-latin-wght-normal.woff2`} />
+        ))}
+      </head>
       <body>
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
           <defs>

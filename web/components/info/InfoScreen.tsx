@@ -1,7 +1,6 @@
 "use client";
 // Methodology and Sources, in the state named by ?state= (prototype switch, T015). The root carries data-cell="<screen>.<state>".
 // The pages arrive already built (server side) from the snapshot; this only picks which one to show and wraps the non-ideal states.
-import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { Extreme } from "@/components/Extreme";
 import { StateSwitch } from "@/components/StateSwitch";
@@ -11,6 +10,7 @@ import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { copy } from "@/copy";
 import type { Cell } from "@/lib/cells";
 import { parseState, SWITCH_ON } from "@/lib/state";
+import { useStateParam } from "@/lib/use-state-param";
 
 export type InfoPages = { ideal: ReactNode; empty?: ReactNode; partial?: ReactNode };
 type Props = { screen: "methodology" | "sources"; errorVariant: "methodology" | "sources"; cells: Cell[]; pages: InfoPages };
@@ -59,7 +59,7 @@ function Body({ state, screen, errorVariant, cells, pages }: Props & { state: st
 
 // Reads ?state= (a client-only value), so it sits in a Suspense boundary whose fallback is the ideal page: the static HTML is the whole page.
 function Inner(props: Props) {
-  const state = parseState(useSearchParams().get("state"), props.cells.map((c) => c.state));
+  const state = parseState(useStateParam(), props.cells.map((c) => c.state));
   return <Body {...props} state={state} />;
 }
 

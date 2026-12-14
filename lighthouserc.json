@@ -4,7 +4,7 @@
       "numberOfRuns": 3,
       "startServerCommand": "python3 -m http.server 3200 --directory web/out",
       "startServerReadyPattern": "Serving HTTP",
-      "settings": { "formFactor": "mobile" },
+      "settings": { "formFactor": "mobile", "chromeFlags": "--no-sandbox" },
       "url": [
         "http://localhost:3200/",
         "http://localhost:3200/argument/",
@@ -25,6 +25,6 @@
         "total-blocking-time": ["error", { "maxNumericValue": 200 }]
       }
     },
-    "upload": { "target": "filesystem", "outputDir": "docs/ui/08-gates/lighthouse" }
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
   }
 }

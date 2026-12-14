@@ -1,7 +1,6 @@
 "use client";
 // Argument (GSN or CAE view) in the state named by ?state= (prototype switch). Root carries data-cell="argument-<view>.<state>".
 // Same shape as HomeScreen: Body is pure, so the plain build prerenders the whole page; ?state= is read only in the proto build.
-import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Extreme } from "@/components/Extreme";
 import { StateSwitch } from "@/components/StateSwitch";
@@ -12,6 +11,7 @@ import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { copy } from "@/copy";
 import type { Cell } from "@/lib/cells";
 import { parseState, SWITCH_ON } from "@/lib/state";
+import { useStateParam } from "@/lib/use-state-param";
 import { ArgumentTree } from "./ArgumentTree";
 import { DetailPanel, PanelJump } from "./DetailPanel";
 import type { ArgumentData, View } from "./model";
@@ -76,7 +76,7 @@ function Body({ state, cells, models, view }: { state: string; cells: Cell[]; mo
 }
 
 function Inner({ cells, models, view }: { cells: Cell[]; models: ArgumentModels; view: View }) {
-  const state = parseState(useSearchParams().get("state"), cells.map((c) => c.state));
+  const state = parseState(useStateParam(), cells.map((c) => c.state));
   return <Body state={state} cells={cells} models={models} view={view} />;
 }
 
