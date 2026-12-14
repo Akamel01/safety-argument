@@ -174,12 +174,13 @@ test("confidence.ideal: at 375 there is no sideways page scroll and the ledger i
   await go(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll at 375").toBe(true);
   // document order, which is the stacking order at 375 (one column)
-  const after = await main(page)
-    .getByRole("heading", { level: 2, name: text("confidence.ledger.title"), exact: true })
-    .evaluate((ledger, coverage) => {
-      const c = [...document.querySelectorAll("main h2")].find((h) => h.textContent === coverage)!;
-      return !!(c.compareDocumentPosition(ledger) & Node.DOCUMENT_POSITION_FOLLOWING);
-    }, text("confidence.coverage.title"));
+  // one evaluate, so both headings come from the same DOM: a locator handle goes stale when hydration swaps the page body
+  const after = await page.evaluate(([ledgerTitle, coverageTitle]) => {
+    const h2s = [...document.querySelectorAll("main h2")];
+    const ledger = h2s.find((h) => h.textContent === ledgerTitle)!;
+    const c = h2s.find((h) => h.textContent === coverageTitle)!;
+    return !!(c.compareDocumentPosition(ledger) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }, [text("confidence.ledger.title"), text("confidence.coverage.title")]);
   expect(after, "the ledger follows coverage").toBe(true);
 });
 
