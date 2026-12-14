@@ -1,10 +1,11 @@
 // T042 (S3, FR-030, FR-032, FR-024, FR-025, FR-026, SC-003): the data patterns on the dev-only gallery, fed by the fixture
 // snapshot. Needs a build with NEXT_PUBLIC_GALLERY=1 (npm run build:proto). Expected text is computed here from the
 // fixture file, not from the component's helper, so a formatting slip in the helper shows.
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
+import { box } from "../box";
 import { dataPatternsFixture, dataPatternsStatus } from "../../lib/fixtures/data-patterns";
 
 type Defeater = { id: string; status: string; target: string; reason: string };
@@ -12,7 +13,6 @@ const STATUS_WORD: Record<string, string> = { supported: "Supported", unsupporte
 const snap = JSON.parse(readFileSync(join(__dirname, "..", "..", "..", "tests", "fixtures", "snapshot.full.json"), "utf8"));
 const g = (page: Page, id: string) => page.locator(`[data-g="${id}"]`);
 const size = (page: Page, width: number) => page.setViewportSize({ width, height: 800 });
-const box = async (l: Locator) => (await l.boundingBox())!;
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/gallery/");

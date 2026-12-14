@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ClaimStatusBadge, claimStatusWord } from "@/components/argument/ClaimStatusBadge";
+import { ClaimStatusBadge, claimStatusWord, type ClaimStatus } from "@/components/argument/ClaimStatusBadge";
 import { DefeaterStatusChip } from "@/components/argument/DefeaterStatusChip";
 import { SourceLink } from "@/components/argument/SourceLink";
 import { fmt } from "@/components/data/format";
@@ -44,6 +44,16 @@ function InputRow({ input }: { input: Input }) {
   );
 }
 
+// The status is the snapshot's; the marker is claims.<id>.undeveloped, the same word and icon as the argument page.
+function StatusWithMarker({ status, marked }: { status: ClaimStatus; marked: boolean }) {
+  return (
+    <>
+      <ClaimStatusBadge status={status} />
+      {marked && status !== "undeveloped" ? <> <ClaimStatusBadge status="undeveloped" /></> : null}
+    </>
+  );
+}
+
 export function ClaimPage({ model: m }: { model: ClaimModel }) {
   const defeaters = (
     <Section id="defeaters" title={copy["claim.section.defeaters"].text}>
@@ -74,7 +84,7 @@ export function ClaimPage({ model: m }: { model: ClaimModel }) {
           {copy["claim.title"].text.replace("{claim_id}", m.id)} <span className="claim-text">{m.text}</span>
         </h1>
         <p className="claim-links">
-          <ClaimStatusBadge status={m.status} /> <Link href={`/argument/?claim=${m.id}`}>{copy["claim.link.outline"].text}</Link>
+          <StatusWithMarker status={m.status} marked={m.undeveloped} /> <Link href={`/argument/?claim=${m.id}`}>{copy["claim.link.outline"].text}</Link>
           {m.branch ? <> <Link href={`/confidence/#${m.branch}`}>{copy["claim.link.branch"].text}</Link></> : null}
         </p>
         {m.undeveloped ? (
@@ -90,7 +100,7 @@ export function ClaimPage({ model: m }: { model: ClaimModel }) {
                 <ul>
                   {m.supports.map((k) => (
                     <li key={k.id}>
-                      <Link href={`/claims/${k.id}/`}>{k.id}</Link> <ClaimStatusBadge status={k.status} /> {k.text}
+                      <Link href={`/claims/${k.id}/`}>{k.id}</Link> <StatusWithMarker status={k.status} marked={k.marked} /> {k.text}
                     </li>
                   ))}
                 </ul>

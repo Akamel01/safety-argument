@@ -37,10 +37,10 @@ export function buildHomeModel(snap: Snapshot, linkRows = true): HomeModel {
     return below.length ? below.flatMap(leaves) : e.type === "claim" ? [e] : [];
   };
   const hasRun = snap.meta.run_id !== null;
-  const status = (e: Element): ClaimStatus => statusOf(e, snap.claims, snap.elements, snap.meta.run_id);
+  const status = (e: Element): ClaimStatus => statusOf(e, snap.claims, snap.meta.run_id);
 
   const branches: HomeBranch[] = claimsBelow(strategy ?? root).map((el) => {
-    const developed = !isUndeveloped(el, snap.elements);
+    const developed = !isUndeveloped(el, snap.claims);
     // no published run: the structure only, no rows and no numbers
     const rows = developed && hasRun ? leaves(el).map((l) => rowOf(l, snap)) : [];
     return { el: { ...el, undeveloped: !developed }, status: status(el), developed, rows };
@@ -68,12 +68,12 @@ export function buildHomeModel(snap: Snapshot, linkRows = true): HomeModel {
 }
 
 function rowOf(el: Element, snap: Snapshot): HomeRow {
-  if (isUndeveloped(el, snap.elements)) return { id: el.id, status: "undeveloped" };
+  if (isUndeveloped(el, snap.claims)) return { id: el.id, status: "undeveloped" };
   const leaf = snap.claims[el.id]?.leaf;
   if (!leaf?.results) return { id: el.id, status: "error" }; // no results: no numbers and no status, never a guess
   return {
     id: el.id,
-    status: statusOf(el, snap.claims, snap.elements, snap.meta.run_id),
+    status: statusOf(el, snap.claims, snap.meta.run_id),
     events: fmt.int(leaf.events.value),
     observed: fmt.rate(leaf.observed.value),
     benchmark: fmt.rate(leaf.benchmark.value),

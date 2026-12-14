@@ -4,7 +4,8 @@ import math
 import arviz as az
 import numpy as np
 
-RHAT_MAX, ESS_MIN = 1.01, 400  # R-hat below, bulk and tail ESS above, zero divergences
+from safetycase.model.constants import DIVERGENCES_MAX, ESS_MIN, RHAT_MAX
+
 NAMES = ["mu", "tau", "logRR"]
 
 
@@ -24,7 +25,7 @@ def cell(rr):
 def passes(d):
     """Written so that NaN fails."""
     return bool(d["rhat_max"] < RHAT_MAX and d["ess_bulk_min"] > ESS_MIN and d["ess_tail_min"] > ESS_MIN
-                and d["divergences"] == 0)
+                and d["divergences"] <= DIVERGENCES_MAX)
 
 
 def _worst(ds, f):  # np.max / np.min over the list propagate NaN, so a NaN diagnostic fails

@@ -2,6 +2,7 @@
 // Needs a build with NEXT_PUBLIC_GALLERY=1 (npm run build:proto sets it). Pages: /gallery/argument/ (GSN) and /gallery/argument/cae/.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { box } from "../box";
 
 const GSN = "/gallery/argument/";
 const CAE = "/gallery/argument/cae/";
@@ -52,7 +53,7 @@ test("patterns-argument.selected: aria-current on the selected claim, scrolled i
   await expect(a).toHaveAttribute("aria-current", "true");
   await expect(page.locator(".tree [aria-current=true]")).toHaveCount(1);
   await expect.poll(async () => {
-    const b = (await a.boundingBox())!;
+    const b = (await box(a));
     const vh = page.viewportSize()!.height;
     return b.y + b.height > 0 && b.y < vh;
   }).toBe(true);

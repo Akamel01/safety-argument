@@ -2,10 +2,11 @@
 // Needs a build with NEXT_PUBLIC_GALLERY=1 (npm run build:proto sets it). Test names: primitives.<Component>.<state>.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { box } from "../box";
 
 const g = (page: Page, id: string) => page.locator(`[data-g="${id}"]`);
 const css = (l: Locator, prop: string) => l.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
-const height = async (l: Locator) => (await l.boundingBox())!.height;
+const height = async (l: Locator) => (await box(l)).height;
 // keyboard modality first, so a programmatic focus() counts as :focus-visible
 const kbFocus = async (page: Page, l: Locator) => {
   await page.keyboard.press("Shift");
@@ -38,10 +39,10 @@ test("primitives.Button.hover", async ({ page }) => {
 test("primitives.Button.focus-visible", async ({ page }) => ring(page, g(page, "Button.primary").getByRole("button")));
 test("primitives.Button.active", async ({ page }) => {
   const b = g(page, "Button.primary").getByRole("button");
-  const before = (await b.boundingBox())!;
+  const before = (await box(b));
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
-  expect(await b.boundingBox()).toEqual(before);
+  expect(await box(b)).toEqual(before);
   await page.mouse.up();
 });
 test("primitives.Button.disabled", async ({ page }) => {
@@ -136,19 +137,19 @@ test("primitives.Notice.action.hover", async ({ page }) => {
 test("primitives.Notice.action.active", async ({ page }) => {
   const b = g(page, "Notice.caution").getByRole("button");
   await b.scrollIntoViewIfNeeded();
-  const before = (await b.boundingBox())!;
+  const before = (await box(b));
   await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
   await page.mouse.down();
   await expect.poll(() => css(b, "filter")).toContain("0.94");
-  expect(await b.boundingBox()).toEqual(before);
+  expect(await box(b)).toEqual(before);
   await page.mouse.up();
 });
 test("primitives.Link.active", async ({ page }) => {
   const a = g(page, "Link.external").getByRole("link");
   await a.scrollIntoViewIfNeeded();
   const before = await css(a, "color");
-  const box = (await a.boundingBox())!;
-  await page.mouse.move(box.x + 2, box.y + box.height / 2);
+  const b = await box(a);
+  await page.mouse.move(b.x + 2, b.y + b.height / 2);
   await page.mouse.down();
   await expect.poll(() => css(a, "color")).not.toBe(before);
   await page.mouse.up();

@@ -33,7 +33,8 @@
             "tau_scale": {"type": "number", "minimum": 0.05, "maximum": 2},
             "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647}
           }
-        }
+        },
+        "diagnostics": {"$ref": "#/$defs/diagnostics"}
       }
     },
     "elements": {
@@ -249,11 +250,63 @@
       "if": {"properties": {"type": {"const": "strategy"}}, "required": ["type"]},
       "then": {"required": ["x-cae-block"]}
     },
+    "diagnostics": {
+      "description": "#79: sampler settings, convergence thresholds (docs/model-spec.md, safetycase/model/constants.py) and the per-fit summary of the run. `sampler` and `fits` are absent when the results file carries none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["thresholds"],
+      "properties": {
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rhat_max", "ess_bulk_min", "ess_tail_min", "divergences_max"],
+          "properties": {
+            "rhat_max": {"description": "rank-normalized split R-hat must be below this", "type": "number", "exclusiveMinimum": 1},
+            "ess_bulk_min": {"description": "bulk ESS must be above this", "type": "number", "minimum": 0},
+            "ess_tail_min": {"description": "tail ESS must be above this", "type": "number", "minimum": 0},
+            "divergences_max": {"description": "divergent transitions allowed", "type": "integer", "minimum": 0}
+          }
+        },
+        "sampler": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["chains", "tune", "draws", "target_accept", "retry_target_accept"],
+          "properties": {
+            "chains": {"type": "integer", "minimum": 1},
+            "tune": {"type": "integer", "minimum": 0},
+            "draws": {"type": "integer", "minimum": 1},
+            "target_accept": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+            "retry_target_accept": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1},
+            "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647}
+          }
+        },
+        "fits": {
+          "description": "Keyed by `outcome@spread`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rhat_max", "ess_bulk_min", "ess_tail_min", "divergences", "retried"],
+            "properties": {
+              "rhat_max": {"type": "number"},
+              "ess_bulk_min": {"type": "number"},
+              "ess_tail_min": {"type": "number"},
+              "divergences": {"type": "integer", "minimum": 0},
+              "retried": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
     "claim": {
       "type": "object",
       "additionalProperties": false,
       "required": ["status"],
       "properties": {
+        "undeveloped": {
+          "description": "#80: present (true) when case.yaml flags the claim, or every support of it is undeveloped. Decided by `assemble`; the viewer never derives it.",
+          "const": true
+        },
         "status": {"description": "ADR 0009", "enum": ["supported", "unsupported", "defeated"]},
         "label": {"const": "too close to call at this run size"},
         "causes": {

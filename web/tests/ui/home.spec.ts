@@ -6,12 +6,13 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { copy } from "../../copy";
 import { fill } from "../../lib/fill";
+import { box } from "../box";
 
 type El = { id: string; type: string; undeveloped: boolean; supportedBy?: string[] };
 type Snap = {
   meta: { run_id: string | null };
   elements: El[];
-  claims: Record<string, { status: string; leaf?: { results?: Record<string, unknown> } }>;
+  claims: Record<string, { status: string; undeveloped?: true; leaf?: { results?: Record<string, unknown> } }>;
 };
 const read = (p: string): Snap => JSON.parse(readFileSync(join(process.cwd(), p), "utf8"));
 const IDEAL = read("data/snapshot.json");
@@ -33,7 +34,7 @@ function facts(s: Snap) {
   const root = s.elements.find((e) => !child.has(e.id))!;
   const strategy = get(root.supportedBy![0]);
   const branches = strategy.supportedBy!.map(get);
-  const undev = (e: El): boolean => e.undeveloped || ((e.supportedBy ?? []).length > 0 && e.supportedBy!.every((c) => undev(get(c))));
+  const undev = (e: El): boolean => e.undeveloped || s.claims[e.id]?.undeveloped === true; // the snapshot's flag, as the page reads it
   const leaves = (e: El): El[] => {
     const kids = (e.supportedBy ?? []).map(get).flatMap((k) => (k.type === "strategy" ? (k.supportedBy ?? []).map(get) : [k]));
     const claims = kids.filter((k) => k.type === "claim");
@@ -63,11 +64,11 @@ const go = (page: Page, state?: string) => page.goto(state ? `/?state=${state}` 
 
 async function onFirstScreen(page: Page, locators: ReturnType<Page["locator"]>[]) {
   const nav = page.getByRole("navigation", { name: "Main (phone)", exact: true });
-  const usable = page.viewportSize()!.height - ((await nav.isVisible()) ? ((await nav.boundingBox())?.height ?? 0) : 0);
+  const usable = page.viewportSize()!.height - ((await nav.isVisible()) ? (await box(nav)).height : 0);
   for (const el of locators) {
     await expect(el).toBeVisible();
-    const box = (await el.boundingBox())!;
-    expect(box.y + box.height, await el.innerText()).toBeLessThanOrEqual(usable);
+    const b = await box(el);
+    expect(b.y + b.height, await el.innerText()).toBeLessThanOrEqual(usable);
   }
 }
 
