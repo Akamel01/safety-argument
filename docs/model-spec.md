@@ -22,6 +22,8 @@ k_co    ~ Poisson(M_c * exp(logB_c + logRR_c))
 There are 3 cities per fit, and τ is weakly identified by design (research/11). τ-scale sensitivity is an owner parameter, not hidden.
 
 ## Sampler
+The sampler settings and thresholds below live in `safetycase/model/constants.py` (the default seed in `safetycase/model/params.py`); `assemble` carries them into the snapshot (`meta.diagnostics`).
+
 NUTS with 4 chains, 2,000 tuning steps and 2,500 draws per chain (10,000 draws in total), `target_accept` 0.95, `cores=1` and `random_seed=seed`. No prior or posterior predictive call comes before `pm.sample` (PyMC #5785). PyMC, PyTensor and NumPy are pinned in `uv.lock`.
 Default seed: 20261208 (orchestrator default, 2026-12-09; owner-editable).
 

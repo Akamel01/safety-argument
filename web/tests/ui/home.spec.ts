@@ -12,7 +12,7 @@ type El = { id: string; type: string; undeveloped: boolean; supportedBy?: string
 type Snap = {
   meta: { run_id: string | null };
   elements: El[];
-  claims: Record<string, { status: string; leaf?: { results?: Record<string, unknown> } }>;
+  claims: Record<string, { status: string; undeveloped?: true; leaf?: { results?: Record<string, unknown> } }>;
 };
 const read = (p: string): Snap => JSON.parse(readFileSync(join(process.cwd(), p), "utf8"));
 const IDEAL = read("data/snapshot.json");
@@ -34,7 +34,7 @@ function facts(s: Snap) {
   const root = s.elements.find((e) => !child.has(e.id))!;
   const strategy = get(root.supportedBy![0]);
   const branches = strategy.supportedBy!.map(get);
-  const undev = (e: El): boolean => e.undeveloped || ((e.supportedBy ?? []).length > 0 && e.supportedBy!.every((c) => undev(get(c))));
+  const undev = (e: El): boolean => e.undeveloped || s.claims[e.id]?.undeveloped === true; // the snapshot's flag, as the page reads it
   const leaves = (e: El): El[] => {
     const kids = (e.supportedBy ?? []).map(get).flatMap((k) => (k.type === "strategy" ? (k.supportedBy ?? []).map(get) : [k]));
     const claims = kids.filter((k) => k.type === "claim");

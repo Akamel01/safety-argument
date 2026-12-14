@@ -64,7 +64,7 @@ def test_every_strategy_has_a_cae_block_type(baseline):  # FR-011
 def test_non_leaf_claims_carry_no_probability_score_or_confidence(baseline):  # FR-023
     for cid, c in baseline["claims"].items():
         if cid not in RATE_RATIO:
-            assert set(c) <= {"status", "label", "causes", "context", "evidence"}, cid
+            assert set(c) <= {"status", "label", "causes", "context", "evidence", "undeveloped"}, cid
 
 
 def test_every_rate_ratio_claim_has_a_leaf_and_no_other_claim_does(baseline):  # operator, PR #56 Q4

@@ -281,3 +281,29 @@ test("claim.ideal: the outline marks the current claim, and a supporting claim c
   await go(page, undefined, "G-inservice");
   await expect(main(page).locator("[data-section=supports] .claim-badge").first()).toBeVisible();
 });
+
+// #80: the badge stays the snapshot's status; the undeveloped marker (same word and icon as the argument page) comes from claims.<id>.undeveloped
+test("claim: a claim the snapshot flags undeveloped shows the marker beside its unchanged status badge", async ({ page }) => {
+  const flagged = Object.entries(IDEAL.claims as Record<string, { status: string; label?: string; undeveloped?: true }>).filter(([id, c]) => c.undeveloped && !IDEAL.elements.find((e) => e.id === id)!.undeveloped);
+  expect(flagged.length, "a claim flagged by assemble, not by case.yaml").toBeGreaterThan(0);
+  for (const [id, c] of flagged) {
+    await go(page, undefined, id);
+    const badges = main(page).locator(".claim-badge");
+    await expect(badges.nth(0)).toHaveText(claimStatusWord(c.label ? "too-close-to-call" : (c.status as never)));
+    await expect(badges.nth(1)).toHaveText(claimStatusWord("undeveloped"));
+    await expect(badges.nth(1)).toHaveAttribute("data-status", "undeveloped");
+  }
+});
+
+// #80 review B1: every list of claims shows the marker; G-top's supporting list holds G-monitor, which assemble flags
+test("claim: G-top's supporting list marks a supporter the snapshot flags undeveloped, and leaves the others alone", async ({ page }) => {
+  const claims = IDEAL.claims as Record<string, { undeveloped?: true }>;
+  const top = IDEAL.elements.find((e) => e.id === "G-top")!;
+  const supporters = (top.supportedBy ?? []).flatMap((i) => IDEAL.elements.find((e) => e.id === i)!.supportedBy ?? []).filter((i) => IDEAL.elements.find((e) => e.id === i)!.type === "claim");
+  expect(supporters.some((i) => claims[i]?.undeveloped)).toBe(true);
+  await go(page, undefined, "G-top");
+  for (const id of supporters) {
+    const row = main(page).locator('[data-section="supports"] li').filter({ has: page.locator(`a[href$="/claims/${id}/"]`) });
+    await expect(row.locator('.claim-badge[data-status="undeveloped"]'), id).toHaveCount(claims[id]?.undeveloped || IDEAL.elements.find((e) => e.id === id)!.undeveloped ? 1 : 0);
+  }
+});
