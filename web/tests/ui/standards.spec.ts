@@ -51,8 +51,9 @@ test("standards.ideal: H1, the illustrative notice first, and one matrix per sta
   await expect(main(page).getByRole("heading", { level: 1, name: text("standards.title"), exact: true })).toBeVisible();
   await expect(page.getByTestId("standards-notice")).toHaveText(new RegExp(text("standards.notice.illustrative").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   // the notice comes before the first section
-  const first = await page.getByTestId("standards-notice").evaluate((n) => !!(n.compareDocumentPosition(document.querySelector("[data-standard]")!) & Node.DOCUMENT_POSITION_FOLLOWING));
-  expect(first, "the notice is above the matrices").toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => !!(document.querySelector("[data-testid=standards-notice]")!.compareDocumentPosition(document.querySelector("[data-standard]")!) & Node.DOCUMENT_POSITION_FOLLOWING)), { message: "the notice is above the matrices" })
+    .toBe(true);
   await expect(page.getByTestId("standards-matrix")).toHaveCount(MATRICES.length);
   for (const [std] of MATRICES) await expect(section(page, std).getByRole("heading", { level: 2, name: nameOf(std), exact: true })).toBeVisible();
 });
