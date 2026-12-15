@@ -1,5 +1,8 @@
 {
   "name": "safety-argument",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./out" }
+  "workers_dev": false,
+  "assets": { "directory": "./out", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  // the custom domain is created by the first deploy: operator gate T130
+  "routes": [{ "pattern": "safety-argument.papyrus-ai.net", "custom_domain": true }]
 }

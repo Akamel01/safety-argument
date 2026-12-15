@@ -5,8 +5,10 @@
   "scripts": {
     "prebuild": "node scripts/build-tokens.mjs && node scripts/build-copy.mjs",
     "build": "next build",
+    "postbuild": "node scripts/csp-hashes.mjs",
     "prebuild:proto": "node scripts/build-tokens.mjs && node scripts/build-copy.mjs",
     "build:proto": "NEXT_PUBLIC_STATE_SWITCH=1 NEXT_PUBLIC_GALLERY=1 next build",
+    "postbuild:proto": "node scripts/csp-hashes.mjs",
     "lint": "eslint .",
     "tsc": "tsc --noEmit",
     "gen-types": "node scripts/gen-types.mjs",

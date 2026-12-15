@@ -3,7 +3,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import "../styles/tokens.css";
 import "./globals.css";
 
-export const metadata = { title: "Safety argument for an illustrative robotaxi fleet (prototype)" };
+export const metadata = { title: "Safety argument for an illustrative robotaxi fleet" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         ))}
       </head>
       <body>
-        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
+        <svg width="0" height="0" className="sprite" aria-hidden="true" focusable="false">
           <defs>
             <symbol id="i-supported" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M5 8.2l2.2 2.2L11 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></symbol>
             <symbol id="i-unsupported" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2.4" /><path d="M5.5 8h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></symbol>
