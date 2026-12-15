@@ -54,6 +54,9 @@ full() {
   # a plain build must carry no ?state= switch and no /gallery route (T037); it also becomes the output the deploy stub ships
   step plain-build bash -c 'npm --prefix web run build && ! grep -rl "Prototype states for" web/out && ! grep -rl "Primitives gallery" web/out && ! test -e web/out/gallery'
   step static-site python3 -I scripts/check_static_site.py web/out
+  # T129 (ticket 29): secrets scan and CSP headers on the plain build that ships (react/no-danger runs in fast via eslint)
+  step gitleaks-out-plain gitleaks dir web/out --config .gitleaks.toml --no-banner
+  step csp bash -c 'cd web && npx playwright test --project=chromium-desktop tests/e2e/csp.spec.ts tests/e2e/bundle-secrets.spec.ts'
   # T087-T091 specs against the plain build already in web/out (playwright serves out as-is); chromium only, no rebuild
   step plain-e2e bash -c 'cd web && npx playwright test --project=chromium-desktop --project=chromium-mobile tests/e2e/j2-phone.spec.ts tests/e2e/static-only.spec.ts tests/e2e/box-down.spec.ts'
   # T120, T121, T123 (ticket 28): axe and tab order, journey step counts, 320 px reflow, on the plain build, in every browser project
