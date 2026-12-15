@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { copy } from "@/copy";
-import { CLAIM_PARAM, withClaim } from "@/lib/selection";
+import { useClaimParam, withClaim } from "@/lib/selection";
 import type { View } from "./model";
 
 // Two links styled as a segmented control, not tabs. They are routes, so the selected claim rides in the query string.
@@ -34,14 +33,10 @@ function Switch({ current, paths = PATHS, claim }: Props & { claim: string | nul
 }
 
 function WithClaim(props: Props) {
-  return <Switch {...props} claim={useSearchParams().get(CLAIM_PARAM)} />;
+  return <Switch {...props} claim={useClaimParam()} />;
 }
 
 // ?claim= is client-only, so the static HTML carries the plain links and the claim is added on hydration
 export function ViewSwitch(props: Props) {
-  return (
-    <Suspense fallback={<Switch {...props} claim={null} />}>
-      <WithClaim {...props} />
-    </Suspense>
-  );
+  return <WithClaim {...props} />;
 }

@@ -2,7 +2,6 @@
 // Standards, in the state named by ?state= (prototype switch, T015). The root carries data-cell="standards.<state>".
 // The pages arrive already built (server side) from the snapshot; this only picks which one to show and wraps the non-ideal states.
 // `partial` is the ideal page: the snapshot's own TOC and SECONDARY rows are what make it partial.
-import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Extreme } from "@/components/Extreme";
 import { StateSwitch } from "@/components/StateSwitch";
@@ -12,6 +11,7 @@ import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import { copy } from "@/copy";
 import type { Cell } from "@/lib/cells";
 import { parseState, SWITCH_ON } from "@/lib/state";
+import { useStateParam } from "@/lib/use-state-param";
 import type { StandardsModel } from "./model";
 import { StandardsPage } from "./StandardsPage";
 
@@ -65,7 +65,7 @@ function Body({ state, cells, models }: Props & { state: string }) {
 
 // Reads ?state= (a client-only value), so it sits in a Suspense boundary whose fallback is the ideal page: the static HTML is the whole page.
 function Inner(props: Props) {
-  const state = parseState(useSearchParams().get("state"), props.cells.map((c) => c.state));
+  const state = parseState(useStateParam(), props.cells.map((c) => c.state));
   return <Body {...props} state={state} />;
 }
 

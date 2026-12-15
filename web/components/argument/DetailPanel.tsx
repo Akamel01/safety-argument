@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Link } from "@/components/ui/Link";
 import { copy } from "@/copy";
@@ -151,19 +151,11 @@ function Selected({ data }: { data: ArgumentData }) {
 
 // ?claim= is client-only: the static HTML is the "no claim selected" prompt, filled on hydration
 export function DetailPanel({ data }: { data: ArgumentData }) {
-  return (
-    <Suspense fallback={<PanelView data={data} selected={null} />}>
-      <Selected data={data} />
-    </Suspense>
-  );
+  return <Selected data={data} />;
 }
 
 // Below 1024 the panel sits under the tree: a link to it, shown once a claim is selected (CSS hides it where the panel is beside the tree).
 function Jump({ data }: { data: ArgumentData }) {
   return useSelectedClaim(claimIds(data.elements)) ? <a className="jump" href={`#${PANEL_HEADING_ID}`}>{copy["argview.jump"].text}</a> : null;
 }
-export const PanelJump = (props: { data: ArgumentData }) => (
-  <Suspense fallback={null}>
-    <Jump {...props} />
-  </Suspense>
-);
+export const PanelJump = Jump;

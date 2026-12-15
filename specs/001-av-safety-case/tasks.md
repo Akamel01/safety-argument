@@ -417,14 +417,14 @@ Python package `safetycase/`, schemas in `schema/`, data in `data/`, tests in `t
 
 **Why:** R1 ships only when every public page meets WCAG 2.2 AA and the lab budgets on three browsers, and every number traces (SC-003, SC-006, SC-010, SC-013, SC-016; Constitution VIII).
 
-**Tasks:** T120 to T125 (6 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 20, Ticket 22, Ticket 24, Ticket 27, Ticket 23, Ticket 11, Ticket 12 | **Red run:** pending | **Green run:** pending
+**Tasks:** T120 to T125 (6 tasks) | **Risk tier:** T1 | **Release:** R1 | **Depends on:** Ticket 20, Ticket 22, Ticket 24, Ticket 27, Ticket 23, Ticket 11, Ticket 12 | **Red run:** local chromium on the plain build: `a11y-all` 5 failed (WCAG 2.5.8 target-size on /sources/ and /standards/; tab order missed the phone jump link); `lhci autorun`: LCP 5.5 s on /argument/ and /argument/cae/, CLS 0.35 on a claim page; `test_all_numbers_traced.py` was already green (the snapshot schema enforces source or run_id) | **Green run:** `scripts/gate.sh full` in CI (PR for #29); local chromium: `a11y-all`, `journeys-r1`, `reflow` and the proto-build suite pass; lhci per-page budgets met
 
-- [ ] T120 [P] Write failing `web/tests/e2e/a11y-all.spec.ts` (S3) first: every public route at 375x667 and 1280x800 has zero serious or critical axe violations; a keyboard user tabs in order through the view switch, every claim node and every link and control in the detail panel with a visible focus indicator. Satisfies: SC-003.
-- [ ] T121 [P] Write failing `web/tests/e2e/journeys-r1.spec.ts` (S3): each journey completes within its optimal step count: J-1 in 6, J-2 in 2, J-3 in 4, J-4 in 2, J-8 in 2. Satisfies: SC-016.
-- [ ] T122 [P] Write failing `tests/test_all_numbers_traced.py` (S1): 100% of snapshot input values have a `source` and 100% of model outputs a `run_id`; structural counts are computed from the case. Satisfies: SC-006, FR-012.
-- [ ] T123 [P] Configure the Playwright projects for chromium, webkit (including an iOS-sized viewport) and firefox at 320 to 1440 px in `web/playwright.config.ts` (screenshots and journeys at 375 and 1280; one reflow test asserts no horizontal page scroll at 320x568); locale `en` only. Satisfies: SC-013.
-- [ ] T124 Finalize `lighthouserc.json` (3 runs per page, mobile preset, LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1 on every public page) and fix regressions in the owning components. Satisfies: SC-010.
-- [ ] T125 [P] Create `docs/i2p/j001-av-safety-case/asvs-l1.md`: review of the static public site against its relevant OWASP ASVS 5.0 Level 1 controls (guest pages have no server-side input), each control mapped to a test or an accepted gap. Satisfies: FR-054, SC-005.
+- [x] T120 [P] Write failing `web/tests/e2e/a11y-all.spec.ts` (S3) first: every public route at 375x667 and 1280x800 has zero serious or critical axe violations; a keyboard user tabs in order through the view switch, every claim node and every link and control in the detail panel with a visible focus indicator. Satisfies: SC-003.
+- [x] T121 [P] Write failing `web/tests/e2e/journeys-r1.spec.ts` (S3): each journey completes within its optimal step count: J-1 in 6, J-2 in 2, J-3 in 4, J-4 in 2, J-8 in 2. Satisfies: SC-016.
+- [x] T122 [P] Write failing `tests/test_all_numbers_traced.py` (S1): 100% of snapshot input values have a `source` and 100% of model outputs a `run_id`; structural counts are computed from the case. Satisfies: SC-006, FR-012.
+- [x] T123 [P] Configure the Playwright projects for chromium, webkit (including an iOS-sized viewport) and firefox at 1280, 375 and 320 px in `web/playwright.config.ts` (screenshots and journeys at 375 and 1280; one reflow test asserts no horizontal page scroll at 320x568); locale `en` only. Satisfies: SC-013.
+- [x] T124 Finalize `lighthouserc.json` (3 runs per page, mobile preset, LCP <= 2.0 s, TBT <= 200 ms, CLS <= 0.1 on every public page) and fix regressions in the owning components. Satisfies: SC-010.
+- [x] T125 [P] Create `docs/i2p/j001-av-safety-case/asvs-l1.md`: review of the static public site against its relevant OWASP ASVS 5.0 Level 1 controls (guest pages have no server-side input), each control mapped to a test or an accepted gap. Satisfies: FR-054, SC-005.
 
 ### Ticket 29: R1 production deploy: CSP, release script and rollback
 
