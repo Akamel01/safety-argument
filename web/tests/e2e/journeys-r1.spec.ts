@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { journey, nav } from "../prototype/helpers";
+import { isPhone, journey, nav } from "../prototype/helpers";
 
 type Snap = { elements: { id: string; type: string }[]; claims: Record<string, { leaf?: { results?: unknown } }> };
 const SNAP: Snap = JSON.parse(readFileSync(join(process.cwd(), "data/snapshot.json"), "utf8"));
@@ -45,7 +45,7 @@ test("J-4 in 2 steps: GSN to CAE", async ({ page }) => {
 });
 
 test("J-8 in 2 steps: home to Standards", async ({ page }) => {
-  const j = await journey(page, 2, { reads: 0, extra: 1 }); // phone: the More tap
+  const j = await journey(page, 2, { reads: 0, extra: isPhone(page) ? 1 : 0 }); // phone: the More tap
   await j.goto("/");
   await nav(page, "Standards");
   await expect(page.getByTestId("standards-matrix").first()).toBeVisible();

@@ -21,6 +21,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   use: { baseURL: `http://localhost:${port}`, locale: "en" }, // locale en only (SC-013)
+  // note: the three R1 specs (a11y-all, journeys-r1, reflow) also run under the unfiltered `playwright` gate step against the
+  // prototype build, besides the plain-r1 step; the double run is accepted (gate.sh names them by path, so no testIgnore).
   projects: [
     ...Object.entries(browsers).flatMap(([browser, device]) =>
       Object.entries(viewports).map(([vp, viewport]) => ({

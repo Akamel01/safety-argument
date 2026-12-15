@@ -10,7 +10,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         {/* the text faces load with the page (font-display: optional): no late swap that moves the layout or restarts LCP */}
-        {["source-serif-4", "hanken-grotesk"].map((f) => (
+        {["source-serif-4", "hanken-grotesk", "geist-mono"].map((f) => (
           <link key={f} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={`/fonts/${f}-latin-wght-normal.woff2`} />
         ))}
       </head>
