@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 
-from safetycase import snapshot
+from safetycase import site, snapshot
 from safetycase.case import loader as case_loader
 from safetycase.case import rules
 from safetycase.inputs import loader, sgo
@@ -92,6 +92,7 @@ def main(argv=None):
     r.add_argument("--inputs", default="data/inputs.yaml")
     r.add_argument("--results-dir", default="results")
     r.set_defaults(fn=run_cmd)
+    site.add_parser(sub)
     sub.add_parser("diff").set_defaults(fn=lambda _: print("not implemented") or 2)
     args, _ = p.parse_known_args(argv)  # run/diff take flags later; ignore them for now
     sys.exit(args.fn(args))
