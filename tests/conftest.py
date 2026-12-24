@@ -14,6 +14,7 @@ STUBS = {
     "gh": 'echo "gh $*" >> "$CALLS/calls.log"\ncase "$*" in *check-runs*) cat "$CHECKRUNS" ;; esac\n',
     # deploy publishes ./out to $LIVE (what Workers would serve); TAMPER alters the live snapshot like a bad deploy
     "wrangler": 'echo "wrangler $*" >> "$CALLS/wrangler.log"\n'
+                '[ "$1" != "${WRANGLER_FAIL:-}" ] || { echo "${WRANGLER_ERR:-boom}" >&2; exit 1; }\n'
                 'if [ "$1" = deploy ]; then rm -rf "$LIVE"; cp -R out "$LIVE"\n'
                 '  [ -z "${TAMPER:-}" ] || echo x >> "$LIVE/snapshot.json"; fi\n'
                 "exit 0\n",
@@ -24,6 +25,7 @@ STUBS = {
               'echo "run_id $id ok"\n',
     # build stand-in: $1 is the results file the release passed; writes web/out like build-site.sh would
     "build.sh": 'cp "$1" "$CALLS/build-results.json"; echo "$RELEASE" > "$CALLS/build-release"\n'
+                'echo "${SOURCE_DATE_EPOCH:-}" > "$CALLS/build-epoch"\n'
                 'mkdir -p web/out; echo "<html></html>" > web/out/index.html\n'
                 'if [ -n "${BUILD_INVALID:-}" ]; then echo \'{"meta":{}}\' > web/out/snapshot.json\n'
                 'else cp "$SNAPSHOT" web/out/snapshot.json; fi\n',
@@ -71,7 +73,7 @@ class Release:
             **os.environ, "PATH": f"{self.stubs}{os.pathsep}{os.environ['PATH']}",
             "SAFETY_REPO": str(self.repo), "WRANGLER": str(self.stubs / "wrangler"),
             "SAFETY_RUN_CMD": 'bash "$STUBS/run.sh" "$1" "$2"', "SAFETY_BUILD_CMD": 'bash "$STUBS/build.sh" "$1"',
-            "SAFETY_SITE_URL": self.live.as_uri(), "SAFETY_VERIFY_DELAY": "0",
+            "SAFETY_SITE_URL": self.live.as_uri(), "SAFETY_VERIFY_DELAY": "0", "SAFETY_VERIFY_TIMEOUT": "0",
             "STUBS": str(self.stubs), "CALLS": str(self.calls), "LIVE": str(self.live),
             "CHECKRUNS": str(self.checkruns), "SNAPSHOT": str(SNAPSHOT), **env,
         }
