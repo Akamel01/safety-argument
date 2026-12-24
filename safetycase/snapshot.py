@@ -168,6 +168,14 @@ def _release():
         return "unreleased"  # FR-056: no release tag exists yet
 
 
+def _built_at():
+    """SOURCE_DATE_EPOCH (reproducible-builds.org) if set, so one tag always gives the same bytes; release.sh sets it
+    to the tag commit's time. Otherwise the clock."""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    when = datetime.fromtimestamp(int(epoch), UTC) if epoch else datetime.now(UTC)
+    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 BASELINE_PIN = Path(__file__).resolve().parents[1] / "data/runs/BASELINE"
 
 
@@ -212,7 +220,7 @@ def assemble(case_path, results_path, inputs_path, release=None):
         "meta": {
             "schema_version": SCHEMA_VERSION, "run_id": results["run_id"], "release": release or _release(),
             **({"commit_sha": results["commit_sha"]} if "commit_sha" in results else {}),
-            "built_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "built_at": _built_at(),
             "sources": sources_of([inputs, claims, section]),
             "params": results.get("params", {}),
             "diagnostics": diagnostics(results),

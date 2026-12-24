@@ -5,10 +5,10 @@
 # export the tag, run the model there (so commit_sha is the tag commit, never the committed baseline), build, validate
 # the snapshot, deploy it with /snapshot.sha256 beside it, compare the live snapshot.json hash, and on a mismatch
 # `wrangler rollback`. Every outcome is a line in deploy/releases.log:
-#   <utc time> <tag> <run_id> <commit_sha> <sha256> deployed | <sha256> failed rollback
+#   <utc time> <tag> <run_id> <commit_sha> <sha256> deployed | <sha256> failed deploy|rollback|no-previous-version
 # Needs CLOUDFLARE_API_TOKEN in the environment for the real deploy; the operator gate T130 covers DNS and the first run.
 # Overrides, used by the tests: SAFETY_REPO, SAFETY_RUN_CMD, SAFETY_BUILD_CMD (both run in the export, "$1" and "$2"
-# as documented below), WRANGLER, SAFETY_SITE_URL, SAFETY_VERIFY_DELAY.
+# as documented below), WRANGLER, SAFETY_SITE_URL, SAFETY_VERIFY_DELAY, SAFETY_VERIFY_TIMEOUT.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 repo=${SAFETY_REPO:-$here}
@@ -46,6 +46,8 @@ trap 'rm -rf "$tmp"' EXIT
 src=$tmp/src
 git -c advice.detachedHead=false clone -q --branch "$tag" "$repo" "$src"
 [ "$(git -C "$src" rev-parse HEAD)" = "$sha" ] || die "export is not the tag commit"
+SOURCE_DATE_EPOCH=$(git -C "$src" log -1 --format=%ct)  # meta.built_at: same tag, same snapshot bytes
+export SOURCE_DATE_EPOCH
 
 echo '{}' > "$tmp/params.json"  # the defaults; ref "release"
 out=$(cd "$src" && bash -c "$run_cmd" _ "$tmp/params.json" "$tmp/results") || die "model run failed"
@@ -65,14 +67,25 @@ log=${SAFETY_RELEASES_LOG:-$repo/deploy/releases.log}
 note() { mkdir -p "$(dirname "$log")"; echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $tag $run_id $sha $hash $*" >> "$log"; }
 
 echo "release: deploying $tag run_id=$run_id commit_sha=$sha sha256=$hash"
-(cd "$src/web" && $wrangler deploy --assets out) || die "wrangler deploy failed"
-if "${cli[@]}" site verify "$site_url" --expect "$hash" --delay "${SAFETY_VERIFY_DELAY:-5}"; then
+(cd "$src/web" && $wrangler deploy --assets out) || { note failed deploy; die "wrangler deploy failed"; }
+if "${cli[@]}" site verify "$site_url" --expect "$hash" --delay "${SAFETY_VERIFY_DELAY:-5}" \
+    --timeout "${SAFETY_VERIFY_TIMEOUT:-300}"; then
   mkdir -p "$repo/snapshots"
   cp "$snap" "$repo/snapshots/$run_id.json"
   note deployed
   echo "release: $tag live, run_id=$run_id"
 else
-  (cd "$src/web" && $wrangler rollback --message "hash mismatch after $tag $run_id" --yes) || echo "release: wrangler rollback FAILED, roll back by hand" >&2
+  if ! (cd "$src/web" && $wrangler rollback --message "hash mismatch after $tag $run_id" --yes) > "$tmp/rollback.log" 2>&1; then
+    cat "$tmp/rollback.log" >&2
+    # wrangler's own words when only one version was ever deployed (versions/rollback/index.ts)
+    if grep -q "Could not find stable Worker Version" "$tmp/rollback.log"; then
+      note failed no-previous-version
+      die "failed: no previous version to roll back to, so the new deploy stays live; check $site_url/snapshot.json against $hash by hand (tag $tag run_id=$run_id commit_sha=$sha)"
+    fi
+    echo "release: wrangler rollback FAILED, roll back by hand" >&2
+  else
+    cat "$tmp/rollback.log"
+  fi
   note failed rollback
   die "failed: rollback, live snapshot.json did not match the deployed hash (tag $tag run_id=$run_id commit_sha=$sha)"
 fi

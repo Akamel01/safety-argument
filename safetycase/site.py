@@ -1,16 +1,19 @@
 """`safetycase site`: the checks and the rollback behind scripts/release.sh (T129, FR-057, FR-063; R2 reuses them).
 
 validate  a snapshot against schema/snapshot.schema.json (nothing is deployed until it passes)
-verify    the live snapshot.json hashes to the published /snapshot.sha256 and to the hash that was deployed
+verify    the live snapshot.json hashes to the published /snapshot.sha256 and to the hash that was deployed;
+          polls with backoff until --timeout, past caches, since a fresh deploy takes a while to reach the edge
 rollback  restores the snapshot of the release before the current one, from snapshots/<run_id>.json
 releases.log line: <utc time> <tag> <run_id> <commit_sha> <sha256> deployed | <sha256> failed <reason>
 """
 import hashlib
+import http.client
 import json
 import shutil
 import sys
 import time
 import urllib.request
+import uuid
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -31,26 +34,33 @@ def validate(args):
 
 
 def _get(url):
-    with urllib.request.urlopen(url, timeout=30) as r:  # noqa: S310  (https, or file: in tests)
+    if url.startswith("http"):  # a file: path (tests) takes no query string and has no cache
+        url += f"?nocache={uuid.uuid4().hex}"
+    req = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})  # noqa: S310
+    with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310  (https, or file: in tests)
         return r.read()
 
 
 def verify(args):
     base = args.url.rstrip("/")
     why = "no attempt made"
-    for attempt in range(args.retries):
-        if attempt:
-            time.sleep(args.delay)  # a fresh deploy can take a moment to reach every edge
+    deadline, wait = time.monotonic() + args.timeout, max(args.delay, 0.01)
+    while True:
         try:
             live = hashlib.sha256(_get(f"{base}/snapshot.json")).hexdigest()
             recorded = _get(f"{base}/snapshot.sha256").decode().split()[0]
-        except (OSError, IndexError) as e:
+        except (OSError, http.client.HTTPException, ValueError, IndexError) as e:
             why = f"cannot read the live site: {e}"
-            continue
-        if live == recorded and (args.expect is None or live == args.expect):
-            print(live)
-            return 0
-        why = f"live snapshot.json is {live}; /snapshot.sha256 says {recorded}; deployed {args.expect}"
+        else:
+            if live == recorded and (args.expect is None or live == args.expect):
+                print(live)
+                return 0
+            why = f"live snapshot.json is {live}; /snapshot.sha256 says {recorded}; deployed {args.expect}"
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        time.sleep(min(wait, left))
+        wait = min(wait * 2, 30)
     print(f"site verify: {why}", file=sys.stderr)
     return 1
 
@@ -78,8 +88,8 @@ def add_parser(sub):
     f = s.add_parser("verify")
     f.add_argument("url")
     f.add_argument("--expect")  # the sha256 that was deployed
-    f.add_argument("--retries", type=int, default=3)
-    f.add_argument("--delay", type=float, default=5)
+    f.add_argument("--delay", type=float, default=5)  # first wait; it doubles, up to 30 s
+    f.add_argument("--timeout", type=float, default=300)
     f.set_defaults(fn=verify)
     r = s.add_parser("rollback")
     r.add_argument("--log", default="deploy/releases.log")
