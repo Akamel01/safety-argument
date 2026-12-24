@@ -36,7 +36,8 @@ def validate(args):
 def _get(url):
     if url.startswith("http"):  # a file: path (tests) takes no query string and has no cache
         url += f"?nocache={uuid.uuid4().hex}"
-    req = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})  # noqa: S310
+    # Cloudflare answers 403 to the default Python-urllib User-Agent (#96), so name the client
+    req = urllib.request.Request(url, headers={"Cache-Control": "no-cache", "User-Agent": "safetycase-site-verify/1"})  # noqa: S310
     with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310  (https, or file: in tests)
         return r.read()
 
