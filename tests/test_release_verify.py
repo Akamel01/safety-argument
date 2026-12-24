@@ -23,6 +23,10 @@ def site():
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             path = self.path.split("?")[0]
+            if self.headers.get("User-Agent", "").startswith("Python-urllib"):  # Cloudflare's bot rule does this (#96)
+                self.send_response(403)
+                self.end_headers()
+                return
             if path == "/snapshot.json":
                 state["seen"].append((self.path, self.headers.get("Cache-Control")))
             body = OLD if len(state["seen"]) <= state["stale"] else NEW
